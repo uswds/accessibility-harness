@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+npm-debug.log*
+
+# The pinned USWDS checkout and the links into it; see testing/uswds/setup.mjs.
+.uswds/
+/packages
+/dist
+
+# Disposable native screen reader tool installs.
+.native-tools/
+
+# Standard Vitest output, reports and local diagnostics.
+test-results/
+requirements-report/
+.vitest/
