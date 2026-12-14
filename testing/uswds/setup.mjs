@@ -99,7 +99,7 @@ function isLink(file) {
 
 export function build() {
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  run("npx", ["gulp"]);
+  run("npm", ["run", "build"]);
 }
 
 if (
