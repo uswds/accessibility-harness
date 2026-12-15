@@ -276,17 +276,3 @@ export async function expectTabPaintsFocusRing(page, index = 0) {
   expect(outline.style).not.toBe("none");
   expectPaintedFocus(before, await capture(page, clip), rgb(outline.color));
 }
-
-/**
- * A focus ring painted in the page background color leaves no visible pixels.
- * forced-color-adjust keeps that color under forced colors, and applies in
- * both states so focus changes nothing but the ring.
- */
-export const invisibleRing = (selector) => `
-  ${selector} + .usa-checkbox__label::before {
-    forced-color-adjust: none !important;
-  }
-  ${selector}:focus + .usa-checkbox__label::before {
-    outline-color: rgb(255, 255, 255) !important;
-  }
-`;

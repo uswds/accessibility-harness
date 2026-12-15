@@ -29,9 +29,6 @@ export const linkNames = [
   moreLabel,
 ];
 
-/** The list stories. The default story is one button with no list. */
-export const listVariants = ["three-or-more", "unstyled", "in-header"];
-
 /** The in-header example shows its mobile copy below 1024px. */
 export { mobileViewport } from "#components/usa-header/header.mjs";
 
