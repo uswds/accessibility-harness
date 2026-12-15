@@ -1,10 +1,7 @@
 import { expect } from "vitest";
 import { expectEdgeContrast, expectTextContrast, rgb } from "./color.mjs";
 import { trimmedText } from "./text.mjs";
-import {
-  forcedColorsProbe,
-  systemColor,
-} from "@irs-public/aloud/web/forced-colors";
+import { forcedColorsProbe, systemColor } from "@uswds/aloud/web/forced-colors";
 
 // Proves that emulated forced colors actually force colors, so a forced-colors
 // check cannot pass in a browser that only matches the media query. Playwright

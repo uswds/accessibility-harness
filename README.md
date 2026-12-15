@@ -22,7 +22,7 @@ macOS WebKit cannot Tab through links like Linux WebKit, so run WebKit with `npm
 ## Pins
 
 - **USWDS**: `testing/uswds/source.json` names the repository and commit. `node testing/uswds/setup.mjs` checks it out into the ignored `.uswds/` and links `packages/` and `dist/` to it; `--build` also builds it. To test a newer USWDS, change the commit, run `npm run setup:uswds`, and update known issues for anything the new commit fixes or breaks.
-- **Aloud**: the screen reader drivers, web checks and OpenACR engine come from [IRS-Public/aloud](https://github.com/IRS-Public/aloud) at the commit in `package.json`, `testing/support/native/driver.mjs` and `.github/workflows/accessibility.yml`. `docs/accessibility/SOURCES.md` records the review of that pin.
+- **Aloud**: the screen reader drivers, web checks and OpenACR engine come from [uswds/aloud](https://github.com/uswds/aloud) at the commit in `package.json`, `testing/support/native/driver.mjs` and `.github/workflows/accessibility.yml`. `docs/accessibility/SOURCES.md` records the review of that pin.
 
 ## CI
 

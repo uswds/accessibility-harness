@@ -10,21 +10,21 @@ import {
   cssColor,
   luminance,
   rgb,
-} from "@irs-public/aloud/web/color";
+} from "@uswds/aloud/web/color";
 import {
   RING_MIN_DIFFERENCE,
   RING_MIN_SIDE_SAMPLES,
   outlineClip,
   outlineSides,
   outlineState,
-} from "@irs-public/aloud/web/focus-ring";
+} from "@uswds/aloud/web/focus-ring";
 import {
   inputTextContrast,
   paintStyles,
   solidColorProblems,
   solidColors as paintedSolidColors,
   textContrast,
-} from "@irs-public/aloud/web/paint";
+} from "@uswds/aloud/web/paint";
 import {
   addPageStyle,
   borderCrop,
@@ -51,7 +51,7 @@ import { minimumTargetSize } from "./target-size.mjs";
 import { focusedText, trimmedText } from "./text.mjs";
 
 // WCAG minimum contrast ratios and the color math, from Aloud
-// (@irs-public/aloud/web/color), so the harness and Aloud calculate one
+// (@uswds/aloud/web/color), so the harness and Aloud calculate one
 // ratio for the same two colors.
 // 1.4.3 Contrast (Minimum): text and images of text.
 export const textContrastMinimum = TEXT_CONTRAST_MINIMUM;
@@ -615,7 +615,7 @@ export async function expectFocusRingContrastAfter(page, selector, move) {
 // Channel tolerance for a thin stroke's antialiasing and opacity rounding.
 // The focused control's focus ring appears in screenshot pixels on all four
 // sides, where its width and offset place it. Aloud
-// (@irs-public/aloud/web/focus-ring) probes the ring's own position, so an
+// (@uswds/aloud/web/focus-ring) probes the ring's own position, so an
 // icon that changes color on focus cannot pass as a ring, and includes the
 // control's opacity in the expected color. The harness keeps its own failure
 // messages, which the negative controls assert. The ring must be a CSS outline,
