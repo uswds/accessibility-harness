@@ -43,7 +43,7 @@ env:
   # testing/support/native/driver.mjs loads only at this commit. The report
   # job checks out the same commit to draft the OpenACRs.
   ALOUD_REPOSITORY: uswds/aloud
-  ALOUD_COMMIT: 86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe
+  ALOUD_COMMIT: bcd3ac306eb03569bd650c11a82c59e2ac977038
   # USWDS: the build job's artifact, unpacked on every test machine where the
   # design-system adapter, testing/uswds/adapter.mjs, serves it from.
   ASSETS_ARTIFACT: uswds-dist

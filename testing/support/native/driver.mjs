@@ -7,7 +7,7 @@ import { normalize } from "#support/native/speech.mjs";
 // The reviewed Aloud source. The screen reader jobs check this commit out into
 // ALOUD_DIRECTORY under the project root, and loadAloud refuses anything else.
 export const ALOUD_REPOSITORY = "uswds/aloud";
-export const ALOUD_COMMIT = "86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe";
+export const ALOUD_COMMIT = "bcd3ac306eb03569bd650c11a82c59e2ac977038";
 export const ALOUD_DIRECTORY = ".native-tools/aloud";
 export const READERS = {
   "windows-nvda": { platform: "win32", name: "NVDA" },
@@ -92,13 +92,15 @@ function speechLog(phrases) {
 // command's name, the speech the settle before it discarded (after a silent
 // settle Guidepup can repeat the previous phrase, so this is context, not
 // proof of late speech) and, on VoiceOver, the item under the cursor when
-// the capture ended. Both Aloud drivers settle before their own commands
+// the capture ended and whether Aloud found the command silent (its capture
+// only repeats the settled phrase, which Guidepup cannot tell from a repeat). Both Aloud drivers settle before their own commands
 // and key that context by the array they returned, so it is read before
 // the harness copies the log.
 export function captureLog(driver) {
   const settledBefore = new WeakMap();
   const cursorAfter = new WeakMap();
   const commandOf = new WeakMap();
+  const silent = new WeakSet();
   return {
     capture: async (name, command) => {
       const returned = await command();
@@ -108,11 +110,13 @@ export function captureLog(driver) {
       settledBefore.set(phrases, context?.settled ?? []);
       if (context?.cursor !== undefined)
         cursorAfter.set(phrases, context.cursor);
+      if (context?.silent) silent.add(phrases);
       return phrases;
     },
     settledBefore: (phrases) => settledBefore.get(phrases),
     cursorAfter: (phrases) => cursorAfter.get(phrases),
     commandOf: (phrases) => commandOf.get(phrases),
+    silent: (phrases) => silent.has(phrases),
   };
 }
 
@@ -516,6 +520,8 @@ export async function startReader(lane, { sentinelId } = {}) {
       // The command that produced a capture, such as "Tab", for failure
       // messages.
       commandOf: log.commandOf,
+      // VoiceOver only: whether Aloud found the command silent.
+      silent: log.silent,
       // Opens the page and, on VoiceOver, checks that the cursor sits on the
       // sentinel. When it does not (in CI it has stayed on the scroll area,
       // VoiceOver silent to focus changes, until a later page open), the page

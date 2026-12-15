@@ -35,6 +35,23 @@ describe("capture context", () => {
       "Sojourner Truth checked checkbox",
     ]);
     expect(log.cursorAfter(phrases)).toBe("Sojourner Truth unchecked checkbox");
+    expect(log.silent(phrases)).toBe(false);
+  });
+
+  // Aloud marks a capture that only repeats the settled phrase, which
+  // Guidepup cannot tell from VoiceOver repeating it.
+  test("keeps Aloud's silent mark on the copy", async () => {
+    const contexts = new WeakMap();
+    const log = captureLog({ context: (phrases) => contexts.get(phrases) });
+    const returned = ["Sojourner Truth checked checkbox"];
+    contexts.set(returned, {
+      command: "press ArrowDown",
+      settled: ["Sojourner Truth checked checkbox"],
+      silent: true,
+    });
+    const phrases = await log.capture("ArrowDown", async () => returned);
+    expect(log.silent(phrases)).toBe(true);
+    expect(log.silent(returned)).toBe(false);
   });
 
   // Aloud's NVDA driver keeps the command and the settled speech, and no

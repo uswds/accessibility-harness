@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@uswds/aloud": "github:uswds/aloud#86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe",
+    "@uswds/aloud": "github:uswds/aloud#bcd3ac306eb03569bd650c11a82c59e2ac977038",
     "axe-core": "4.11.4",
     "esbuild": "0.28.1",
     "eslint": "10.8.0",

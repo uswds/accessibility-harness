@@ -116,18 +116,6 @@ async function typeTextToHighlight(value) {
 }
 
 /**
- * Whether `speech` heard nothing: empty, or only Guidepup's repeat of the
- * phrase discarded before the command.
- */
-function isSilent(speech) {
-  if (!normalize(speech.join(" "))) return true;
-  const discarded = reader.settledBefore?.(speech)?.at(-1);
-  return (
-    speech.length === 1 && discarded !== undefined && speech[0] === discarded
-  );
-}
-
-/**
  * Shift+Tab to the sentinel, then Tab back: the return speech must carry the
  * committed time on its own.
  */
@@ -191,7 +179,11 @@ async function expectHighlightedTimeSpoken(query, { name, count, position }) {
       size: document.activeElement.getAttribute("aria-setsize"),
     })),
   ).toEqual({ position: String(position), size: String(count) });
-  const spoken = isSilent(optionSpeech) ? highlightSpeech : optionSpeech;
+  // Silent: nothing heard, or Aloud found the capture only repeats the
+  // phrase settled before the key.
+  const silent =
+    !normalize(optionSpeech.join(" ")) || reader.silent?.(optionSpeech);
+  const spoken = silent ? highlightSpeech : optionSpeech;
   await expectAfter(
     reader,
     spoken,
