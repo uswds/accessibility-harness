@@ -5,6 +5,7 @@ export const knownIssues = [
     name: "CX-HOVER-TAKES-FOCUS",
     kind: "core-bug",
     environments: "all",
+    issue: "https://github.com/uswds/uswds/issues/7106",
     summary:
       "A mouse pointer resting on an open list moves keyboard focus into it, so the rest of what the user types is lost.",
     description:
