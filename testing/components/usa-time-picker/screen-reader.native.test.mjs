@@ -89,6 +89,44 @@ async function typeText(value) {
   return speech;
 }
 
+/** Runs in the page: the input's active descendant. */
+const activeDescendant = () =>
+  document
+    .querySelector('#time-picker-example [role="combobox"]')
+    .getAttribute("aria-activedescendant") || "";
+
+/**
+ * Types `value` one character at a time and returns the capture of the
+ * character that made the final active descendant highlighted: VoiceOver
+ * names a time when it becomes highlighted and is silent while later
+ * characters keep it.
+ */
+async function typeTextToHighlight(value) {
+  let highlighted = "";
+  let highlightSpeech = [];
+  for (const character of value) {
+    const speech = await reader.press(character);
+    const now = await reader.evaluate(activeDescendant);
+    if (now !== highlighted) {
+      highlighted = now;
+      highlightSpeech = speech;
+    }
+  }
+  return highlightSpeech;
+}
+
+/**
+ * Whether `speech` heard nothing: empty, or only Guidepup's repeat of the
+ * phrase discarded before the command.
+ */
+function isSilent(speech) {
+  if (!normalize(speech.join(" "))) return true;
+  const discarded = reader.settledBefore?.(speech)?.at(-1);
+  return (
+    speech.length === 1 && discarded !== undefined && speech[0] === discarded
+  );
+}
+
 /**
  * Shift+Tab to the sentinel, then Tab back: the return speech must carry the
  * committed time on its own.
@@ -104,19 +142,18 @@ async function expectReturnSpeaksTime(value) {
 }
 
 /**
- * Types `query`, whose last character highlights the time `name` at
- * `position` of `count` as the input's active descendant, then moves DOM
- * focus to that option with a trusted ArrowDown. The ArrowDown capture must
- * speak the time and its position, as VoiceOver does, unless it is silent:
- * Chromium's exposed focus follows aria-activedescendant, so NVDA speaks the
- * time when the typed character highlights it and nothing when ArrowDown
- * focuses the option it already treats as focused. A silent ArrowDown passes
- * only when the last typed character's capture spoke the time and its
- * position and focus landed on that same option. Returns the focused option
- * id.
+ * Types `query`, which highlights the time `name` at `position` of `count`
+ * as the input's active descendant, then moves DOM focus to that option with
+ * a trusted ArrowDown. The ArrowDown capture must speak the time and its
+ * position unless it is silent: both readers follow aria-activedescendant,
+ * so they name the time when a typed character highlights it and can say
+ * nothing when ArrowDown focuses the option they already treat as focused.
+ * A silent ArrowDown passes only when the typed character that highlighted
+ * the time spoke it and its position and focus landed on that same option.
+ * Returns the focused option id.
  */
 async function expectHighlightedTimeSpoken(query, { name, count, position }) {
-  const highlightSpeech = await typeText(query);
+  const highlightSpeech = await typeTextToHighlight(query);
   const typed = await reader.evaluate(timePickerState);
   expect(typed).toMatchObject({
     documentFocused: true,
@@ -154,9 +191,7 @@ async function expectHighlightedTimeSpoken(query, { name, count, position }) {
       size: document.activeElement.getAttribute("aria-setsize"),
     })),
   ).toEqual({ position: String(position), size: String(count) });
-  const spoken = normalize(optionSpeech.join(" "))
-    ? optionSpeech
-    : highlightSpeech;
+  const spoken = isSilent(optionSpeech) ? highlightSpeech : optionSpeech;
   await expectAfter(
     reader,
     spoken,

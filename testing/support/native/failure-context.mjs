@@ -8,7 +8,10 @@
 // body, and whether the page itself has focus.
 const focusedElement = () => {
   const active = document.activeElement;
-  const clean = (value) => (value ?? "").replace(/\s+/g, " ").trim();
+  const clean = (value) =>
+    String(value ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
   let where = "the page body";
   if (active && active !== document.body) {
     // An icon button's name is often its image's alt text.
