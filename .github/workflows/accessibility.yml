@@ -199,11 +199,14 @@ jobs:
   screen-reader:
     needs: [plan, build]
     if: needs.plan.outputs.screen_reader_macos != '[]'
-    # VoiceOver jobs share the organization's macOS runners. At most 8 run
-    # at once, so a full run leaves most of that capacity to other work.
+    # VoiceOver jobs share the organization's macOS runners: GitHub
+    # Enterprise allows 50 concurrent standard macOS jobs across uswds. At
+    # most 22 run at once, half of a full run's 44, so a full run finishes in
+    # about the time of its longest job and leaves more than half of that
+    # capacity to other work.
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 22
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.screen_reader_macos) }}
     runs-on: macos-15
