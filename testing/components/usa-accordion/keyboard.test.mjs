@@ -5,7 +5,6 @@ import {
   observeWindowRequests,
 } from "#support/context.mjs";
 import {
-  buttonAt,
   expectFocusedControl,
   expectOpenPanels,
   expectTabSequence,
@@ -97,16 +96,6 @@ async function expectFocusChangesNothing(page, ids) {
   });
 }
 
-/**
- * Test-only fixture defect: the button toggles its own panel when it gains
- * focus.
- */
-async function toggleOnFocus(page, index) {
-  await buttonAt(page, index).evaluate((button) =>
-    button.addEventListener("focus", () => button.click(), { once: true }),
-  );
-}
-
 describe("default variant", () => {
   test("[AC-K01] Enter opens a closed panel and closes it again", async ({
     page,
@@ -156,24 +145,6 @@ describe("default variant", () => {
     await openAccordion("default");
     await expectFocusChangesNothing(page, panelIds());
   });
-
-  /**
-   * Scenario: the third button clicks itself the first time it gains focus.
-   * Expected: the change-on-focus check rejects the panel states once focus
-   * reaches the third button.
-   */
-  test(
-    "[AC-K07] A panel that opens on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openAccordion }) => {
-      await observeWindowRequests(page);
-      await openAccordion("default");
-      await toggleOnFocus(page, 2);
-      await expect(expectFocusChangesNothing(page, panelIds())).rejects.toThrow(
-        /Panel states with focus on a3/,
-      );
-    },
-  );
 });
 
 describe("bordered variant", () => {

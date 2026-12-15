@@ -78,30 +78,3 @@ describe("slim variant", () => {
     await expectReadingOrderMatchesLayout(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: lay the default footer's primary links out right to left, then
-   * run the reading order check.
-   * Expected: the check rejects the second link, shown left of the first.
-   */
-  test("[FT-O01] A primary link row laid out in reverse fails the reading order check", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await page.addStyleTag({
-      content:
-        ".usa-footer__nav > ul { flex-direction: row-reverse !important; }",
-    });
-    await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-      "Footer at 1280px: item 3 is neither right of nor below item 2",
-    );
-  });
-});

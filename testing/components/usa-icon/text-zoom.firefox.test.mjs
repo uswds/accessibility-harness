@@ -118,29 +118,3 @@ describe("consumer controls example", () => {
     await expectIconsGrowWithText("controls", 2);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the standalone icons pinned to 16px square, in default Firefox
- * and with 200% text zoom.
- * Expected: the text zoom check reports the first icon the same size with
- * and without text zoom.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[IC-Z03] An icon fixed at 16px fails the text zoom check", async () => {
-    const unzoomed = await openIcons(baseline, "standalone");
-    const enlarged = await openIcons(zoomed, "standalone");
-    try {
-      const pin =
-        "#icon-example .usa-icon { width: 16px !important; height: 16px !important; }";
-      await unzoomed.page.addStyleTag({ content: pin });
-      await enlarged.page.addStyleTag({ content: pin });
-      await expect(
-        expectIconsDoubled(unzoomed.page, enlarged.page),
-      ).rejects.toThrow(/Icon 1 width ratio/);
-    } finally {
-      await Promise.all([unzoomed.close(), enlarged.close()]);
-    }
-  });
-});

@@ -66,30 +66,3 @@ describe("consumer multi-step form example", () => {
     await expectContinueAnnouncesNextStep(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the multi-step form example with one detail broken, as each
- * control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: remove role="status" from the form's status region, so its new
-   * text is no longer announced without focus.
-   * Expected: the status check reports the region's missing role.
-   */
-  test("[SI-L01] A region without the status role fails the step status check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("multi-step-form");
-    await page.locator("#step-status").evaluate((region) => {
-      region.removeAttribute("role");
-    });
-    await expect(expectContinueAnnouncesNextStep(page)).rejects.toThrow(
-      /Status region role/,
-    );
-  });
-});

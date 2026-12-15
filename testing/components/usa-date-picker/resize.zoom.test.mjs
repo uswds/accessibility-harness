@@ -2,15 +2,13 @@ import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-date-picker/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { activeMatches, tabTo } from "#support/focus.mjs";
-import { expectTextUnclipped, narrowViewport } from "#support/layout.mjs";
 import { forRow } from "#support/rows.mjs";
-import { resizeFactors, withPage } from "#support/zoom/driver.mjs";
+import { resizeFactors } from "#support/zoom/driver.mjs";
 import {
   expectCalendarViewFits,
   expectFieldContentFits,
 } from "#components/usa-date-picker/fit.mjs";
 import {
-  dateButtons,
   expectActualZoom,
   openZoomedDatePicker,
 } from "#components/usa-date-picker/zoom.mjs";
@@ -232,120 +230,4 @@ describe("year-window-bounds configuration limited to 2010 through 2038", () => 
   test("[DP-Z02] The field and calendar views fit and keyboard entry works at 400% zoom", async () => {
     await expectUsableAtZoom("year-window-bounds", [4]);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: an 18px box with hidden overflow clips the hint text and a
-   * calendar date button.
-   * Expected: the text fit check rejects the hint and the date.
-   */
-  test(
-    "[DP-Z01] A clipped hint or calendar date fails the text fit check",
-    { tags: ["control"] },
-    async () => {
-      await withPage(null, async (page) => {
-        await page.setContent(`<style>.clipped{width:18px;overflow:hidden;white-space:nowrap}</style>
-          <div id="appointment-date-hint" class="clipped">mm/dd/yyyy</div>
-          <button class="usa-date-picker__calendar__date clipped">31</button>`);
-        await expect(
-          expectTextUnclipped(page, "#appointment-date-hint"),
-        ).rejects.toThrow(
-          "#appointment-date-hint must have no clipped or hidden text",
-        );
-        await expect(
-          expectTextUnclipped(page, ".usa-date-picker__calendar__date"),
-        ).rejects.toThrow(
-          ".usa-date-picker__calendar__date must have no clipped or hidden text",
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: a copy of the field markup sits in a 600px main region in a
-   * 320px viewport.
-   * Expected: the field fit check rejects it.
-   */
-  test(
-    "[DP-Z02] A 600px main region in a 320px viewport fails the field fit check",
-    { tags: ["control"] },
-    async () => {
-      await withPage(narrowViewport, async (page) => {
-        await page.setContent(`<main style="width:600px">
-          <h1>Date picker test</h1><button id="before-date-picker">Before date picker</button>
-          <label id="appointment-date-label">Appointment date</label>
-          <div id="appointment-date-hint">mm/dd/yyyy</div>
-          <input class="usa-date-picker__external-input" value="06/15/2026">
-          <button class="usa-date-picker__button">Toggle calendar</button>
-          <button id="after-date-picker">After date picker</button>
-        </main>`);
-        await expect(expectFieldContentFits(page)).rejects.toThrow(
-          "Fields and surrounding text must fit the zoomed viewport",
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: a 280px calendar sits 8px from the left of a 320px viewport,
-   * then moves 360px from the left.
-   * Expected: the view fit check accepts the first position and rejects the
-   * second.
-   */
-  test(
-    "[DP-Z02] The view fit check accepts a fitting calendar and rejects it moved offscreen",
-    { tags: ["control"] },
-    async () => {
-      await withPage(narrowViewport, async (page) => {
-        await page.setContent(`<style>
-          .usa-date-picker__calendar{position:absolute;left:8px;top:8px;width:280px}
-        </style><div class="usa-date-picker__calendar">
-          <button class="usa-date-picker__calendar__month-selection">June</button>
-          <button class="usa-date-picker__calendar__year-selection">2026</button>
-          <div>${dateButtons}</div>
-        </div>`);
-        await expectCalendarViewFits(page, "date");
-        await page.addStyleTag({
-          content: ".usa-date-picker__calendar{left:360px!important}",
-        });
-        await expect(expectCalendarViewFits(page, "date")).rejects.toThrow(
-          "Calendar controls must be horizontally reachable",
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: a 560px row of date buttons sits in a 240px region that scrolls
-   * horizontally, then the region hides its overflow.
-   * Expected: the view fit check accepts the scrollable grid and rejects the
-   * clipped one.
-   */
-  test(
-    "[DP-Z02] The view fit check accepts a scrollable wide date grid and rejects it clipped",
-    { tags: ["control"] },
-    async () => {
-      await withPage(narrowViewport, async (page) => {
-        await page.setContent(`<style>
-          .usa-date-picker__calendar{position:absolute;left:8px;top:8px;width:280px}
-          .grid{width:240px;overflow-x:auto}
-          .grid-row{display:flex;width:560px}
-          .grid-row button{flex:0 0 20px;padding:0}
-        </style><div class="usa-date-picker__calendar">
-          <button class="usa-date-picker__calendar__month-selection">June</button>
-          <button class="usa-date-picker__calendar__year-selection">2026</button>
-          <div class="grid"><div class="grid-row">${dateButtons}</div></div>
-        </div>`);
-        await expectCalendarViewFits(page, "date");
-        await page.locator(".grid").evaluate((element) => {
-          element.style.overflowX = "hidden";
-          element.scrollLeft = 0;
-        });
-        await expect(expectCalendarViewFits(page, "date")).rejects.toThrow(
-          "Calendar controls must be horizontally reachable",
-        );
-      });
-    },
-  );
 });

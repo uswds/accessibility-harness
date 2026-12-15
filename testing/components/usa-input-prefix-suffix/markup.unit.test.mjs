@@ -1,14 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
 } from "#components/usa-input-prefix-suffix/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -93,86 +88,4 @@ describe("consumer card example", () => {
       query: { layout: "card" },
     });
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls feed the validator broken markup and prove the named
-   * rule rejects it.
-   * Scenario: an input with two id attributes, validated as raw text and then
-   * parsed by JSDOM.
-   * Expected: the validator reports no-dup-attr, while JSDOM keeps only one
-   * id, so the check must run before parsing.
-   */
-  test(
-    "[PS-M01-template] An input with duplicate attributes fails validation",
-    { tags: ["control"] },
-    async () => {
-      const raw = '<input class="usa-input" id="one" id="two">';
-      await expectRuleViolation(raw, "no-dup-attr");
-      const dom = new JSDOM(raw);
-      expect(
-        dom.window.document.querySelector("input").getAttributeNames(),
-      ).toEqual(["class", "id"]);
-      dom.window.close();
-    },
-  );
-
-  /**
-   * Scenario: two inputs in one group share an id.
-   * Expected: the validator reports no-dup-id.
-   */
-  test(
-    "[PS-M01] A duplicate ID fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<div class="usa-input-group"><input class="usa-input" id="one"><input class="usa-input" id="one"></div>',
-        "no-dup-id",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a label wraps the input group's div.
-   * Expected: the validator reports element-permitted-content.
-   */
-  test(
-    "[PS-M01] Invalid nesting fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<label><div class="usa-input-group"></div></label>',
-        "element-permitted-content",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the form and the input group are left open.
-   * Expected: the validator reports close-order.
-   */
-  test(
-    "[PS-M01] A missing closing tag fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<form class="usa-form"><div class="usa-input-group">',
-        "close-order",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the unchanged suffix example is rendered twice on one page.
-   * Expected: the validator reports no-dup-id.
-   */
-  test(
-    "[PS-M01-consumer] An example rendered twice fails validation",
-    { tags: ["control"] },
-    async () => {
-      const markup = await rawMarkupFor("suffix");
-      await expectRuleViolation(`${markup}${markup}`, "no-dup-id");
-    },
-  );
 });

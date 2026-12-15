@@ -64,24 +64,4 @@ describe("only-headers variant", () => {
     await openCollection("only-headers");
     await expectListKept(page, "only-headers");
   });
-
-  /**
-   * Scenario: give the second item role="none", then run the list role
-   * check.
-   * Expected: the check rejects that item, which is no longer a list item.
-   */
-  test(
-    "[CL-S02] An item without its list item role fails the list role check",
-    { tags: ["control"] },
-    async ({ page, openCollection }) => {
-      await openCollection("only-headers");
-      await page
-        .locator(".usa-collection__item")
-        .nth(1)
-        .evaluate((item) => item.setAttribute("role", "none"));
-      await expect(expectListKept(page, "only-headers")).rejects.toThrow(
-        'The item of "The USWDS maturity model"',
-      );
-    },
-  );
 });

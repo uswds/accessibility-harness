@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-banner/browser.mjs";
+import { test } from "#components/usa-banner/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
@@ -90,36 +90,6 @@ async function expectFocusChangesNothing(page) {
     await expectFocusOn(page, page.locator(after), after);
     await expectGuidanceOpen(button, false);
   });
-}
-
-/**
- * Test-only fixture defect: the button cancels the key `key` before it can
- * activate the button.
- */
-async function swallowKey(page, key) {
-  await toggle(page).evaluate((button, swallowed) => {
-    for (const type of ["keydown", "keyup"])
-      button.addEventListener(type, (event) => {
-        if (event.key === swallowed) event.preventDefault();
-      });
-  }, key);
-}
-
-/** Test-only fixture defect: the button leaves the tab order. */
-async function removeFromTabOrder(page) {
-  await toggle(page).evaluate((button) =>
-    button.setAttribute("tabindex", "-1"),
-  );
-}
-
-/**
- * Test-only fixture defect: the button opens its guidance when it gains
- * focus.
- */
-async function openOnFocus(page) {
-  await toggle(page).evaluate((button) =>
-    button.addEventListener("focus", () => button.click(), { once: true }),
-  );
 }
 
 describe("default variant", () => {
@@ -407,95 +377,4 @@ describe("consumer web component example", () => {
     await openBanner("web-component");
     await expectShiftTabPassesThrough(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the default story's button cancels Enter.
-   * Expected: the Enter check rejects the guidance that stays closed.
-   */
-  test(
-    "[BN-K01] A button that ignores Enter fails the Enter check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await swallowKey(page, "Enter");
-      await expect(expectKeyTogglesGuidance(page, "Enter")).rejects.toThrow(
-        /Banner guidance state/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story's button cancels Space.
-   * Expected: the Space check rejects the guidance that stays closed.
-   */
-  test(
-    "[BN-K02] A button that ignores Space fails the Space check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await swallowKey(page, " ");
-      await expect(expectKeyTogglesGuidance(page, "Space")).rejects.toThrow(
-        /Banner guidance state/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story's button takes tabindex -1.
-   * Expected: the Tab check rejects the Tab that skips the button.
-   */
-  test(
-    "[BN-K03] A button outside the tab order fails the Tab check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await removeFromTabOrder(page);
-      await expect(expectTabPassesThrough(page)).rejects.toThrow(
-        /Focus must be on the banner's button/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story's button leaves the tab order once its
-   * guidance is open.
-   * Expected: the Shift+Tab check rejects the Shift+Tab that skips the
-   * button.
-   */
-  test(
-    "[BN-K04] A button that leaves the tab order once open fails the Shift+Tab check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await toggle(page).evaluate((button) =>
-        button.addEventListener("click", () =>
-          button.setAttribute("tabindex", "-1"),
-        ),
-      );
-      await expect(expectShiftTabPassesThrough(page)).rejects.toThrow(
-        /Focus must be on the banner's button/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story's button clicks itself the first time it
-   * gains focus.
-   * Expected: the change-on-focus check rejects the guidance that opens once
-   * focus reaches the button.
-   */
-  test(
-    "[BN-K05] Guidance that opens on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await observeWindowRequests(page);
-      await openBanner("default");
-      await openOnFocus(page);
-      await expect(expectFocusChangesNothing(page)).rejects.toThrow(
-        /Banner guidance state/,
-      );
-    },
-  );
 });

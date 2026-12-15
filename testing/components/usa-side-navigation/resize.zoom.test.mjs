@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-side-navigation/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -77,26 +77,4 @@ describe("three-levels variant", () => {
   test("[SN-Z02] Long labels wrap, levels stay indented and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("three-levels", [4], lengthenLinks);
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: keep the long grandchild labels on one line at 400% zoom.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test(
-    "[SN-Z02] A link that cannot wrap at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom("three-levels", [4], async (page) => {
-          await lengthenLinks(page);
-          await page.addStyleTag({
-            content:
-              ".usa-sidenav__sublist .usa-sidenav__sublist a { white-space: nowrap !important; }",
-          });
-        }),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
 });

@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-link/browser.mjs";
+import { test } from "#components/usa-link/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { viewports } from "#components/usa-link/links.mjs";
 import { expectLinksFit } from "#components/usa-link/assertions.mjs";
@@ -62,68 +62,5 @@ describe("consumer long-labels example", () => {
   }) => {
     await openLink("long-labels");
     await expectTextSpacingKeepsLinksReadable(page, "long-labels");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the long links on one line, then run the reflow check.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test("[LK-R01] A link that cannot wrap fails the reflow check", async ({
-    page,
-    openLink,
-  }) => {
-    await openLink("long-labels");
-    await page.addStyleTag({
-      content: "#link-example a { white-space: nowrap !important; }",
-    });
-    await expect(expectLinksReflow(page, "long-labels")).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: put each external icon on a line of its own, then run the
-   * reflow check.
-   * Expected: the check rejects the first external link, whose icon leaves
-   * its last word.
-   */
-  test("[LK-R01] An icon on a line of its own fails the reflow check", async ({
-    page,
-    openLink,
-  }) => {
-    await openLink("default");
-    await page.addStyleTag({
-      content: ".usa-link--external::after { display: block !important; }",
-    });
-    await expect(expectLinksReflow(page, "default")).rejects.toThrow(
-      'The icon of link 3, "external website", must stay on the line of its last word',
-    );
-  });
-
-  /**
-   * Scenario: fix the links at their unspaced height with hidden overflow,
-   * then run the text spacing check.
-   * Expected: the check rejects text the links clip.
-   */
-  test("[LK-R02] A link of fixed height fails the text spacing check", async ({
-    page,
-    openLink,
-  }) => {
-    await openLink("long-labels");
-    await page.addStyleTag({
-      content:
-        "#link-example a { display: inline-block !important; height: 20px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsLinksReadable(page, "long-labels"),
-    ).rejects.toThrow("Text is clipped by A");
   });
 });

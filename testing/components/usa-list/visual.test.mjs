@@ -24,22 +24,4 @@ describe("default variant", () => {
     await openList();
     await expectItemContrast(page);
   });
-
-  /**
-   * Scenario: the ordered list's items are painted rgb(170, 170, 170).
-   * Expected: the text contrast check rejects the pale items.
-   */
-  test(
-    "[LS-V01] A pale item fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await openList();
-      await page.addStyleTag({
-        content: "ol.usa-list li { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectItemContrast(page)).rejects.toThrow(
-        "must contrast at least 4.5:1 with its background",
-      );
-    },
-  );
 });

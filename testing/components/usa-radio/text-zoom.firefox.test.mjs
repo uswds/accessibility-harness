@@ -3,7 +3,6 @@ import { useTextZoomBrowsers } from "#support/text-zoom.mjs";
 import { startFixtureServer } from "#components/usa-radio/fixture.mjs";
 import { pressTimes } from "#support/focus.mjs";
 import { expectLabelsFit } from "#support/layout.mjs";
-import { expectRadioLabelsFit } from "#components/usa-radio/fit.mjs";
 
 const { openUnzoomed, openZoomed } = useTextZoomBrowsers(startFixtureServer);
 
@@ -102,32 +101,4 @@ describe("consumer validation example", () => {
       prepare: showErrorByKeyboard,
     });
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: give every label its unzoomed 22px height with hidden overflow,
-   * in default Firefox and at 200% text-only zoom.
-   * Expected: the label fit check accepts the unzoomed labels and reports the
-   * enlarged text as clipped.
-   */
-  test(
-    "[RB-Z03] A label clipped at its unzoomed height fails the label fit check",
-    { tags: ["control"] },
-    async () => {
-      const clip = ".usa-radio__label{height:22px;overflow:hidden}";
-      const unzoomed = await openUnzoomed("default");
-      const enlarged = await openZoomed("default");
-      try {
-        await unzoomed.page.addStyleTag({ content: clip });
-        await enlarged.page.addStyleTag({ content: clip });
-        await expectRadioLabelsFit(unzoomed.page);
-        await expect(expectRadioLabelsFit(enlarged.page)).rejects.toThrow(
-          /Text is clipped by LABEL/,
-        );
-      } finally {
-        await Promise.all([unzoomed.close(), enlarged.close()]);
-      }
-    },
-  );
 });

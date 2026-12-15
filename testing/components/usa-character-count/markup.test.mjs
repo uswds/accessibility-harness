@@ -28,27 +28,6 @@ describe("default variant", () => {
     await typeCount(page, input, input.limit + 1);
     await expectValidMarkup(await page.content(), "Scripted page");
   });
-
-  /**
-   * Scenario: the input's screen-reader status is given the input's id.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[CC-M01-consumer] A duplicated count status ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount();
-      await page.evaluate(() => {
-        const status = document.querySelector(
-          ".usa-character-count__sr-status",
-        );
-        status.id = "with-hint-input";
-      });
-      await expect(
-        expectValidMarkup(await page.content(), "Scripted page"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
 });
 
 describe("consumer review example", () => {

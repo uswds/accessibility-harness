@@ -206,27 +206,6 @@ describe("default variant", () => {
     await openHeader("default");
     await expectPanelTargetsLargeEnough(page);
   });
-
-  /**
-   * Scenario: shrink every primary navigation item to 12px square with no
-   * margin or padding, then run the target size check on desktop.
-   * Expected: the check rejects the items because each spacing circle meets
-   * a neighbor.
-   */
-  test(
-    "[HD-P02] A 12px navigation item pressed against its neighbors fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openHeader }) => {
-      await openHeader("default");
-      await page.addStyleTag({
-        content:
-          ".usa-nav__primary > li { margin: 0 !important; padding: 0 !important; } .usa-nav__primary > li > :is(a, button) { width: 12px !important; height: 12px !important; min-width: 0 !important; padding: 0 !important; overflow: hidden; }",
-      });
-      await expect(expectDesktopTargetsLargeEnough(page)).rejects.toThrow(
-        /12\.0x12\.0 CSS px .* circle meets/,
-      );
-    },
-  );
 });
 
 describe("megamenu variant", () => {

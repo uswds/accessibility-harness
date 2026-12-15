@@ -79,44 +79,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the section heading's paragraph is painted rgb(140, 140, 140),
-   * 3.36:1 on white.
-   * Expected: the text contrast check rejects 16px text below 4.5:1.
-   */
-  test(
-    "[TY-V01] A gray paragraph at 3.36:1 fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.addStyleTag({
-        content:
-          ".example-spacing > h3 + p { color: rgb(140, 140, 140) !important; }",
-      });
-      await expect(expectTextContrastIn(page, "default")).rejects.toThrow(
-        "must contrast at least 4.5:1 with its background",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the page heading, 39px, is painted the same rgb(140, 140, 140),
-   * 3.36:1 on white.
-   * Expected: the text contrast check accepts large text above 3:1.
-   */
-  test(
-    "[TY-V01] A gray page heading at 3.36:1 passes the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.addStyleTag({
-        content:
-          ".example-spacing > h1 { color: rgb(140, 140, 140) !important; }",
-      });
-      await expectTextContrastIn(page, "default");
-    },
-  );
-
-  /**
    * Expected: the five sample headings and the two preview labels get smaller
    * from h1 to h5, so a sighted reader sees the levels the headings expose.
    */
@@ -127,24 +89,6 @@ describe("default variant", () => {
     await openTypography("default");
     await expectHeadingSizesFollowLevels(page, 7);
   });
-
-  /**
-   * Scenario: the h4 is set to 2rem, larger than the h3 above it.
-   * Expected: the heading size check rejects the h4.
-   */
-  test(
-    "[TY-V02] An h4 larger than the h3 fails the heading size check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.addStyleTag({
-        content: ".example-spacing > h4 { font-size: 2rem !important; }",
-      });
-      await expect(expectHeadingSizesFollowLevels(page, 7)).rejects.toThrow(
-        'h4 "Subsection of the page" at 32px is not smaller than h3',
-      );
-    },
-  );
 });
 
 describe("headings variant", () => {
@@ -236,24 +180,4 @@ describe("consumer dark background example", () => {
     await openTypography("dark-background");
     await expectTextContrastIn(page, "dark-background");
   });
-
-  /**
-   * Scenario: the dark background is replaced with white, so its light text
-   * sits on white.
-   * Expected: the text contrast check rejects the light text.
-   */
-  test(
-    "[TY-V01] Light text on a white background fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("dark-background");
-      await page.addStyleTag({
-        content:
-          ".usa-dark-background { background-color: rgb(255, 255, 255) !important; }",
-      });
-      await expect(
-        expectTextContrastIn(page, "dark-background"),
-      ).rejects.toThrow("must contrast at least 4.5:1 with its background");
-    },
-  );
 });

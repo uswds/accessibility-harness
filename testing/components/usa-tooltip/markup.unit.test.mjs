@@ -1,14 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
 } from "#components/usa-tooltip/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -80,51 +75,5 @@ describe("non-button test pattern", () => {
 
   test("[TT-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "non-button");
-  });
-});
-
-/**
- * Negative controls break one tooltip markup rule each and prove validation
- * rejects it.
- * Scenario: a markup snippet with one broken thing.
- * Expected: validation reports the html-validate rule for that break.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a trigger with two title attributes, which a DOM parser would
-   * silently reduce to one.
-   * Expected: validation of the raw markup reports `no-dup-attr`, and JSDOM
-   * keeps a single title attribute.
-   */
-  test("[TT-M01-template] A duplicate attribute in raw markup fails validation", async () => {
-    const raw =
-      '<button class="usa-button usa-tooltip" type="button" title="Top" title="">Show on top</button>';
-    await expectRuleViolation(raw, "no-dup-attr");
-    const dom = new JSDOM(raw);
-    expect(
-      dom.window.document.querySelector("button").getAttributeNames(),
-    ).toEqual(["class", "type", "title"]);
-    dom.window.close();
-  });
-
-  test("[TT-M01] A duplicate ID fails validation", async () => {
-    await expectRuleViolation(
-      '<span class="usa-tooltip__body" id="tooltip-1">Top</span><span class="usa-tooltip__body" id="tooltip-1">Bottom</span>',
-      "no-dup-id",
-    );
-  });
-
-  test("[TT-M01] A list nested in a paragraph fails validation", async () => {
-    await expectRuleViolation(
-      "<p>In this scenario:<ul><li>Top</li></ul></p>",
-      "no-implicit-close",
-    );
-  });
-
-  test("[TT-M01-template] A link closed with a button end tag fails validation", async () => {
-    await expectRuleViolation(
-      '<a href="#" class="usa-tooltip" title="Bottom">Show on bottom</button>',
-      "close-order",
-    );
   });
 });

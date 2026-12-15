@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-language-selector/browser.mjs";
+import { test } from "#components/usa-language-selector/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { toggle } from "#components/usa-language-selector/assertions.mjs";
 import { expectSelectorFits } from "#components/usa-language-selector/fit.mjs";
@@ -101,67 +101,4 @@ describe("in-header variant", () => {
     await openLanguageSelector("in-header");
     await expectOpenSelectorFits(page, "in-header");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the three-or-more links keep a fixed 20px height with hidden
-   * overflow, then the text spacing check runs.
-   * Expected: the check rejects the clipped link text.
-   */
-  test(
-    "[LN-R01] A clipped link fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("three-or-more");
-      await page.addStyleTag({
-        content:
-          ".usa-language__submenu a { height: 20px !important; overflow: hidden !important; }",
-      });
-      await expect(
-        expectTextSpacingFits(page, "three-or-more"),
-      ).rejects.toThrow(/Text is clipped by A: العربية/);
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the three-or-more list is 400px wide.
-   * Expected: the reflow check rejects the list that runs past the
-   * viewport's edge.
-   */
-  test(
-    "[LN-R02] A list wider than the viewport fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLanguageSelector("three-or-more");
-      await page.addStyleTag({
-        content: ".usa-language__submenu { width: 400px !important; }",
-      });
-      await expect(
-        expectOpenSelectorFits(page, "three-or-more"),
-      ).rejects.toThrow(/Text is clipped by BODY: العربية/);
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the unstyled button is held to 30px wide on one line.
-   * Expected: the line by line check rejects the text that runs past the
-   * button.
-   */
-  test(
-    "[LN-R02] An unstyled button narrower than its text fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLanguageSelector("unstyled");
-      await page.addStyleTag({
-        content:
-          ".usa-language__link { width: 30px !important; white-space: nowrap !important; }",
-      });
-      await expect(expectOpenSelectorFits(page, "unstyled")).rejects.toThrow(
-        /Languages text run 1 runs wider than the label/,
-      );
-    },
-  );
 });

@@ -41,25 +41,6 @@ describe("default variant", () => {
     await expectTreeCombobox(page, false);
     expect(await selectState(page)).toEqual(await chosen(page, 0));
   });
-
-  /**
-   * Scenario: the select is marked aria-hidden, so Chromium leaves it out of
-   * the accessibility tree.
-   * Expected: the tree exposure check rejects the ignored select.
-   */
-  test(
-    "[SL-S08] A select hidden from the accessibility tree fails the tree exposure check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect();
-      await page
-        .locator(`#${selectId}`)
-        .evaluate((element) => element.setAttribute("aria-hidden", "true"));
-      await expect(expectTreeCombobox(page, false)).rejects.toThrow(
-        /expected \{ ignored: true/,
-      );
-    },
-  );
 });
 
 describe("multiple variant", () => {

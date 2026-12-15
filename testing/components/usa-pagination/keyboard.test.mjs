@@ -3,7 +3,6 @@ import { test, expect } from "#components/usa-pagination/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
 } from "#support/context.mjs";
 import {
   expectKeyLeavesToSentinel,
@@ -12,7 +11,6 @@ import {
 import { narrowViewport } from "#support/layout.mjs";
 import {
   clicks,
-  controlAt,
   focusedControl,
   shownItems,
   walkControls,
@@ -302,112 +300,5 @@ describe("test-elements variant", () => {
   }) => {
     await openPagination("test-elements");
     await expectKeyActivates(page, "test-elements", "Enter");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: take page 9 out of the Tab order, then run the Tab order
-   * check.
-   * Expected: the check rejects the third press, which skips that link.
-   */
-  test("[PG-K01] A page link out of the Tab order fails the Tab order check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await controlAt(page, { nav: 0, position: 2 }).evaluate((link) =>
-      link.setAttribute("tabindex", "-1"),
-    );
-    await expect(expectTabOrder(page, "default")).rejects.toThrow(
-      /Tab 3 must reach "Page 9" in navigation 1/,
-    );
-  });
-
-  /**
-   * Scenario: make the current page swallow Shift+Tab, then run the reverse
-   * order check.
-   * Expected: the check rejects the press that stays on that button.
-   */
-  test("[PG-K02] A button that swallows Shift+Tab fails the reverse order check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await controlAt(page, { nav: 0, position: 3 }).evaluate((button) =>
-      button.addEventListener("keydown", (event) => {
-        if (event.key === "Tab" && event.shiftKey) event.preventDefault();
-      }),
-    );
-    await expect(expectReverseTabOrder(page, "buttons")).rejects.toThrow(
-      /Shift\+Tab 5 must reach "Page 9" in navigation 1/,
-    );
-  });
-
-  /**
-   * Scenario: make page 11 cancel Enter, then run the Enter activation
-   * check.
-   * Expected: the check rejects that link, which Enter no longer activates.
-   */
-  test("[PG-K03] A link that cancels Enter fails the Enter activation check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await controlAt(page, { nav: 0, position: 4 }).evaluate((link) =>
-      link.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") event.preventDefault();
-      }),
-    );
-    await expect(expectKeyActivates(page, "default", "Enter")).rejects.toThrow(
-      'Enter must activate control 5, "Page 11", once',
-    );
-  });
-
-  /**
-   * Scenario: make the next arrow cancel Space, then run the Space
-   * activation check.
-   * Expected: the check rejects that button, which Space no longer
-   * activates.
-   */
-  test("[PG-K04] A button that cancels Space fails the Space activation check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await controlAt(page, { nav: 0, position: 6 }).evaluate((button) =>
-      button.addEventListener("keyup", (event) => {
-        if (event.key === " ") event.preventDefault();
-      }),
-    );
-    await expect(expectKeyActivates(page, "buttons", "Space")).rejects.toThrow(
-      'Space must activate control 7, "Next page", once',
-    );
-  });
-
-  /**
-   * Scenario: a script opens and immediately closes a window when the
-   * current page receives focus, then run the context check.
-   * Expected: the check rejects the window request.
-   */
-  test("[PG-K05] A transient window opened on focus fails the context check", async ({
-    page,
-    openPagination,
-  }) => {
-    await observeWindowRequests(page);
-    await openPagination("default");
-    await openTransientWindowOn(
-      controlAt(page, { nav: 0, position: 3 }),
-      "focus",
-    );
-    await expect(expectFocusKeepsContext(page, "default")).rejects.toThrow(
-      /expected 1 to be \+0/,
-    );
   });
 });

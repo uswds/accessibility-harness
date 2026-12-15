@@ -90,27 +90,6 @@ describe("default variant", () => {
     await expectInputTargetsMeetMinimumSize(page, [single]);
   });
 
-  /**
-   * Scenario: the input is forced to 20px tall.
-   * Expected: the target size check rejects the input for holding no
-   * uncovered 24 by 24 square.
-   */
-  test(
-    "[FI-P01] An input shorter than 24px fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput();
-      await page.addStyleTag({
-        content: `#${single.id} { height: 20px !important; min-height: 0 !important; }`,
-      });
-      await expect(
-        expectInputTargetsMeetMinimumSize(page, [single]),
-      ).rejects.toThrow(
-        /input#file-input-single.* holds no uncovered 24x24 square/,
-      );
-    },
-  );
-
   test("[FI-P02] Pressing the input and releasing elsewhere opens no file chooser", async ({
     page,
     openFileInput,
@@ -118,25 +97,6 @@ describe("default variant", () => {
     await openFileInput();
     await expectChooserOpensOnRelease(page, single);
   });
-
-  /**
-   * Scenario: the input opens its file chooser on mouse down.
-   * Expected: the pointer cancellation check rejects the chooser opened by the
-   * press.
-   */
-  test(
-    "[FI-P02] An input that opens the chooser on mouse down fails the pointer cancellation check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput();
-      await fieldLocator(page, single).evaluate((element) =>
-        element.addEventListener("mousedown", () => element.click()),
-      );
-      await expect(expectChooserOpensOnRelease(page, single)).rejects.toThrow(
-        /File choosers opened after the press/,
-      );
-    },
-  );
 
   test("[FI-P03] A click opens the file chooser and selects a file without dragging", async ({
     page,

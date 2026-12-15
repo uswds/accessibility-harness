@@ -161,26 +161,3 @@ describe("aria-disabled tile variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 400% zoom the viewport is 320px wide; give the hint
-   * example's legend a 600px minimum width.
-   * Expected: the text fit check reports horizontal scrolling or text outside
-   * the viewport.
-   */
-  test(
-    "[CB-Z02] A legend wider than the zoomed viewport fails the text fit check",
-    { tags: ["control"] },
-    async () => {
-      await forEachZoom("hint", [4], async (page) => {
-        await page.addStyleTag({
-          content: "#checkbox-example legend{min-width:600px}",
-        });
-        await expect(expectTextBlocksFit(page, 6)).rejects.toThrow(
-          /horizontal scrolling|outside/,
-        );
-      });
-    },
-  );
-});

@@ -42,23 +42,4 @@ describe("default variant", () => {
     await openRangeSlider();
     await expectTreeFollowsKeys(page);
   });
-
-  /**
-   * Scenario: the slider is marked aria-hidden, so Chromium leaves it out of
-   * the accessibility tree.
-   * Expected: the tree exposure check rejects the ignored slider.
-   */
-  test(
-    "[RS-S07] A slider hidden from the accessibility tree fails the tree exposure check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await page
-        .locator(`#${sliderId}`)
-        .evaluate((element) => element.setAttribute("aria-hidden", "true"));
-      await expect(expectTreeSlider(page, initialValue)).rejects.toThrow(
-        /expected \{ ignored: true/,
-      );
-    },
-  );
 });

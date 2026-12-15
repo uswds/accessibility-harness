@@ -180,29 +180,6 @@ describe("multiple variant", () => {
     await openFileInput("multiple");
     await expectSelectionReadOnce(page, multiple);
   });
-
-  /**
-   * Scenario: every preview USWDS adds loses aria-hidden, so the accessibility
-   * tree holds each file name in the preview and in the status.
-   * Expected: the read-once check rejects the exposed previews.
-   */
-  test(
-    "[FI-S03] A preview left in the accessibility tree fails the read-once check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("multiple");
-      await page.evaluate(() => {
-        new window.MutationObserver(() =>
-          document
-            .querySelectorAll(".usa-file-input__preview[aria-hidden]")
-            .forEach((preview) => preview.removeAttribute("aria-hidden")),
-        ).observe(document.body, { childList: true, subtree: true });
-      });
-      await expect(expectSelectionReadOnce(page, multiple)).rejects.toThrow(
-        /to deeply equal/,
-      );
-    },
-  );
 });
 
 describe("specific variant", () => {
@@ -225,29 +202,6 @@ describe("specific variant", () => {
       .toBe(invalidTypeMessage);
     await expectMessageExposed(page, specific, invalidTypeMessage);
   });
-
-  /**
-   * Scenario: after the rejection the error text is removed from the input's
-   * aria-label.
-   * Expected: the error exposure check rejects the input.
-   */
-  test(
-    "[FI-S07] A rejected file with no error in its name fails the error exposure check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("specific");
-      await chooseFiles(page, specific, [photo]);
-      await expect
-        .poll(async () => (await fileState(page, specific)).error)
-        .toBe(invalidTypeMessage);
-      await fieldLocator(page, specific).evaluate((element) =>
-        element.setAttribute("aria-label", "Drag files here or choose"),
-      );
-      await expect(
-        expectMessageExposed(page, specific, invalidTypeMessage),
-      ).rejects.toThrow(/name or description must carry/);
-    },
-  );
 });
 
 describe("wildcard variant", () => {

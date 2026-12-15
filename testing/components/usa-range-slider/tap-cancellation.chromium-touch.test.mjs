@@ -89,27 +89,4 @@ describe("default variant", () => {
       expectTouchSlideBackCommitsNothing(page, { pressOn: "track" }),
     );
   });
-
-  /**
-   * Scenario: on an emulated phone, the slider fires a change event on every
-   * input event, so a slide commits each value it passes.
-   * Expected: the touch cancellation check rejects the change fired while the
-   * finger is down.
-   */
-  test(
-    "[RS-T01] A slider that commits while sliding fails the touch cancellation check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await sliderLocator(page).evaluate((element) =>
-          element.addEventListener("input", () =>
-            element.dispatchEvent(new Event("change", { bubbles: true })),
-          ),
-        );
-        await expect(expectTouchSlideBackCommitsNothing(page)).rejects.toThrow(
-          /to deeply equal/,
-        );
-      });
-    },
-  );
 });

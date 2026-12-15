@@ -11,7 +11,6 @@ import {
   expectCollapsedTrailFits,
   expectFullTrailFits,
   lengthenLabels,
-  wrappingTruncateCss,
 } from "#components/usa-breadcrumb/fit.mjs";
 import {
   fullViewport,
@@ -99,14 +98,6 @@ async function expectTextSpacingKeepsCrumbsReadable(page) {
   await expectWholeLabelsShown(page);
   await expectCollapsedTrailFitsNarrow(page);
 }
-
-/**
- * The repair the right-to-left defect needs: the collapsed crumbs move off
- * the inline start edge, the left on a left-to-right page and the right on a
- * right-to-left one, which no page can scroll to.
- */
-const inlineStartHiddenCss =
-  ".usa-breadcrumb__list-item { left: auto !important; inset-inline-start: -999em !important; }";
 
 describe("default variant", () => {
   test("[BC-R01] The trail collapses to the parent link and Tab never scrolls the page horizontally at 320px", async ({
@@ -214,129 +205,4 @@ describe("right-to-left default variant", () => {
       await expectCollapsedTrailReflows(page);
     },
   );
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: on a left-to-right page, hide the collapsed crumbs 999em off
-   * the right edge instead of the left, then run the collapse check.
-   * Expected: the check rejects the page, which Tab to a hidden crumb now
-   * scrolls horizontally.
-   */
-  test("[BC-R01] A hidden crumb placed off the right edge fails the collapse check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await page.addStyleTag({
-      content:
-        ".usa-breadcrumb__list-item { left: auto !important; right: -999em !important; }",
-    });
-    await expect(expectCollapsedTrailReflows(page)).rejects.toThrow(
-      "must not scroll the page horizontally",
-    );
-  });
-
-  /**
-   * Scenario: keep every crumb on one line, then run the reflow check with
-   * long labels.
-   * Expected: the check rejects crumb text outside the viewport.
-   */
-  test("[BC-R02] A crumb that cannot wrap fails the reflow check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await page.addStyleTag({
-      content: ".usa-breadcrumb__list-item { white-space: nowrap !important; }",
-    });
-    await expect(expectLongLabelsReflow(page)).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: cut the current page off at 200px with hidden overflow and an
-   * ellipsis, then run the text spacing check.
-   * Expected: the check rejects the text the current page item clips.
-   */
-  test("[BC-R03] A current page cut off with an ellipsis fails the text spacing check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await page.addStyleTag({
-      content:
-        ".usa-breadcrumb__list-item:last-child { max-width: 200px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; }",
-    });
-    await expect(expectTextSpacingKeepsCrumbsReadable(page)).rejects.toThrow(
-      "Text is clipped by LI",
-    );
-  });
-
-  /**
-   * Scenario: fix every crumb at one 24px line with hidden overflow, then run
-   * the text spacing check.
-   * Expected: the check rejects the wrapped current page, which its item
-   * clips.
-   */
-  test("[BC-R03] A crumb of fixed height fails the text spacing check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await page.addStyleTag({
-      content:
-        ".usa-breadcrumb__list-item { height: 24px !important; overflow: hidden !important; }",
-    });
-    await expect(expectTextSpacingKeepsCrumbsReadable(page)).rejects.toThrow(
-      "Text is clipped by LI",
-    );
-  });
-});
-
-/**
- * Positive controls repair one layout detail the way USWDS could and prove
- * the check then accepts it, so a failing check measures the defect.
- * Scenario: an example with one detail repaired, as each control describes.
- * Expected: the named check accepts the repaired example.
- */
-describe("positive controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: on a right-to-left page at 320px, hide the collapsed crumbs off
-   * the inline start edge, then run the collapse check.
-   * Expected: the check accepts the page, which Tab no longer scrolls
-   * horizontally.
-   */
-  test("[BC-R01-rtl] A hidden crumb placed off the inline start edge passes the collapse check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openRightToLeft(page, openBreadcrumb, "default", {
-      viewport: narrowViewport,
-    });
-    await page.addStyleTag({ content: inlineStartHiddenCss });
-    await expectCollapsedTrailReflows(page);
-  });
-
-  /**
-   * Scenario: let the truncate list wrap between crumbs, then run the text
-   * spacing check.
-   * Expected: the check accepts the trail, which wraps the wider text and
-   * shows the whole current page name.
-   */
-  test("[BC-R03] A truncate list that wraps passes the text spacing check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await page.addStyleTag({ content: wrappingTruncateCss });
-    await expectTextSpacingKeepsCrumbsReadable(page);
-  });
 });

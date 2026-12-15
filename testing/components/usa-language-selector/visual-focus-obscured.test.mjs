@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-language-selector/browser.mjs";
+import { test } from "#components/usa-language-selector/browser.mjs";
 import { expectInViewAndUncovered } from "#support/layout.mjs";
 import { expectFocusOn } from "#support/focus.mjs";
 import {
@@ -69,26 +69,4 @@ describe("in-header variant", () => {
     await openLanguageSelector("in-header");
     await expectFocusedNeverCovered(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the three-or-more list is drawn from the top of its item, over
-   * the button that opened it.
-   * Expected: the uncovered check rejects the covered button once the list
-   * opens.
-   */
-  test(
-    "[LN-V07] A list drawn over its button fails the uncovered check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("three-or-more");
-      await page.addStyleTag({
-        content: ".usa-language__submenu { top: 0 !important; }",
-      });
-      await expect(expectFocusedNeverCovered(page)).rejects.toThrow(
-        /is covered at/,
-      );
-    },
-  );
 });

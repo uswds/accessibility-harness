@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-date-picker/browser.mjs";
+import { test } from "#components/usa-date-picker/browser.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
 import {
   openByKeyboard,
@@ -76,29 +76,6 @@ describe("default variant", () => {
       { lines: [3, 3, 3, 3] },
     );
   });
-
-  /**
-   * Scenario: open the June 2026 calendar and set dir="rtl" on its date
-   * table, so weekdays and dates are shown right to left while the DOM still
-   * reads them left to right.
-   * Expected: the reading order check rejects the calendar.
-   */
-  test(
-    "[DP-O02] A date table shown right to left fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await openByKeyboard(page);
-      await page
-        .locator(`${openCalendar} table`)
-        .evaluate((table) => table.setAttribute("dir", "rtl"));
-      await expect(
-        expectReadingOrder(page.locator(dateViewItems()), {
-          lines: dateViewLines,
-        }),
-      ).rejects.toThrow("Blocks must be shown in the order they are read");
-    },
-  );
 });
 
 describe("default-date variant", () => {

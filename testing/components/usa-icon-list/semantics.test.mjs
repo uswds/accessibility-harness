@@ -89,47 +89,6 @@ describe("default variant", () => {
     await openIconList("default");
     await expectIconsHidden(page, 3);
   });
-
-  /**
-   * Scenario: aria-hidden is removed from the first icon, so its role="img"
-   * SVG is exposed with no name.
-   * Expected: the icon hiding check rejects the exposed image.
-   */
-  test(
-    "[IL-S02] An icon exposed as an image fails the icon hiding check",
-    { tags: ["control"] },
-    async ({ page, openIconList }) => {
-      await openIconList("default");
-      await page
-        .locator(".usa-icon-list__icon svg")
-        .first()
-        .evaluate((svg) => svg.removeAttribute("aria-hidden"));
-      await expect(expectIconsHidden(page, 3)).rejects.toThrow(
-        "Item 1 icon in the accessibility tree",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the first item's text is hidden with aria-hidden="true", so
-   * only its hidden icon is left to carry its meaning.
-   * Expected: the icon hiding check rejects the item exposing none of the
-   * text it shows.
-   */
-  test(
-    "[IL-S02] An item whose text is hidden from screen readers fails the icon hiding check",
-    { tags: ["control"] },
-    async ({ page, openIconList }) => {
-      await openIconList("default");
-      await page
-        .locator(".usa-icon-list__content")
-        .first()
-        .evaluate((content) => content.setAttribute("aria-hidden", "true"));
-      await expect(expectIconsHidden(page, 3)).rejects.toThrow(
-        "Item 1 exposed text",
-      );
-    },
-  );
 });
 
 describe("custom-rich variant", () => {

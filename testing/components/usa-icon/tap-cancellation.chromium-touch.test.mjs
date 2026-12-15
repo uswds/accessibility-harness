@@ -75,34 +75,3 @@ describe("default variant", () => {
     await withDevicePage("default", (page) => expectReleaseDecides(page, true));
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: on an emulated phone, the first copy button copies its icon as
-   * soon as a touch starts on it.
-   * Expected: the release check rejects the message shown while the finger
-   * is down.
-   */
-  test(
-    "[IC-T02] A copy button that copies on touch start fails the release check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await copyButtons(page)
-          .first()
-          .evaluate((button) =>
-            button.addEventListener(
-              "touchstart",
-              () => window.copyHTML(button),
-              { once: true },
-            ),
-          );
-        await expect(expectReleaseDecides(page, true)).rejects.toThrow(
-          /Copied messages while touched/,
-        );
-      });
-    },
-  );
-});

@@ -13,17 +13,6 @@ import {
 
 const statusText = (page) => page.locator(statusMessage).innerText();
 
-/**
- * Breaks the status message of the consumer sign-up example with `defect`,
- * then expects the status region check to reject it with `failure`.
- */
-async function breakStatus(page, openFooter, defect, failure) {
-  await openFooter("signup");
-  await expectStatusRegion(page);
-  await page.locator(statusMessage).evaluate(defect);
-  await expect(expectStatusRegion(page)).rejects.toThrow(failure);
-}
-
 describe("consumer sign-up example", () => {
   test("[FT-L01] Signing up puts the reply in the polite status without moving focus", async ({
     page,
@@ -53,65 +42,5 @@ describe("consumer sign-up example", () => {
     await showSignupStatus(page);
     await submitSignup(page, "");
     expect(await statusText(page), "Status text after the error").toBe("");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the consumer sign-up example with its status message broken, as
- * each control describes.
- * Expected: the status region check rejects the broken message.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: remove the status message's role, then run the status region
-   * check.
-   * Expected: the check rejects the message that is no status region.
-   */
-  test("[FT-L01] A status message without its role fails the status region check", async ({
-    page,
-    openFooter,
-  }) => {
-    await breakStatus(
-      page,
-      openFooter,
-      (element) => element.removeAttribute("role"),
-      "Status message role",
-    );
-  });
-
-  /**
-   * Scenario: turn off the status message's live updates, then run the status
-   * region check.
-   * Expected: the check rejects the message that announces nothing.
-   */
-  test("[FT-L01] A status message with live updates off fails the status region check", async ({
-    page,
-    openFooter,
-  }) => {
-    await breakStatus(
-      page,
-      openFooter,
-      (element) => element.setAttribute("aria-live", "off"),
-      "Status message aria-live",
-    );
-  });
-
-  /**
-   * Scenario: hide the status message from assistive technology, then run the
-   * status region check.
-   * Expected: the check rejects the hidden message.
-   */
-  test("[FT-L01] A hidden status message fails the status region check", async ({
-    page,
-    openFooter,
-  }) => {
-    await breakStatus(
-      page,
-      openFooter,
-      (element) => element.setAttribute("aria-hidden", "true"),
-      "The status message must be rendered and exposed",
-    );
   });
 });

@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-button/browser.mjs";
+import { test } from "#components/usa-button/browser.mjs";
 import {
   expectDisabledUseGrayText,
   expectForcedColorsApplied,
@@ -260,75 +260,3 @@ describe(
     });
   },
 );
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: emulate forced colors on the default story and repaint every
-   * button border in the Canvas page color.
-   * Expected: the forced-colors boundary check rejects the Default button.
-   */
-  test(
-    "[BT-V08] A border in the page color fails the forced-colors boundary check",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openButton }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openButton("default");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content: ".usa-button { border-color: Canvas !important; }",
-      });
-      await expect(expectForcedBoundaries(page)).rejects.toThrow(
-        /Default \w+ boundary/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors on the unstyled story and remove the
-   * unstyled buttons' underline.
-   * Expected: the forced-colors underline check rejects the bare label.
-   */
-  test(
-    "[BT-V09] A button without its underline fails the forced-colors unstyled check",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openButton }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openButton("unstyled");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content: ".usa-button--unstyled { text-decoration: none !important; }",
-      });
-      await expect(expectUnstyledUnderlinedInEachState(page)).rejects.toThrow(
-        /must paint an underline/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors on the default story and paint the
-   * aria-disabled button's text black with forced-color-adjust: none.
-   * Expected: the GrayText check rejects the aria-disabled text.
-   */
-  test(
-    "[BT-V10] An aria-disabled button in normal text color fails the GrayText check",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openButton }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openButton("default");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content:
-          '.usa-button[aria-disabled="true"] { forced-color-adjust: none; color: rgb(0, 0, 0) !important; }',
-      });
-      await expect(
-        expectDisabledUseGrayText(page, { selector: ".usa-button" }),
-      ).rejects.toThrow(/aria-disabled text must use GrayText/);
-    },
-  );
-});

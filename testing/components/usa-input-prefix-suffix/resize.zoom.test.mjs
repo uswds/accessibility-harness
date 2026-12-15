@@ -11,7 +11,6 @@ import {
   weight,
 } from "#components/usa-input-prefix-suffix/fields.mjs";
 import { expectTextAndFieldFit } from "#components/usa-input-prefix-suffix/fit.mjs";
-import { expectAffixClearOfValue } from "#components/usa-input-prefix-suffix/paint.mjs";
 import {
   expectActualZoom,
   expectZoomUnchanged,
@@ -75,73 +74,4 @@ describe("suffix variant", () => {
   test("[PS-Z02] Text, field and suffix fit at 400% zoom", async () => {
     await expectFitsAtZoom("suffix", [weight], [4]);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 200% zoom the viewport is 640px wide, and the weight group
-   * is fixed at 700px, which forces horizontal scrolling.
-   * Expected: the fit check rejects the field that ends outside the viewport.
-   */
-  test(
-    "[PS-Z01] A field wider than the zoomed viewport fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedInputPrefixSuffix("suffix", 2, async ({ page }) => {
-        await page.addStyleTag({
-          content:
-            ".usa-input-group { max-width: none !important; width: 700px !important; }",
-        });
-        await typeValue(page, weight);
-        await expect(
-          expectTextAndFieldFit(page, [weight], { screenshot }),
-        ).rejects.toThrow(
-          /input#example-input-suffix ends outside the viewport/,
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: at 200% zoom the prefix icon is moved 32px to the right, onto
-   * the start of the typed card number.
-   * Expected: the affix check, reading zoomed pixels, rejects the icon that
-   * overprints the typed text.
-   */
-  test(
-    "[PS-Z01] A prefix icon over the typed text at 200% zoom fails the affix check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedInputPrefixSuffix("prefix", 2, async ({ page }) => {
-        await page.addStyleTag({
-          content: ".usa-input-prefix { left: 32px; }",
-        });
-        await typeValue(page, card);
-        await expect(
-          expectAffixClearOfValue(page, card, { screenshot }),
-        ).rejects.toThrow("The prefix icon must paint before the typed text");
-      });
-    },
-  );
-
-  /**
-   * Scenario: at 400% zoom the label is held to 6px tall with hidden
-   * overflow, so it clips its own text.
-   * Expected: the fit check rejects the clipped label.
-   */
-  test(
-    "[PS-Z02] A clipped label at 400% zoom fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedInputPrefixSuffix("suffix", 4, async ({ page }) => {
-        await page.addStyleTag({
-          content: ".usa-label { height: 6px; overflow: hidden; }",
-        });
-        await typeValue(page, weight);
-        await expect(
-          expectTextAndFieldFit(page, [weight], { screenshot }),
-        ).rejects.toThrow(/Text is clipped/);
-      });
-    },
-  );
 });

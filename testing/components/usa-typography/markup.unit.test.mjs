@@ -1,15 +1,10 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
   rawPartialMarkup,
 } from "#components/usa-typography/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -132,78 +127,5 @@ describe("consumer display example", () => {
 describe("consumer dark background example", () => {
   test("[TY-M01-consumer] The composed page has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "dark-background");
-  });
-});
-
-/**
- * Negative controls break one parsing rule each and prove validation rejects
- * it.
- * Scenario: a markup snippet with one broken thing.
- * Expected: validation reports the html-validate rule for that break.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a prose section with two class attributes, which a DOM parser
-   * would silently reduce to one.
-   * Expected: validation of the raw markup reports `no-dup-attr`, and JSDOM
-   * keeps a single class attribute.
-   */
-  test("[TY-M01-template] A duplicate attribute in raw markup fails validation", async () => {
-    const raw = '<section class="usa-prose" class="measure-3"></section>';
-    await expectRuleViolation(raw, "no-dup-attr");
-    const dom = new JSDOM(raw);
-    try {
-      expect(
-        dom.window.document.querySelector("section").getAttributeNames(),
-        "Parsed section attributes",
-      ).toEqual(["class"]);
-    } finally {
-      dom.window.close();
-    }
-  });
-
-  /**
-   * Scenario: a style element inside a div, where the served page places the
-   * template's style element.
-   * Expected: validation reports `element-permitted-content`.
-   */
-  test("[TY-M01] A style element inside a div fails validation", async () => {
-    await expectRuleViolation(
-      '<div><section class="usa-prose"><p>Text</p></section><style>p { color: black; }</style></div>',
-      "element-permitted-content",
-    );
-  });
-
-  /**
-   * Scenario: a heading that shows a class name in a tt element, as the fonts
-   * template does.
-   * Expected: validation reports `element-permitted-content`.
-   */
-  test("[TY-M01-template] A tt element inside a heading fails validation", async () => {
-    await expectRuleViolation(
-      '<h4 class="usa-heading-alt">Source Sans Pro (<tt>.font-family-sans</tt>)</h4>',
-      "element-permitted-content",
-    );
-  });
-
-  test("[TY-M01] A list item outside a list fails validation", async () => {
-    await expectRuleViolation(
-      '<section class="usa-prose"><li>Loose item</li></section>',
-      "element-permitted-parent",
-    );
-  });
-
-  test("[TY-M01] An implicitly closed paragraph fails validation", async () => {
-    await expectRuleViolation(
-      '<section class="usa-prose"><p>First<p>Second</p></section>',
-      "no-implicit-close",
-    );
-  });
-
-  test("[TY-M01] A table cell closed out of order fails validation", async () => {
-    await expectRuleViolation(
-      "<table><tbody><tr><td><strong>1776</td></strong></tr></tbody></table>",
-      "close-order",
-    );
   });
 });

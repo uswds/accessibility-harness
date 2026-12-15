@@ -69,24 +69,3 @@ describe("in-header variant", () => {
     await expectTreeFollowsKeys(page, buttons.mobile);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the three-or-more button is marked aria-hidden, so Chromium
-   * leaves it out of the accessibility tree.
-   * Expected: the tree exposure check rejects the ignored button.
-   */
-  test(
-    "[LN-S08] A button hidden from the accessibility tree fails the tree exposure check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("three-or-more");
-      await page
-        .locator(buttons.list)
-        .evaluate((element) => element.setAttribute("aria-hidden", "true"));
-      await expect(expectTreeButton(page, buttons.list, false)).rejects.toThrow(
-        /expected \{ ignored: true/,
-      );
-    },
-  );
-});

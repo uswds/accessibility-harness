@@ -53,31 +53,6 @@ describe("consumer grid example", () => {
       lines: [3, 4, 2, 2, 1, 1, 2, 3],
     });
   });
-
-  /**
-   * The grid never sets `order`, but the separate uswds-utilities order
-   * classes can move a column.
-   * Scenario: the third column gets `order-first` at 1280px.
-   * Expected: the reading order check rejects the page.
-   */
-  test(
-    "[LG-O01] A column moved first with the order-first utility fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(desktopContext.viewport);
-      await openLayoutGrid("grid");
-      await page
-        .locator(cells)
-        .nth(2)
-        .evaluate((cell) => cell.classList.add("order-first"));
-      await expect(
-        expectReadingOrder(page.locator(cells), {
-          count: cellCount,
-          lines: [3, 4, 2, 2, 1, 1, 2, 3],
-        }),
-      ).rejects.toThrow("Blocks must be shown in the order they are read");
-    },
-  );
 });
 
 /**

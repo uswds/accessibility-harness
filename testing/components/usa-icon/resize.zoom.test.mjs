@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-icon/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { capturePageAtZoom } from "#support/pixels.mjs";
@@ -7,10 +7,7 @@ import {
   expectIconsFit,
   expectStoryTextFits,
 } from "#components/usa-icon/fit.mjs";
-import {
-  exampleIcons,
-  expectIconsPainted,
-} from "#components/usa-icon/paint.mjs";
+import { expectIconsPainted } from "#components/usa-icon/paint.mjs";
 import {
   expectActualZoom,
   openZoomedIcon,
@@ -130,134 +127,5 @@ describe("consumer controls example", () => {
 
   test("[IC-Z02] Icons keep their size, unclipped and painted, at 400% zoom", async () => {
     await expectIconsWholeAtZoom("controls", 4, 2);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: an icon or story text changed at 125%, 200% or 400% zoom.
- * Expected: the icon fit, icon contrast or text fit check names the icon or
- * text and what is wrong with it.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: the first icon, 1em of 2.66rem text, is pinned to half its
-   * width at 200% zoom.
-   * Expected: the icon fit check reports it narrower than its text's 1em.
-   */
-  test("[IC-Z01] A squeezed icon at 200% zoom fails the icon fit check", async () => {
-    await withZoomedIcon("sizes", 2, async (page) => {
-      await page.addStyleTag({
-        content:
-          "#icon-example p:first-child .usa-icon { width: 0.5em !important; }",
-      });
-      await expect(expectIconsFit(page, 9)).rejects.toThrow(
-        /Icon 1 is 21\.3 by 42\.6px, not 42\.6px/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the first paragraph is pinned to 1rem high with its overflow
-   * hidden at 200% zoom, so it cuts off the lower part of its icon.
-   * Expected: the icon fit check reports the icon cut off by the paragraph.
-   */
-  test("[IC-Z01] An icon cut off by its paragraph at 200% zoom fails the icon fit check", async () => {
-    await withZoomedIcon("sizes", 2, async (page) => {
-      await page.addStyleTag({
-        content:
-          "#icon-example p:first-child { height: 1rem !important; overflow: hidden !important; }",
-      });
-      await expect(expectIconsFit(page, 9)).rejects.toThrow(
-        /Icon 1 is cut off by P/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the first icon is shifted 320px right at 400% zoom, past the
-   * right edge of the 320px viewport.
-   * Expected: the icon fit check reports the icon outside the viewport.
-   */
-  test("[IC-Z02] An icon past the right edge at 400% zoom fails the icon fit check", async () => {
-    await withZoomedIcon("sizes", 4, async (page) => {
-      await page.addStyleTag({
-        content:
-          "#icon-example p:first-child .usa-icon { position: relative; left: 320px; }",
-      });
-      await expect(expectIconsFit(page, 9)).rejects.toThrow(
-        /Icon 1 runs outside the viewport/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the first sizes icon is filled base-light (#a9aeb1) on white
-   * at 200% zoom.
-   * Expected: the icon contrast check measures about 2.2:1, below 3:1.
-   */
-  test("[IC-Z01] A pale icon at 200% zoom fails the icon contrast check", async () => {
-    await withZoomedIcon("sizes", 2, async (page) => {
-      await exampleIcons(page)
-        .first()
-        .evaluate((icon) => icon.style.setProperty("fill", "#a9aeb1"));
-      await expect(paintEveryIcon(page, 9)).rejects.toThrow(
-        /Icon 1 \(arrow_forward\) rgb\(169, 174, 177\) on rgb\(255, 255, 255\)/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the last gallery icon, at the foot of a page many capture
-   * bands tall, is filled base-light (#a9aeb1) on white at 400% zoom.
-   * Expected: the icon contrast check reaches the last band and measures
-   * that icon at about 2.2:1, below 3:1.
-   */
-  test("[IC-Z02] A pale last gallery icon at 400% zoom fails the icon contrast check", async () => {
-    await withZoomedIcon("default", 4, async (page) => {
-      await exampleIcons(page)
-        .last()
-        .evaluate((icon) => icon.style.setProperty("fill", "#a9aeb1"));
-      await expect(paintEveryIcon(page, 243)).rejects.toThrow(
-        /Icon 243 \(zoom_out\) rgb\(169, 174, 177\) on rgb\(255, 255, 255\)/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the last gallery icon, at the foot of a page several capture
-   * bands tall, is filled base-light (#a9aeb1) on white at 125% zoom, where
-   * a capture holds 1.25 image pixels per px.
-   * Expected: the icon contrast check reaches the last band and measures
-   * that icon at about 2.2:1, below 3:1.
-   */
-  test("[IC-Z01] A pale last gallery icon at 125% zoom fails the icon contrast check", async () => {
-    await withZoomedIcon("default", 1.25, async (page) => {
-      await exampleIcons(page)
-        .last()
-        .evaluate((icon) => icon.style.setProperty("fill", "#a9aeb1"));
-      await expect(paintEveryIcon(page, 243)).rejects.toThrow(
-        /Icon 243 \(zoom_out\) rgb\(169, 174, 177\) on rgb\(255, 255, 255\)/,
-      );
-    });
-  });
-
-  /**
-   * Scenario: the sizes story's first paragraph is pinned to half the
-   * viewport's width with its overflow hidden at 200% zoom, so its text is
-   * cut off at the right.
-   * Expected: the text fit check reports the paragraph's text clipped.
-   */
-  test("[IC-Z01] Story text cut off at 200% zoom fails the text fit check", async () => {
-    await withZoomedIcon("sizes", 2, async (page) => {
-      await page.addStyleTag({
-        content:
-          "#icon-example p:first-child { width: 4em !important; overflow: hidden !important; white-space: nowrap !important; }",
-      });
-      await expect(expectStoryTextFits(page, "sizes")).rejects.toThrow(
-        /Text is clipped by P: An icon relative to font size/,
-      );
-    });
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-table/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { fontsSettled } from "#support/isolation.mjs";
@@ -111,28 +111,6 @@ describe("consumer stacked page example", () => {
       }),
     );
   });
-
-  /**
-   * Scenario: at 400% zoom, keep each cell's text on one line.
-   * Expected: the reflow check rejects the description clipped at the page edge.
-   */
-  test(
-    "[TB-Z02] A cell whose text does not wrap at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom("stacked-page", [4], async (page) => {
-          await page.addStyleTag({
-            content: ".usa-table td { white-space: nowrap !important; }",
-          });
-          await expectStackedTableFits(page, {
-            cells: stackedCellCount,
-            labels: stackedCellCount,
-          });
-        }),
-      ).rejects.toThrow(/400%: Text is clipped by BODY: Statement adopted/);
-    },
-  );
 });
 
 describe("consumer stacked header page example", () => {

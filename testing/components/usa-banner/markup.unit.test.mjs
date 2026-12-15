@@ -12,8 +12,9 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
  * checks. no-missing-references also catches an aria-controls or
  * aria-labelledby value that names no element.
  */
-const { expectRuleViolation, expectValidMarkup, expectValidResponse } =
-  createMarkupChecks({ "no-missing-references": "error" });
+const { expectValidMarkup, expectValidResponse } = createMarkupChecks({
+  "no-missing-references": "error",
+});
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -228,156 +229,6 @@ describe("consumer two banners example", () => {
     async () => {
       expect(
         lockNameProblems(await rawMarkupFor("two-banners")),
-        "Lock name problems",
-      ).toEqual([]);
-    },
-  );
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: a button with two aria-controls attributes, validated as raw
-   * text and then parsed by JSDOM.
-   * Expected: validation rejects the duplicate attribute, which JSDOM would
-   * silently drop.
-   */
-  test(
-    "[BN-M01-template] A duplicate attribute that parsing would drop fails validation",
-    { tags: ["control"] },
-    async () => {
-      const raw =
-        '<button type="button" aria-controls="gov-banner-default" aria-controls="other">Here’s how you know</button><div id="gov-banner-default"></div><div id="other"></div>';
-      await expectRuleViolation(raw, "no-dup-attr");
-      const dom = new JSDOM(raw);
-      expect(
-        dom.window.document.querySelector("button").getAttributeNames(),
-        "Parsed button attributes",
-      ).toEqual(["type", "aria-controls"]);
-      dom.window.close();
-    },
-  );
-
-  /**
-   * Scenario: the default story rendered twice on one page.
-   * Expected: validation rejects the repeated guidance ID.
-   */
-  test(
-    "[BN-M01] A banner rendered twice fails validation",
-    { tags: ["control"] },
-    async () => {
-      const markup = await rawMarkupFor("default");
-      await expectRuleViolation(`${markup}${markup}`, "no-dup-id");
-    },
-  );
-
-  /**
-   * Scenario: a div directly inside a guidance paragraph.
-   * Expected: validation rejects the paragraph's content.
-   */
-  test(
-    "[BN-M01] A div inside a guidance paragraph fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        "<p><strong>Official websites use .gov</strong><div>A .gov website</div></p>",
-        "no-implicit-close",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a button whose aria-controls names no element.
-   * Expected: validation rejects the missing reference.
-   */
-  test(
-    "[BN-M01] An aria-controls value that names nothing fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<button type="button" aria-controls="gov-banner-default">Here’s how you know</button>',
-        "no-missing-references",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story with its guidance moved before its header.
-   * Expected: the reference check rejects the guidance that no longer
-   * follows the header.
-   */
-  test(
-    "[BN-M02] Guidance that does not follow its header fails the reference check",
-    { tags: ["control"] },
-    async () => {
-      const dom = new JSDOM(await rawMarkupFor("default"));
-      const guidance = dom.window.document.querySelector("#gov-banner-default");
-      guidance.parentElement.prepend(guidance);
-      const html = dom.serialize();
-      dom.window.close();
-      expect(guidanceReferenceProblems(html)).toEqual([
-        "Guidance gov-banner-default does not directly follow its header",
-      ]);
-    },
-  );
-
-  /**
-   * Scenario: the default story with a second lock icon whose aria-labelledby
-   * still names the first lock's desc.
-   * Expected: the lock name check rejects the second lock.
-   */
-  test(
-    "[BN-M03] A lock named by another lock's desc fails the lock name check",
-    { tags: ["control"] },
-    async () => {
-      const dom = new JSDOM(await rawMarkupFor("default"));
-      const lock = dom.window.document.querySelector(".usa-banner__lock-image");
-      const copy = lock.cloneNode(true);
-      for (const element of copy.querySelectorAll("[id]"))
-        element.id = `${element.id}-copy`;
-      lock.after(copy);
-      const html = dom.serialize();
-      dom.window.close();
-      expect(lockNameProblems(html)).toEqual([
-        "Lock 2 takes its name from another lock",
-      ]);
-    },
-  );
-});
-
-describe("positive controls", () => {
-  /** The default and .mil stories on one page, the .mil lock's IDs renamed. */
-  async function twoBannersWithOwnLockIds() {
-    return `${await rawMarkupFor("default")}${(
-      await rawMarkupFor("mil")
-    ).replaceAll("banner-lock-", "banner-lock-mil-")}`;
-  }
-
-  /**
-   * Scenario: the default and .mil stories on one page, with the .mil lock's
-   * IDs and aria-labelledby renamed, as an ID built from banner.id would be.
-   * Expected: the validation check accepts the corrected markup, so its
-   * failure on the shipped markup is the markup's.
-   */
-  test(
-    "[BN-M01-template] A second lock with IDs of its own passes the validation check",
-    { tags: ["control"] },
-    async () => {
-      await expectValidMarkup(await twoBannersWithOwnLockIds());
-    },
-  );
-
-  /**
-   * Scenario: the default and .mil stories on one page, with the .mil lock's
-   * IDs and aria-labelledby renamed, as an ID built from banner.id would be.
-   * Expected: the lock name check accepts the corrected markup, so its
-   * failure on the shipped markup is the markup's.
-   */
-  test(
-    "[BN-M03] A second lock with IDs of its own passes the lock name check",
-    { tags: ["control"] },
-    async () => {
-      expect(
-        lockNameProblems(await twoBannersWithOwnLockIds()),
         "Lock name problems",
       ).toEqual([]);
     },

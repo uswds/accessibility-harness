@@ -68,33 +68,3 @@ describe("default variant", () => {
     await withDevicePage("default", expectTapsFocusAndCopy);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: on an emulated phone, the first copy button cancels every
-   * touch that starts on it, so a tap never becomes a click.
-   * Expected: the tap check finds no copied message after the tap.
-   */
-  test(
-    "[IC-T01] A copy button that cancels its touches fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await copyButtons(page)
-          .first()
-          .evaluate((button) =>
-            button.addEventListener(
-              "touchstart",
-              (event) => event.preventDefault(),
-              { passive: false },
-            ),
-          );
-        await expect(expectTapsFocusAndCopy(page)).rejects.toThrow(
-          /Copied messages after the tap on accessibility_new/,
-        );
-      });
-    },
-  );
-});

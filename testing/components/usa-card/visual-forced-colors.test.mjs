@@ -1,6 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-card/browser.mjs";
-import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
+import { test } from "#components/usa-card/browser.mjs";
 import { expectForcedColorsKeepLinks } from "#components/usa-card/cards.mjs";
 
 /**
@@ -88,54 +87,3 @@ describe(
     });
   },
 );
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: emulate forced colors and repaint every card link border in
-   * the Canvas page color, then run the forced-colors link check.
-   * Expected: the check rejects the first link's missing boundary.
-   */
-  test(
-    "[CD-V04] A card link border in the page color fails the forced-colors link check",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCard }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCard("default");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content: ".usa-card a { border-color: Canvas !important; }",
-      });
-      await expect(
-        expectForcedColorsKeepLinks(page, "default"),
-      ).rejects.toThrow(/Visit Florida Keys \w+ boundary/);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and paint the second card link's focus
-   * ring in the Canvas page color, then run the forced-colors link check.
-   * Expected: the check rejects the ring, which paints no visible pixels.
-   */
-  test(
-    "[CD-V04] A focus ring in the page color fails the forced-colors link check",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCard }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCard("flag");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content:
-          ".usa-card:nth-child(2) a:focus { outline-color: Canvas !important; }",
-      });
-      await expect(expectForcedColorsKeepLinks(page, "flag")).rejects.toThrow(
-        /Keyboard focus must paint visible pixels/,
-      );
-    },
-  );
-});

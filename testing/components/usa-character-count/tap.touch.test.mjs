@@ -51,25 +51,4 @@ describe("default variant", () => {
   test("[CC-T02] A tap focuses the textarea, and its over-limit count fits in portrait and landscape", async () => {
     await withDevicePage("default", expectTapTypeAndRotate);
   });
-
-  /**
-   * Scenario: on an emulated phone, the painted counts are held to 4px tall
-   * with hidden overflow.
-   * Expected: the device fit check rejects the clipped count.
-   */
-  test(
-    "[CC-T02] A clipped count fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-character-count__status { height: 4px; overflow: hidden; }",
-        });
-        await expect(expectTapTypeAndRotate(page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });

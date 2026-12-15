@@ -20,24 +20,6 @@ describe("default variant", () => {
     expect(await page.locator("input:checked").count()).toBe(1);
     await expectNoAxeViolations(page);
   });
-
-  /**
-   * Scenario: empty the second radio's label.
-   * Expected: axe reports the label rule.
-   */
-  test(
-    "[RB-A02] A radio without a name fails the axe check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page
-        .locator('label[for="historical-douglass"]')
-        .evaluate((label) => {
-          label.textContent = "";
-        });
-      await expect(expectNoAxeViolations(page)).rejects.toThrow(/id: 'label'/);
-    },
-  );
 });
 
 describe("tile variant", () => {

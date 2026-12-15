@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-search/browser.mjs";
+import { test } from "#components/usa-search/browser.mjs";
 import { expectAriaOrder, expectFlowOrder } from "#support/reading-order.mjs";
 import {
   example,
@@ -89,24 +89,4 @@ describe("small-lang-es variant", () => {
     await openSearch("small-lang-es");
     await expectFieldReadsFirst(page, "small-lang-es");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the form lays its items out in reverse, so the button is shown to the left of the field.
-   * Expected: the order check rejects the button shown before the field.
-   */
-  test(
-    "[SR-O01] A button shown before the field fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await openSearch("default");
-      await page.addStyleTag({
-        content: ".usa-search { flex-direction: row-reverse !important; }",
-      });
-      await expect(expectFieldReadsFirst(page, "default")).rejects.toThrow(
-        /Search at 320px: item 2 is neither right of nor below item 1/,
-      );
-    },
-  );
 });

@@ -4,11 +4,7 @@ import {
   rawMarkupFor,
   startFixtureServer,
 } from "#components/usa-modal/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -62,66 +58,4 @@ describe("nested-form variant", () => {
   test("[MD-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "nested-form");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: a close button with two data-close-modal attributes.
-   * Expected: validation rejects the duplicate attribute.
-   */
-  test(
-    "[MD-M01] A duplicate attribute fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<button type="button" data-close-modal data-close-modal>Go back</button>',
-        "no-dup-attr",
-      );
-    },
-  );
-
-  /**
-   * Scenario: two headings with the ID "modal-1-heading".
-   * Expected: validation rejects the duplicate ID.
-   */
-  test(
-    "[MD-M01] A duplicate ID fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<h2 id="modal-1-heading">One</h2><h2 id="modal-1-heading">Two</h2>',
-        "no-dup-id",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a button directly inside the footer's list.
-   * Expected: validation rejects the invalid nesting.
-   */
-  test(
-    "[MD-M01] Invalid nesting fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<ul class="usa-button-group"><button type="button">Go back</button></ul>',
-        "element-permitted-content",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a paragraph inside the dialog with no closing tag.
-   * Expected: validation rejects the implicitly closed paragraph.
-   */
-  test(
-    "[MD-M01] A missing closing tag fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<div class="usa-modal"><p>You have unsaved changes.</div>',
-        "no-implicit-close",
-      );
-    },
-  );
 });

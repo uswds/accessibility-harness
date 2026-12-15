@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-footer/browser.mjs";
+import { test } from "#components/usa-footer/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { resizeFooter } from "#components/usa-footer/footer.mjs";
@@ -85,51 +85,5 @@ describe("slim variant", () => {
   }) => {
     await openFooter("slim");
     await expectTextSpacingKeepsFooterReadable(page, "slim");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the big footer's secondary links on one line, then open
-   * each section at 320px and run the reflow check.
-   * Expected: the check rejects the long link text outside the viewport.
-   */
-  test("[FT-R01] A secondary link that cannot wrap fails the reflow check", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await page.addStyleTag({
-      content:
-        ".usa-footer__secondary-link a { white-space: nowrap !important; }",
-    });
-    await expect(expectFooterReflows(page, "big")).rejects.toThrow(
-      "Text must stay inside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: fix the contact heading at its unspaced height with hidden
-   * overflow, then run the text spacing check.
-   * Expected: the check rejects the text the heading clips.
-   */
-  test("[FT-R02] A contact heading of fixed height fails the text spacing check", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await page.addStyleTag({
-      content:
-        ".usa-footer__contact-heading { height: 20px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsFooterReadable(page, "default"),
-    ).rejects.toThrow("Text is clipped by P");
   });
 });

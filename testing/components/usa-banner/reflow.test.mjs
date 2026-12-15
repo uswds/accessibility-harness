@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-banner/browser.mjs";
+import { test } from "#components/usa-banner/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { addPageStyle } from "#support/pixels.mjs";
 import {
@@ -213,91 +213,4 @@ describe("consumer mil web component example", () => {
     await openBanner("web-component-mil");
     await expectFitsClosedAndOpen(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the default story's guidance paragraphs keep a fixed 20px
-   * height with hidden overflow, then the text spacing check runs.
-   * Expected: the text spacing check rejects the clipped guidance text.
-   */
-  test(
-    "[BN-R01] A clipped guidance paragraph fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await page.addStyleTag({
-        content:
-          ".usa-banner__content p { height: 20px !important; overflow: hidden !important; }",
-      });
-      await expect(expectTextSpacingFits(page)).rejects.toThrow(
-        /Text is clipped by P: Official websites use \.gov/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the default story's guidance is 400px wide.
-   * Expected: the reflow check rejects the guidance text that runs past the
-   * viewport's edge.
-   */
-  test(
-    "[BN-R02] Guidance wider than the viewport fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await page.setViewportSize(narrowViewport);
-      await openBanner("default");
-      await page.addStyleTag({
-        content:
-          ".usa-banner__content { width: 400px !important; max-width: none !important; }",
-      });
-      await expect(expectFitsClosedAndOpen(page)).rejects.toThrow(
-        /Text is clipped by BODY: website belongs to an official government/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the default story's header text is 120px wide and
-   * cannot wrap.
-   * Expected: the reflow check rejects the header text that runs past its
-   * own box.
-   */
-  test(
-    "[BN-R02] Header text that cannot wrap fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await page.setViewportSize(narrowViewport);
-      await openBanner("default");
-      await page.addStyleTag({
-        content:
-          ".usa-banner__header-text { width: 120px !important; white-space: nowrap !important; }",
-      });
-      await expect(expectFitsClosedAndOpen(page)).rejects.toThrow(
-        /An official website of the United States government text run 1 runs wider than the label/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the default story's flag image is fixed over the
-   * whole viewport, above the transparent button.
-   * Expected: the reflow check rejects the covered header text, since only
-   * the button may lie over it.
-   */
-  test(
-    "[BN-R02] A box over the header text fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openBanner }) => {
-      await page.setViewportSize(narrowViewport);
-      await openBanner("default");
-      await page.addStyleTag({
-        content:
-          ".usa-banner__header-flag { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 3 !important; }",
-      });
-      await expect(expectFitsClosedAndOpen(page)).rejects.toThrow(
-        /An official website of the United States government is covered/,
-      );
-    },
-  );
 });

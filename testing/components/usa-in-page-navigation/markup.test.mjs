@@ -43,23 +43,4 @@ describe("nested headers variant", () => {
     await openInPageNavigation("nested-headers");
     await expectBuiltPageValid(page, "nested-headers");
   });
-
-  /**
-   * Scenario: the second "Card heading" anchor is given the first one's ID,
-   * as it would be if the script did not number repeated heading text.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[IP-M01-script] A repeated anchor ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openInPageNavigation }) => {
-      await openInPageNavigation("nested-headers");
-      await page.locator("#card-heading-2").evaluate((anchor) => {
-        anchor.id = "card-heading";
-      });
-      await expect(
-        expectBuiltPageValid(page, "nested-headers"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
 });

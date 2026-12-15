@@ -8,7 +8,6 @@ import {
 } from "#support/pointer.mjs";
 import { expectTargetSizeMinimum } from "#support/target-size.mjs";
 import {
-  day,
   emptyValues,
   fields,
   month,
@@ -110,82 +109,4 @@ describe("aria-disabled variant", () => {
     await openMemorableDate("aria-disabled");
     await expectFieldTargetsMeetMinimumSize(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the day field is forced to 20px tall.
-   * Expected: the target size check rejects the day for holding no uncovered
-   * 24 by 24 square.
-   */
-  test(
-    "[MM-P01] A field shorter than 24px fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page.addStyleTag({
-        content: `#${day.id} { height: 20px !important; min-height: 0 !important; }`,
-      });
-      await expect(expectFieldTargetsMeetMinimumSize(page)).rejects.toThrow(
-        /input#memorable-date-day.* holds no uncovered 24x24 square/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the day label loses its for attribute.
-   * Expected: the label click check rejects a click that leaves the day
-   * unfocused.
-   */
-  test(
-    "[MM-P02] A label not tied to its field fails the label click check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page
-        .locator(`label[for="${day.id}"]`)
-        .evaluate((label) => label.removeAttribute("for"));
-      await expect(expectLabelClickFocusesField(page)).rejects.toThrow(
-        `The label click must focus ${day.id}`,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the day field gets aria-label="Date part 2".
-   * Expected: the label-in-name check finds no textbox named with "Day".
-   */
-  test(
-    "[MM-P03] A field whose name omits its label fails the label-in-name check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page
-        .locator(`#${day.id}`)
-        .evaluate((field) => field.setAttribute("aria-label", "Date part 2"));
-      await expect(expectVisibleLabelsInNames(page)).rejects.toThrow(
-        'Fields named with "Day"',
-      );
-    },
-  );
-
-  /**
-   * Scenario: the day field types "2" on mouse down.
-   * Expected: the pointer cancellation check rejects the value typed on press.
-   */
-  test(
-    "[MM-P04] A field that types on mouse down fails the pointer cancellation check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page.locator(`#${day.id}`).evaluate((field) =>
-        field.addEventListener("mousedown", () => {
-          field.value = "2";
-        }),
-      );
-      await expect(expectPressOnlyFocuses(page, day)).rejects.toThrow(
-        "Field values on press",
-      );
-    },
-  );
 });

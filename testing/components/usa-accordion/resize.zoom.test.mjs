@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-accordion/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { zoomedCapture } from "#support/pixels.mjs";
@@ -97,34 +97,6 @@ describe("consumer long title example", () => {
   test("[AC-Z02] Titles and panels fit and the keyboard toggles at 400% zoom", async () => {
     await expectReflowAtQuadrupleZoom("long-title");
   });
-
-  /**
-   * Scenario: at 400% zoom, remove the start padding that holds the icon.
-   * Expected: the fit check rejects title text over the icon.
-   */
-  test(
-    "[AC-Z02] A title running under the icon at 400% zoom fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      const browser = await openZoomedAccordion(server.url, {
-        variant: "long-title",
-        factor: 4,
-      });
-      try {
-        const { page } = browser;
-        await expectActualZoom(browser, 4);
-        await page.addStyleTag({
-          content:
-            ".usa-accordion__button { padding-inline-start: 0 !important; }",
-        });
-        await expect(
-          expectIconsClearOfText(page, { screenshot: zoomedCapture }),
-        ).rejects.toThrow(/must not overlap its icon/);
-      } finally {
-        await browser.close();
-      }
-    },
-  );
 });
 
 describe("consumer long title icon-end example", () => {

@@ -1,6 +1,6 @@
 import { describe } from "vitest";
 import { test, expect } from "#components/usa-radio/browser.mjs";
-import { rgb, solidColors } from "#support/color.mjs";
+import { rgb } from "#support/color.mjs";
 import { capture } from "#support/pixels.mjs";
 import {
   emptyIndexFor,
@@ -125,52 +125,6 @@ describe("compiled default theme, default variant", () => {
     await openRadio("unselected", { theme: "default" });
     await expectUnselectedFocusRingContrast(page);
   });
-
-  /**
-   * Scenario: in the unselected group, repaint the focus ring light gray, then
-   * Tab to the first radio.
-   * Expected: the ring contrast check reports low contrast with the color
-   * inside the ring.
-   */
-  test(
-    "[RB-V07] A pale focus ring fails the ring contrast check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("unselected", { theme: "default" });
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input:focus + .usa-radio__label::before { outline-color: rgb(200,200,200) !important; }",
-      });
-      await page.locator("#before-radio").focus();
-      await page.keyboard.press("Tab");
-      await expect(expectFocusedRingContrast(page, 0)).rejects.toThrow(
-        "Focus ring contrast with the color inside it",
-      );
-    },
-  );
-
-  /**
-   * Scenario: in the unselected group, remove the focus ring, then Tab to
-   * the first radio.
-   * Expected: the ring contrast check reports that focus paints no outline
-   * color.
-   */
-  test(
-    "[RB-V07] A missing focus ring fails the ring contrast check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("unselected", { theme: "default" });
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input:focus + .usa-radio__label::before { outline-style: none !important; }",
-      });
-      await page.locator("#before-radio").focus();
-      await page.keyboard.press("Tab");
-      await expect(expectFocusedRingContrast(page, 0)).rejects.toThrow(
-        "Keyboard focus must paint the outline color",
-      );
-    },
-  );
 });
 
 describe("compiled default theme, tile variant", () => {
@@ -248,31 +202,4 @@ describe("inverse theme, tile variant", () => {
     await openRadio("unselected-tile", { theme: "inverse" });
     await expectUnselectedFocusRingContrast(page);
   });
-
-  /**
-   * Scenario: in the inverse tile group, color the tile description like its
-   * background.
-   * Expected: the text contrast check reports the description below 4.5:1.
-   */
-  test(
-    "[RB-V06] A pale tile description fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("tile", { theme: "inverse" });
-      const description = labelAt(page, 1).locator(
-        ".usa-checkbox__label-description",
-      );
-      expect(await description.count()).toBe(1);
-      await expectEnabledTextContrast(page);
-      const background = (await solidColors(description)).background.map(
-        Math.round,
-      );
-      await page.addStyleTag({
-        content: `body[data-theme="inverse"] #radio-example .usa-checkbox__label-description { color: rgb(${background.join(",")}) !important; }`,
-      });
-      await expect(expectEnabledTextContrast(page)).rejects.toThrow(
-        /"This is optional text[^"]*" must contrast at least 4\.5:1/,
-      );
-    },
-  );
 });

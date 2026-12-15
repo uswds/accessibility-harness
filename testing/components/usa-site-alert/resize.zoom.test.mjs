@@ -3,10 +3,7 @@ import { startFixtureServer } from "#components/usa-site-alert/fixture.mjs";
 import { forRow } from "#support/rows.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
-import {
-  expectMessageFits,
-  lengthenMessage,
-} from "#components/usa-site-alert/fit.mjs";
+import { expectMessageFits } from "#components/usa-site-alert/fit.mjs";
 import { walkLinks } from "#components/usa-site-alert/site-alert.mjs";
 import {
   expectActualZoom,
@@ -114,47 +111,5 @@ describe("emergency-slim variant", () => {
 
   test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("emergency-slim", [4]);
-  });
-});
-
-/**
- * Negative controls break one fixture detail at browser zoom and prove the
- * zoom check rejects it.
- * Scenario: a story at browser zoom with one detail broken, as each control
- * describes.
- * Expected: the zoom check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: at 200% zoom the viewport is 640px wide, and the lengthened list
-   * items of the emergency list may not wrap.
-   * Expected: the zoom check rejects the list item that ends outside the
-   * viewport.
-   */
-  test("[SA-Z01] A message that cannot wrap at 200% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("emergency-list", [2], async (page) => {
-        await lengthenMessage(page);
-        await page.addStyleTag({
-          content: ".usa-site-alert li { white-space: nowrap !important; }",
-        });
-      }),
-    ).rejects.toThrow(/200%: .*li "The primary .* ends outside the viewport/);
-  });
-
-  /**
-   * Scenario: at 400% zoom the slim emergency message starts at the left edge
-   * of the alert body, under the status icon.
-   * Expected: the zoom check rejects text that overlaps the status icon.
-   */
-  test("[SA-Z02] A message drawn under the icon at 400% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("emergency-slim", [4], async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-site-alert .usa-alert__body > * { margin-left: 0 !important; }",
-        });
-      }),
-    ).rejects.toThrow('400%: Site alert 1 status icon overlaps "');
   });
 });

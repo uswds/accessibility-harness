@@ -70,22 +70,6 @@ async function expectStatusSteps(page, steps) {
 
 const press = (page, key) => () => page.keyboard.press(key);
 
-/**
- * Applies `defect` to the end status region and expects the status region
- * check to fail with the `failure` message the defect breaks.
- */
-async function breakStatus(page, openDateRangePicker, defect, failure) {
-  await openDateRangePicker("default");
-  await openCalendarByKeyboard(page, end);
-  await expectExposedStatus(page);
-  const region = page.locator(end.status);
-  expect((await region.textContent()).trim(), "end status message").toBe(
-    keyboardHelp,
-  );
-  await region.evaluate(defect);
-  await expect(expectExposedStatus(page)).rejects.toThrow(failure);
-}
-
 describe("default variant", () => {
   test("[DR-L01] Each calendar announces help and months in its own status region without taking focus", async ({
     page,
@@ -167,51 +151,3 @@ describe("default-date variant", () => {
     ]);
   });
 });
-
-/**
- * Scenario: the default end calendar opens with the keyboard help in its
- * status region, then the region loses its role, is hidden from assistive
- * technology or has live updates turned off.
- * Expected: the status region check fails for each broken region.
- */
-describe(
-  "default variant with a broken status region",
-  { tags: ["control"] },
-  () => {
-    test("[DR-L01] A status region without its role fails the status region check", async ({
-      page,
-      openDateRangePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDateRangePicker,
-        (element) => element.removeAttribute("role"),
-        /end status region role/,
-      );
-    });
-
-    test("[DR-L01] A status region hidden from assistive technology fails the status region check", async ({
-      page,
-      openDateRangePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDateRangePicker,
-        (element) => element.setAttribute("aria-hidden", "true"),
-        /Exposed status region count/,
-      );
-    });
-
-    test("[DR-L01] A status region with live updates off fails the status region check", async ({
-      page,
-      openDateRangePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDateRangePicker,
-        (element) => element.setAttribute("aria-live", "off"),
-        /end status region aria-live/,
-      );
-    });
-  },
-);

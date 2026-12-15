@@ -57,25 +57,4 @@ describe("default variant", () => {
     await openCharacterCount();
     await expectReadingOrderMatchesLayout(page);
   });
-
-  /**
-   * Scenario: each form group becomes a flex column with the hint ordered
-   * last, so it paints below the field.
-   * Expected: the reading order check rejects a hint painted after the field
-   * it precedes in the DOM.
-   */
-  test(
-    "[CC-O01] A hint painted below its field fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount();
-      await page.addStyleTag({
-        content:
-          ".usa-form-group { display: flex; flex-direction: column; } .usa-form-group .usa-hint { order: 1; }",
-      });
-      await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-        /expected .* to be greater than or equal to/,
-      );
-    },
-  );
 });

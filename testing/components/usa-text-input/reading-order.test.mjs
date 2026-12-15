@@ -97,26 +97,3 @@ describe("showcase variant", () => {
     await expectReadingOrderMatchesLayout(page, showcase);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: each error form group becomes a flex column with the error
-   * message ordered last, so it paints below its field.
-   * Expected: the reading order check rejects a message painted after the
-   * field it precedes in the DOM.
-   */
-  test(
-    "[TI-O01] An error message painted below its field fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openTextInput }) => {
-      await openTextInput("error");
-      await page.addStyleTag({
-        content:
-          ".usa-form-group--error { display: flex; flex-direction: column; } .usa-form-group--error .usa-error-message { order: 1; }",
-      });
-      await expect(
-        expectReadingOrderMatchesLayout(page, [errorInput, errorTextarea]),
-      ).rejects.toThrow("Text input parts: item 3 is not below item 2");
-    },
-  );
-});

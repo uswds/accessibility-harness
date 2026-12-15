@@ -15,7 +15,6 @@ import {
   tabToField,
   textFields,
   values,
-  year,
 } from "#components/usa-memorable-date/date.mjs";
 
 const ids = fields.map(({ id }) => id);
@@ -211,47 +210,4 @@ describe("aria-disabled variant", () => {
     await openMemorableDate("aria-disabled");
     await expectTabThroughFields(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the day field moves focus to the year once it holds two digits.
-   * Expected: the check logs the focus change and rejects the typing.
-   */
-  test(
-    "[MM-K08] A day field that moves focus to the year fails the context change check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await observeWindowRequests(page);
-      await openMemorableDate();
-      await page.locator(`#${day.id}`).evaluate(
-        (field, next) =>
-          field.addEventListener("input", () => {
-            if (field.value.length === 2) document.getElementById(next).focus();
-          }),
-        year.id,
-      );
-      await expect(expectEntryChangesNothing(page)).rejects.toThrow(
-        `Context changes: expected 'focus ${year.id}`,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the day field loses its maxlength.
-   * Expected: the maxlength check rejects the third typed digit.
-   */
-  test(
-    "[MM-K04] A day field without maxlength fails the maxlength check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page
-        .locator(`#${day.id}`)
-        .evaluate((field) => field.removeAttribute("maxlength"));
-      await expect(expectDigitsStopAtMaxLength(page)).rejects.toThrow(
-        `${day.id} value after typing "123"`,
-      );
-    },
-  );
 });

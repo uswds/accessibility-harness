@@ -4,8 +4,6 @@ import { expectFocusMatches, tabTo } from "#support/focus.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
-  windowRequests,
 } from "#support/context.mjs";
 import { openCalendar } from "#components/usa-date-picker/calendar.mjs";
 import {
@@ -114,55 +112,3 @@ describe("default variant in the consumer form example", () => {
     );
   });
 });
-
-/**
- * Scenario: a focus handler on the end field opens a window and closes it
- * again, then Tab moves into the end field.
- * Expected: the context check counts one window request.
- */
-describe(
-  "default variant with a window-opening focus handler",
-  { tags: ["control"] },
-  () => {
-    test("[DR-K06] A window opened and closed on focus fails the context check", async ({
-      page,
-      openDateRangePicker,
-    }) => {
-      await observeWindowRequests(page);
-      await openDateRangePicker("default");
-      await openTransientWindowOn(page.locator(end.input), "focus");
-      await tabTo(page, end.input);
-      expect(await windowRequests(page), "Window requests").toBe(1);
-    });
-  },
-);
-
-/**
- * Scenario: in the consumer form example, a change handler on the start
- * field submits the form, then a start date is chosen from the calendar with
- * the keyboard.
- * Expected: the context check counts one form submission.
- */
-describe(
-  "default variant in the consumer form example with a submitting handler",
-  { tags: ["control"] },
-  () => {
-    test("[DR-K06] A form submission on choosing a start date fails the context check", async ({
-      page,
-      openDateRangePicker,
-    }) => {
-      await openDateRangePicker("default", { form: 1 });
-      await page
-        .locator(start.input)
-        .evaluate((element) =>
-          element.addEventListener("change", () =>
-            element.form.requestSubmit(),
-          ),
-        );
-      await openCalendarByKeyboard(page, start);
-      await page.keyboard.press("Enter");
-      await expectFocusMatches(page, start.input);
-      expect(await submissionCount(page), "Form submissions").toBe(1);
-    });
-  },
-);

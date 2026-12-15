@@ -4,7 +4,6 @@ import { expectFocus } from "#support/focus.mjs";
 import { expectValidMarkup } from "#support/markup.mjs";
 import {
   card,
-  input,
   tabToField,
 } from "#components/usa-input-prefix-suffix/fields.mjs";
 
@@ -38,27 +37,4 @@ describe("consumer checkout example", () => {
     await expectFocus(page, "payment-review-heading");
     await expectValidMarkup(await page.content(), "Scripted page");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: a short number is submitted, then the shown error message is
-   * given the field's id.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[PS-M01-consumer] A duplicated error message ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openInputPrefixSuffix }) => {
-      await openInputPrefixSuffix("checkout");
-      await submitNumber(page, "4111");
-      await page
-        .locator("#card-number-error")
-        .evaluate((message, id) => message.setAttribute("id", id), card.id);
-      expect(await input(page, card).count()).toBe(2);
-      await expect(
-        expectValidMarkup(await page.content(), "Scripted page"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
 });

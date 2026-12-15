@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-validation/browser.mjs";
+import { test } from "#components/usa-validation/browser.mjs";
 import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 import {
   expectFocusRingsPainted,
@@ -104,70 +104,3 @@ describe(
     });
   },
 );
-
-/**
- * Scenario: emulate forced colors and break the mark area, the field border
- * or the button's ring with a system color that matches what is behind it.
- * Expected: each forced colors check rejects its broken part. WebKit ignores
- * emulated forced colors, so these controls cannot bite there.
- */
-describe("negative controls", { tags: ["WEBKIT-FORCED-COLORS"] }, () => {
-  /**
-   * Scenario: with forced colors emulated, the code form's unmet items paint
-   * a CanvasText square in their mark area.
-   * Expected: the mark check rejects the paint beside an unmet requirement.
-   */
-  test(
-    "[VL-V07] A mark beside an unmet requirement fails the forced-colors mark check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openForced(page, openValidation, "default");
-      await page.addStyleTag({
-        content:
-          ".usa-checklist__item:not(.usa-checklist__item--checked)::before { forced-color-adjust: none; background-color: CanvasText !important; }",
-      });
-      await expect(expectMarksFollowValue(page, code)).rejects.toThrow(
-        'Pixels painted beside unmet "Use at least one uppercase character"',
-      );
-    },
-  );
-
-  /**
-   * Scenario: with forced colors emulated, the code field's border takes the
-   * page's Canvas color.
-   * Expected: the boundary check rejects the field border.
-   */
-  test(
-    "[VL-V08] A border in the page color fails the forced-colors boundary check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openForced(page, openValidation, "default");
-      await page.addStyleTag({
-        content: `#${code.id} { border-color: Canvas !important; }`,
-      });
-      await expect(expectForcedBoundaries(page, code)).rejects.toThrow(
-        /border rgb.* must contrast at least 3:1/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: with forced colors emulated, the code form's submit button
-   * ring takes the page's Canvas color.
-   * Expected: the focus ring check finds no ring painted on the button.
-   */
-  test(
-    "[VL-V09] A ring in the page color fails the forced-colors focus ring check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openForced(page, openValidation, "default");
-      await page.addStyleTag({
-        content:
-          ".usa-form .usa-button:focus { outline-color: Canvas !important; }",
-      });
-      await expect(expectFocusRingsPainted(page)).rejects.toThrow(
-        /input "usa-button": .*Keyboard focus must paint visible pixels/,
-      );
-    },
-  );
-});

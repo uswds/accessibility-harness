@@ -12,7 +12,6 @@ import {
   expectSortedBy,
   expectTabSequence,
   scrollContainers,
-  sortButtonFor,
   sortableTabStops,
   tables,
   typesTable,
@@ -186,48 +185,6 @@ describe("sortable variant", () => {
     await openTable("sortable");
     await expectFocusChangesNothing(page, sortableTabStops);
   });
-
-  /**
-   * Scenario: the types table's Month button clicks itself the first time it
-   * gains focus.
-   * Expected: the change-on-focus check rejects the table states once focus
-   * reaches that button.
-   */
-  test(
-    "[TB-K06] A column that sorts on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await observeWindowRequests(page);
-      await openTable("sortable");
-      await sortButtonFor(typesTable(page), "Month").evaluate((button) =>
-        button.addEventListener("focus", () => button.click(), { once: true }),
-      );
-      await expect(
-        expectFocusChangesNothing(page, sortableTabStops),
-      ).rejects.toThrow("Table states with focus on sort Month");
-    },
-  );
-
-  /**
-   * Scenario: the types table's sort buttons lose their click behavior, so a
-   * key press reaches them and changes nothing.
-   * Expected: the keyboard sort check rejects the unchanged row order.
-   */
-  test(
-    "[TB-K01] A sort button that ignores the keyboard fails the keyboard sort check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await openTable("sortable");
-      await typesTable(page).evaluate((table) =>
-        table.addEventListener("click", (event) => event.stopPropagation(), {
-          capture: true,
-        }),
-      );
-      await expect(
-        expectKeySortsColumn(page, "Enter", "Month"),
-      ).rejects.toThrow("Row order sorted by Month");
-    },
-  );
 });
 
 describe("scrollable variant", () => {
@@ -246,25 +203,4 @@ describe("scrollable variant", () => {
     await openTable("scrollable");
     await expectArrowsScrollContainer(page);
   });
-
-  /**
-   * Scenario: the scroll container loses its tabindex and the browser's own
-   * focusable scroll area, so Tab passes over it.
-   * Expected: the container scroll check rejects the focus that never reaches
-   * the container.
-   */
-  test(
-    "[TB-K05] A scroll container Tab cannot reach fails the container scroll check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await openTable("scrollable");
-      await scrollContainers(page).evaluate((container) => {
-        container.removeAttribute("tabindex");
-        container.style.overflow = "hidden";
-      });
-      await expect(expectArrowsScrollContainer(page)).rejects.toThrow(
-        "The first scroll container must have focus",
-      );
-    },
-  );
 });

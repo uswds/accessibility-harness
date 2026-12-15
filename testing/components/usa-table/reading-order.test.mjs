@@ -83,32 +83,6 @@ describe("default variant", () => {
       rows: documentRows,
     });
   });
-
-  /**
-   * Scenario: move the header row group after the body, where the browser
-   * still paints it at the top of the table.
-   * Expected: the reading order check rejects the first row header read
-   * before the column headers.
-   */
-  test(
-    "[TB-O01] A header row read after the body rows fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await openTable("default");
-      await tables(page).evaluate((table) =>
-        table.append(table.querySelector("thead")),
-      );
-      await expect(
-        expectReadingOrderWithoutCss(page, tables(page), {
-          caption: "Bordered table",
-          columns: documentColumns,
-          rows: documentRows,
-        }),
-      ).rejects.toThrow(
-        'rowheader "Declaration of Independence" must follow the part before it',
-      );
-    },
-  );
 });
 
 describe("sortable variant", () => {
@@ -136,28 +110,6 @@ describe("consumer stacked page example", () => {
     await openTable("stacked-page");
     await expectStackedCellsInReadingOrder(page);
   });
-
-  /**
-   * Scenario: at 320px, lay out each stacked row as a reversed flex column,
-   * so its cells are shown bottom to top.
-   * Expected: the reading order check rejects the second cell shown above
-   * the first.
-   */
-  test(
-    "[TB-O02] A stacked row shown in reverse order fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await page.setViewportSize(narrowViewport);
-      await openTable("stacked-page");
-      await page.addStyleTag({
-        content:
-          ".usa-table--stacked tbody tr { display: flex !important; flex-direction: column-reverse !important; }",
-      });
-      await expect(expectStackedCellsInReadingOrder(page)).rejects.toThrow(
-        "Stacked cells: item 2 is not below item 1",
-      );
-    },
-  );
 });
 
 describe("consumer stacked header page example", () => {

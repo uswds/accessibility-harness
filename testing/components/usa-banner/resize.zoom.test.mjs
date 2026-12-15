@@ -188,34 +188,3 @@ describe("consumer mil web component example", () => {
     await expectUsableAtZoom("web-component-mil", [4]);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 400% zoom, the default story's guidance keeps a 400px
-   * width.
-   * Expected: the fit check rejects the guidance text that runs past the
-   * 320px viewport.
-   */
-  test(
-    "[BN-Z02] Guidance wider than the zoomed viewport fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      const zoomed = await openZoomedBanner(server.url, {
-        variant: "default",
-        factor: 4,
-      });
-      try {
-        await expectActualZoom(zoomed, 4);
-        await zoomed.page.addStyleTag({
-          content:
-            ".usa-banner__content { width: 400px !important; max-width: none !important; }",
-        });
-        await expect(exerciseAtZoom(zoomed.page)).rejects.toThrow(
-          /Text is clipped by BODY: website belongs to an official government/,
-        );
-      } finally {
-        await zoomed.close();
-      }
-    },
-  );
-});

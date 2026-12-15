@@ -56,30 +56,3 @@ describe("default variant", () => {
     await withDevicePage("default", expectEachTapActivatesOnce);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the "frostbite" link also activates when
-   * a touch starts on it.
-   * Expected: the tap check rejects the second activation from one tap.
-   */
-  test(
-    "[SB-T01] A link that activates on touch start fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page
-          .locator(links)
-          .nth(2)
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () =>
-              window.summaryBoxClicks.push(2),
-            ),
-          );
-        await expect(expectEachTapActivatesOnce(page)).rejects.toThrow(
-          /Activations after one tap on each link/,
-        );
-      });
-    },
-  );
-});

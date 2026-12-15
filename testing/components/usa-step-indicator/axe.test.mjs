@@ -126,31 +126,3 @@ describe("consumer multi-step form example", () => {
     await expectNoAxeViolationsInBothLayouts(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: add a div holding text to the default story's segment list,
-   * then run the axe check.
-   * Expected: axe reports a list whose children are not all list items.
-   */
-  test("[SI-A01] A segment list with a non-item child fails the axe check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await page.locator(".usa-step-indicator__segments").evaluate((list) => {
-      const stray = document.createElement("div");
-      stray.textContent = "Stray step";
-      list.append(stray);
-    });
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /id: 'list'/,
-    );
-  });
-});

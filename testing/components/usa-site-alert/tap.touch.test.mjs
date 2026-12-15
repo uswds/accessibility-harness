@@ -94,29 +94,3 @@ describe("emergency-slim variant", () => {
     );
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: on an emulated phone, the links also activate when a touch
-   * starts on them.
-   * Expected: the tap check rejects the second activation from one tap.
-   */
-  test("[SA-T01] A link that activates on touch start fails the tap check", async () => {
-    await withDevicePage("emergency-list", async (page) => {
-      await page.evaluate(() =>
-        document.addEventListener("touchstart", (event) =>
-          event.target.closest(".usa-site-alert a")?.click(),
-        ),
-      );
-      await expect(
-        expectEachTapActivatesOnce(page, "emergency-list"),
-      ).rejects.toThrow("Links activated by the taps");
-    });
-  });
-});

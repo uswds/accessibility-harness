@@ -70,26 +70,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the slider is forced to 20px tall.
-   * Expected: the target size check rejects the slider for holding no
-   * uncovered 24 by 24 square.
-   */
-  test(
-    "[RS-P01] A slider shorter than 24px fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await page.addStyleTag({
-        content:
-          "#usa-range { height: 20px !important; min-height: 0 !important; }",
-      });
-      await expect(expectSliderTargetMeetsMinimumSize(page)).rejects.toThrow(
-        /input#usa-range.* holds no uncovered 24x24 square/,
-      );
-    },
-  );
-
-  /**
    * A native slider follows the pointer while the button is down; moving
    * back to the press point before release is how a person aborts a drag.
    * Source: https://html.spec.whatwg.org/multipage/input.html#range-state-(type=range)
@@ -113,28 +93,6 @@ describe("default variant", () => {
     await openRangeSlider();
     await expectDragBackCommitsNothing(page, { pressOn: "track" });
   });
-
-  /**
-   * Scenario: the slider fires a change event on every input event, so a
-   * drag commits each value it passes.
-   * Expected: the pointer cancellation check rejects the change fired while
-   * the button is down.
-   */
-  test(
-    "[RS-P02] A slider that commits while dragging fails the pointer cancellation check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await sliderLocator(page).evaluate((element) =>
-        element.addEventListener("input", () =>
-          element.dispatchEvent(new Event("change", { bubbles: true })),
-        ),
-      );
-      await expect(expectDragBackCommitsNothing(page)).rejects.toThrow(
-        /to deeply equal/,
-      );
-    },
-  );
 
   test("[RS-P03] One click on the track sets the value without dragging", async ({
     page,

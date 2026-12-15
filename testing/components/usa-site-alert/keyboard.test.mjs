@@ -4,7 +4,6 @@ import { recordsOf } from "#support/activation.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
 } from "#support/context.mjs";
 import { isFocused } from "#support/focus.mjs";
 import { links, walkLinks } from "#components/usa-site-alert/site-alert.mjs";
@@ -177,95 +176,5 @@ describe("emergency-slim variant", () => {
   }) => {
     await openSiteAlert("emergency-slim");
     await expectTabOrder(page, "emergency-slim");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: take the second link of the emergency list out of the Tab
-   * order, then run the Tab order check.
-   * Expected: the check rejects the second press, which skips that link.
-   */
-  test("[SA-K01] A link out of the Tab order fails the Tab order check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await page
-      .locator(links)
-      .nth(1)
-      .evaluate((link) => link.setAttribute("tabindex", "-1"));
-    await expect(expectTabOrder(page, "emergency-list")).rejects.toThrow(
-      /Tab 2 must reach link 2, "and another link", not button#after-site-alert/,
-    );
-  });
-
-  /**
-   * Scenario: make the second link of the emergency list swallow Shift+Tab,
-   * then run the reverse order check.
-   * Expected: the check rejects the press that stays on that link.
-   */
-  test("[SA-K02] A link that swallows Shift+Tab fails the reverse order check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await page
-      .locator(links)
-      .nth(1)
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Tab" && event.shiftKey) event.preventDefault();
-        }),
-      );
-    await expect(expectReverseTabOrder(page, "emergency-list")).rejects.toThrow(
-      /Shift\+Tab 2 must reach link 1, "a link", not a and another link/,
-    );
-  });
-
-  /**
-   * Scenario: make the second link of the emergency list cancel Enter, then
-   * run the Enter activation check.
-   * Expected: the check rejects that link, which Enter no longer activates.
-   */
-  test("[SA-K03] A link that cancels Enter fails the Enter activation check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await page
-      .locator(links)
-      .nth(1)
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") event.preventDefault();
-        }),
-      );
-    await expect(expectEnterActivates(page, "emergency-list")).rejects.toThrow(
-      "Enter must activate link 2 once",
-    );
-  });
-
-  /**
-   * Scenario: a script opens and immediately closes a window when the second
-   * link of the emergency list receives focus, then run the context check.
-   * Expected: the check rejects the window request.
-   */
-  test("[SA-K04] A transient window opened on focus fails the context check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await observeWindowRequests(page);
-    await openSiteAlert("emergency-list");
-    await openTransientWindowOn(page.locator(links).nth(1), "focus");
-    await expect(
-      expectFocusKeepsContext(page, "emergency-list"),
-    ).rejects.toThrow(/expected 1 to be \+0/);
   });
 });

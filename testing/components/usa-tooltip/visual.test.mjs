@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-tooltip/browser.mjs";
+import { test } from "#components/usa-tooltip/browser.mjs";
 import {
   expectFocusRingContrastOnEachTrigger,
   expectFocusRingOnEachTrigger,
@@ -115,62 +115,4 @@ describe("non-button test pattern", () => {
     await openTooltip("non-button");
     await expectFocusRingContrastOnEachTrigger(page, "non-button");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the default story's triggers lose their focus outline.
-   * Expected: the focus ring check rejects the first focused trigger.
-   */
-  test(
-    "[TT-V01] A trigger without a focus ring fails the focus ring check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__trigger:focus { outline: none !important; }",
-      });
-      await expect(
-        expectFocusRingOnEachTrigger(page, "default"),
-      ).rejects.toThrow(/focus ring (width|style)/);
-    },
-  );
-
-  /**
-   * Scenario: the default story's tooltip text is painted dark gray on the
-   * near-black tooltip background.
-   * Expected: the text contrast check rejects the Show on top tooltip.
-   */
-  test(
-    "[TT-V02] Dark text on the tooltip background fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__body { color: rgb(80, 80, 80) !important; }",
-      });
-      await expect(
-        expectTooltipTextContrast(page, "default", "shown"),
-      ).rejects.toThrow(/"Top" \(shown\) must contrast/);
-    },
-  );
-
-  /**
-   * Scenario: the default story's focus ring is painted near white.
-   * Expected: the ring contrast check rejects the Show on top focus ring.
-   */
-  test(
-    "[TT-V03] A near-white focus ring fails the ring contrast check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await page.addStyleTag({
-        content:
-          ".usa-tooltip__trigger:focus { outline-color: rgb(250, 250, 250) !important; }",
-      });
-      await expect(
-        expectFocusRingContrastOnEachTrigger(page, "default"),
-      ).rejects.toThrow(/Show on top \w+ focus ring/);
-    },
-  );
 });

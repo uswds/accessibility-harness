@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-list/browser.mjs";
+import { test } from "#components/usa-list/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectItemsFit,
@@ -35,69 +35,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: the lengthened ordered list items get `white-space: nowrap` at
-   * 320px.
-   * Expected: the reflow check rejects item text outside the viewport.
-   */
-  test(
-    "[LS-R01] An item that cannot wrap fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await page.setViewportSize(narrowViewport);
-      await openList();
-      await lengthenItems(page);
-      await page.addStyleTag({
-        content: "ol.usa-list li { white-space: nowrap !important; }",
-      });
-      await expect(expectItemsFit(page, 9)).rejects.toThrow(
-        "outside the viewport",
-      );
-    },
-  );
-
-  /**
-   * Scenario: every list gets `list-style-type: none` at 320px.
-   * Expected: the marker check rejects items with no ink beside them.
-   */
-  test(
-    "[LS-R01] A list without markers fails the marker check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await page.setViewportSize(narrowViewport);
-      await openList();
-      await page.addStyleTag({
-        content: ".usa-list { list-style-type: none !important; }",
-      });
-      await expect(expectListMarkersBesideItems(page)).rejects.toThrow(
-        "marker is not painted beside the item",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the ordered list's padding shrinks to 1.5ch and it hides its
-   * overflow at 320px, so its numbers are clipped.
-   * Expected: the marker check rejects ink at the clipping edge.
-   */
-  test(
-    "[LS-R01] A marker clipped by its list fails the marker check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await page.setViewportSize(narrowViewport);
-      await openList();
-      await page.addStyleTag({
-        content:
-          "ol.usa-list { padding-left: 1.5ch !important; overflow: hidden !important; }",
-      });
-      await expect(expectListMarkersBesideItems(page)).rejects.toThrow(
-        "marker is cut off",
-      );
-    },
-  );
-
-  /**
    * Scenario: the specified line, letter and word spacing on long items at
    * 320px.
    * Expected: items do not clip or overlap and every marker stays beside its
@@ -123,25 +60,6 @@ describe("default variant", () => {
     await expectItemsFit(page, 9);
     await expectListMarkersBesideItems(page);
   });
-
-  /**
-   * Scenario: text spacing on long items whose ordered list items are held to
-   * a 1.5em height with hidden overflow at 320px.
-   * Expected: the text spacing check rejects the clipped item text.
-   */
-  test(
-    "[LS-R02] A fixed-height item fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await page.setViewportSize(narrowViewport);
-      await openList();
-      await page.addStyleTag({
-        content: `${textSpacingCss()} ol.usa-list li { height: 1.5em !important; overflow: hidden !important; }`,
-      });
-      await lengthenItems(page);
-      await expect(expectItemsFit(page, 9)).rejects.toThrow(/clipped/);
-    },
-  );
 });
 
 describe("consumer nested example", () => {

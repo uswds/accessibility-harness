@@ -8,17 +8,12 @@ import {
 import {
   observePageContext,
   observeWindowRequests,
-  openTransientWindowOn,
-  windowRequests,
 } from "#support/context.mjs";
 import {
   defaultIds,
   isChecked,
   tileIds,
 } from "#components/usa-checkbox/example.mjs";
-
-const douglassInput = (page) =>
-  page.locator('input[value="frederick-douglass"]');
 
 /**
  * Runs `action` and expects it to open no additional browsing context.
@@ -142,91 +137,6 @@ describe("default variant", () => {
         expect(await isChecked(page, douglass)).toBe(true);
       });
     });
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the second
-     * checkbox receives focus; Tab to it.
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[CB-K06] A transient window opened on focus fails the window check",
-      { tags: ["control"] },
-      async ({ page, openCheckbox }) => {
-        await observeWindowRequests(page);
-        await openCheckbox("default");
-        expect(await windowRequests(page)).toBe(0);
-        await openTransientWindowOn(douglassInput(page), "focus");
-        await pressTimes(page, "Tab", 3);
-        expect(
-          await windowRequests(page),
-          "A window opened and immediately closed must still be observed",
-        ).toBe(1);
-      },
-    );
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the second
-     * checkbox changes; Tab to it and press Space.
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[CB-K06] A transient window opened on change fails the window check",
-      { tags: ["control"] },
-      async ({ page, openCheckbox }) => {
-        await observeWindowRequests(page);
-        await openCheckbox("default");
-        expect(await windowRequests(page)).toBe(0);
-        await openTransientWindowOn(douglassInput(page), "change");
-        await pressTimes(page, "Tab", 3);
-        await page.keyboard.press("Space");
-        expect(
-          await windowRequests(page),
-          "A window opened and immediately closed must still be observed",
-        ).toBe(1);
-      },
-    );
-
-    /**
-     * Scenario: a script opens a noopener window when the second checkbox
-     * changes; Tab to it and press Space.
-     * Expected: window.open returns null, as HTML permits for a noopener window,
-     * and the window observer still counts one request.
-     * Source: https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-open-dev
-     */
-    test(
-      "[CB-K06] A noopener window whose open call returns null fails the window check",
-      { tags: ["control"] },
-      async ({ page, openCheckbox }) => {
-        await observeWindowRequests(page);
-        await openCheckbox("default");
-        await douglassInput(page).evaluate((element) => {
-          element.addEventListener(
-            "change",
-            () => {
-              window.checkboxPopupReturn = window.open(
-                "about:blank",
-                "_blank",
-                "noopener",
-              );
-            },
-            { once: true },
-          );
-        });
-        await pressTimes(page, "Tab", 3);
-        const [popup] = await Promise.all([
-          page.context().waitForEvent("page"),
-          page.keyboard.press("Space"),
-        ]);
-        try {
-          expect(
-            await page.evaluate(() => window.checkboxPopupReturn),
-          ).toBeNull();
-          expect(await windowRequests(page)).toBe(1);
-        } finally {
-          await popup.close();
-        }
-      },
-    );
   });
 });
 

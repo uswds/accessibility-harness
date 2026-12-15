@@ -25,8 +25,8 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | File | Environment | Checks |
 | --- | --- | --- |
 | `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `LG-O01` columns are shown top to bottom and left to right in DOM order at 320px, 800px and 1280px, with the documented number of columns per row, and an `order-first` control. `LG-O02` the documentation page exposes one sidenav and reads it where it is shown. |
-| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `LG-R01` column and documentation page text fits at 320px, with controls for unwrappable text and a row past the left edge. `LG-R02` rows with every documented gap fit at 320px, with controls for a row past the right edge and a scrollable page. `LG-R03` text spacing keeps column and documentation page text readable at 320px and 1280px, with a clipping control. |
-| `resize.zoom.test.mjs` | `chromium-zoom` | `LG-Z01` column and documentation page text fits from 125% to 200% zoom. `LG-Z02` at 400% zoom columns stack in reading order and all text fits, with a control for unwrappable text. |
+| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `LG-R01` column and documentation page text fits at 320px. `LG-R02` rows with every documented gap fit at 320px. `LG-R03` text spacing keeps column and documentation page text readable at 320px and 1280px. |
+| `resize.zoom.test.mjs` | `chromium-zoom` | `LG-Z01` column and documentation page text fits from 125% to 200% zoom. `LG-Z02` at 400% zoom columns stack in reading order and all text fits. |
 
 ## Modules
 

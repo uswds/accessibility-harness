@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-pagination/browser.mjs";
+import { test } from "#components/usa-pagination/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectListsFit,
@@ -253,50 +253,5 @@ describe("test-elements variant", () => {
   }) => {
     await openPagination("test-elements");
     await expectTextSpacingKeepsItemsReadable(page, "test-elements");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: widen each item to at least 120px, so the four-page list no
-   * longer fits at 320px, then run the fit check.
-   * Expected: the check rejects the items outside the viewport.
-   */
-  test("[PG-R01] A four-page list of wide items fails the fit check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await page.addStyleTag({
-      content: ".usa-pagination__item { min-width: 120px !important; }",
-    });
-    await expect(expectShortListsFitNarrow(page)).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: fix each page link at 12px high with hidden overflow, then run
-   * the text spacing check.
-   * Expected: the check rejects text the page links clip.
-   */
-  test("[PG-R02] A page link of fixed height fails the text spacing check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await page.addStyleTag({
-      content:
-        ".usa-pagination__button { height: 12px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsItemsReadable(page, "default"),
-    ).rejects.toThrow("Text is clipped by A");
   });
 });

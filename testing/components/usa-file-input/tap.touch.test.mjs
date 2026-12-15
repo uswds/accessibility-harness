@@ -71,25 +71,4 @@ describe("multiple variant", () => {
   test("[FI-T02] A tap opens the file chooser, and the selection fits in portrait and landscape", async () => {
     await withDevicePage("multiple", expectTapChooseAndRotate);
   });
-
-  /**
-   * Scenario: on an emulated phone, the preview heading is held to 4px tall
-   * with hidden overflow.
-   * Expected: the device fit check rejects the clipped heading.
-   */
-  test(
-    "[FI-T02] A clipped preview heading fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("multiple", async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-file-input__preview-heading { height: 4px !important; overflow: hidden !important; }",
-        });
-        await expect(expectTapChooseAndRotate(page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });

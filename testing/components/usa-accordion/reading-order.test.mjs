@@ -48,24 +48,6 @@ describe("default variant", () => {
     await openAccordion("default");
     await expectReadingOrderWithoutCss(page, [0]);
   });
-
-  /**
-   * Scenario: the closed second panel loses its hidden attribute.
-   * Expected: the reading order check rejects the closed panel's text.
-   */
-  test(
-    "[AC-O01] A closed panel exposed in the reading order fails the hidden panel check",
-    { tags: ["control"] },
-    async ({ page, openAccordion }) => {
-      await openAccordion("default");
-      await page.locator("#a2").evaluate((panel) => {
-        panel.hidden = false;
-      });
-      await expect(expectReadingOrderWithoutCss(page, [0])).rejects.toThrow(
-        /Second Amendment closed panel text/,
-      );
-    },
-  );
 });
 
 describe("bordered variant", () => {

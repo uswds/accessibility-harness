@@ -44,16 +44,6 @@ async function expectEngineInvalid(page, ids, { described = false } = {}) {
   }
 }
 
-/**
- * Corrects the error collection for the positive control: each field in
- * error gets aria-invalid="true".
- */
-const markInvalid = (page) =>
-  page.evaluate((ids) => {
-    for (const id of ids)
-      document.getElementById(id).setAttribute("aria-invalid", "true");
-  }, errorStoryFields);
-
 describe("sign in variant", () => {
   test("[FM-S14] The engine tree marks the email and password fields required", async ({
     page,
@@ -103,86 +93,4 @@ describe("consumer validation example", () => {
       described: true,
     });
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the sign-in email field loses its required attribute.
-   * Expected: the engine required check rejects the email field.
-   */
-  test(
-    "[FM-S14] An optional email field fails the engine required check",
-    { tags: ["control"] },
-    async ({ page, openForm }) => {
-      await openForm("sign-in");
-      await page.locator("#email").evaluate((input) => {
-        input.required = false;
-      });
-      await expect(expectEngineRequired(page, "sign-in")).rejects.toThrow(
-        "The email field must be required in the accessibility tree",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the consumer form shows its errors, then City loses
-   * aria-invalid.
-   * Expected: the engine invalid check rejects City.
-   */
-  test(
-    "[FM-S15] A field in error without aria-invalid fails the engine invalid check",
-    { tags: ["control"] },
-    async ({ page, openForm }) => {
-      await openForm("validation");
-      await submitWithErrors(page);
-      await page
-        .locator("#city")
-        .evaluate((input) => input.removeAttribute("aria-invalid"));
-      await expect(
-        expectEngineInvalid(page, Object.keys(validationErrors)),
-      ).rejects.toThrow(
-        "The city field must be invalid in the accessibility tree",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the consumer form shows its errors, then City loses
-   * aria-describedby but keeps aria-invalid.
-   * Expected: the engine invalid check rejects City, which its error no
-   * longer describes.
-   */
-  test(
-    "[FM-S15] A field in error not described by its error fails the engine invalid check",
-    { tags: ["control"] },
-    async ({ page, openForm }) => {
-      await openForm("validation");
-      await submitWithErrors(page);
-      await page
-        .locator("#city")
-        .evaluate((input) => input.removeAttribute("aria-describedby"));
-      await expect(
-        expectEngineInvalid(page, Object.keys(validationErrors), {
-          described: true,
-        }),
-      ).rejects.toThrow("The city field must be described by its error");
-    },
-  );
-});
-
-describe("positive controls", () => {
-  /**
-   * Scenario: each field the error collection styles as in error gets
-   * aria-invalid="true".
-   * Expected: the engine invalid check accepts the collection.
-   */
-  test(
-    "[FM-S15] An error collection with aria-invalid fields passes the engine invalid check",
-    { tags: ["control"] },
-    async ({ page, openForm }) => {
-      await openForm("error");
-      await markInvalid(page);
-      await expectEngineInvalid(page, errorStoryFields);
-    },
-  );
 });

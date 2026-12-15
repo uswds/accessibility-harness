@@ -425,34 +425,3 @@ describe("nested-form variant", () => {
     }
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: add a 24px button, an isolated 20px button and two touching
-   * 16px buttons to the open dialog.
-   * Expected: the first two pass the target size check and the touching pair
-   * fails it.
-   */
-  test(
-    "[MD-P01] The target size check accepts 24px and spaced 20px buttons and rejects touching 16px ones",
-    { tags: ["control"] },
-    async ({ page, openModal }) => {
-      await openAt(page, openModal, "default", desktopContext.viewport.width);
-      await page.locator(`${wrapper} .usa-modal__main`).evaluate((main) => {
-        for (const ids of [["size-24"], ["size-20"], ["size-a", "size-b"]]) {
-          const row = main.appendChild(document.createElement("div"));
-          row.style.cssText = "padding:32px;display:flex";
-          for (const id of ids) {
-            const size = { "size-24": 24, "size-20": 20 }[id] ?? 16;
-            const button = row.appendChild(document.createElement("button"));
-            button.id = id;
-            button.textContent = id.at(-1);
-            button.style.cssText = `width:${size}px;height:${size}px;padding:0;border:0;min-width:0`;
-          }
-        }
-      });
-      await expectTargets(page, "#size-24, #size-20", 2);
-      await expect(expectTargets(page, "#size-a")).rejects.toThrow(/size-b/);
-    },
-  );
-});

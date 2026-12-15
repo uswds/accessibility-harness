@@ -23,24 +23,6 @@ describe("default variant", () => {
     expect(await selectState(page)).toEqual(await chosen(page, 1));
     await expectNoAxeViolations(page);
   });
-
-  /**
-   * Scenario: empty the select's label.
-   * Expected: axe reports the select-name rule.
-   */
-  test(
-    "[SL-A01] A select without a name fails the axe check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect();
-      await page.locator('label[for="options"]').evaluate((label) => {
-        label.textContent = "";
-      });
-      await expect(expectNoAxeViolations(page)).rejects.toThrow(
-        /id: 'select-name'/,
-      );
-    },
-  );
 });
 
 describe("disabled variant", () => {

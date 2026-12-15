@@ -6,20 +6,15 @@ import {
   expectEachTextContrast,
   expectTextContrast,
   nonTextContrastMinimum,
-  rgb,
   solidColors,
 } from "#support/color.mjs";
-import { expectFocus } from "#support/focus.mjs";
 import { showError } from "#support/forms.mjs";
-import { capture, expectPaintedFocus, focusCrop } from "#support/pixels.mjs";
+import { capture } from "#support/pixels.mjs";
 import {
-  boundaryCrop,
-  expectPaintedBoundary,
   expectPaintedSymbol,
   expectShadowBoundaryContrast,
   expectTabPaintsFocusRing,
   indicatorCrop,
-  invisibleRing,
   paintedShadowBoundary,
   setChecked,
 } from "#components/usa-checkbox/paint.mjs";
@@ -188,122 +183,6 @@ describe("default variant", () => {
       "disabled",
     );
   });
-
-  /**
-   * Scenario: give the focus ring a zero outline width, then Tab to the first
-   * option.
-   * Expected: the focus paint check reports that focus painted no visible
-   * pixels.
-   */
-  test(
-    "[CB-V01] A suppressed focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      const label = firstLabel(page);
-      await page.addStyleTag({
-        content: `
-          .usa-checkbox__input:focus + .usa-checkbox__label::before {
-            outline: 0 solid rgb(36, 145, 255) !important;
-          }
-        `,
-      });
-      await page.locator("#before-checkbox").focus();
-      const clip = await focusCrop(label);
-      const before = await capture(page, clip);
-      await page.keyboard.press("Tab");
-      await expectFocus(page, await firstInput(page).getAttribute("id"));
-      const after = await capture(page, clip);
-      expect(() => expectPaintedFocus(before, after, [36, 145, 255])).toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
-
-  /**
-   * Scenario: hide the ::before box of the unchecked third option, which
-   * paints its boundary.
-   * Expected: the boundary pixel check reports an unpainted edge.
-   */
-  test(
-    "[CB-V03] An unpainted unchecked boundary fails the boundary pixel check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      const label = labelAt(page, 2);
-      const shadow = await label.evaluate(
-        (element) => getComputedStyle(element, "::before").boxShadow,
-      );
-      const boundary = rgb(shadow.match(/^rgb\([^)]+\)/)[0]);
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__label::before { visibility: hidden !important; }",
-      });
-      const screenshot = await capture(page, await boundaryCrop(label));
-      expect(() => expectPaintedBoundary(screenshot, boundary)).toThrow(
-        /edge of the checkbox boundary must be painted/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: remove the checkmark image from the checked first option.
-   * Expected: the symbol paint check reports no contrasting pixels inside the
-   * boundary.
-   */
-  test(
-    "[CB-V05] A missing checkmark fails the symbol paint check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      const label = firstLabel(page);
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__label::before { background-image: none !important; }",
-      });
-      const clip = await indicatorCrop(label);
-      const colors = await solidColors(label, "::before");
-      const screenshot = await capture(page, clip);
-      expect(() => expectPaintedSymbol(screenshot, colors.fill)).toThrow(
-        "The control symbol must paint contrasting pixels inside the boundary",
-      );
-    },
-  );
-
-  /**
-   * Scenario: before the page loads, style disabled labels and boundaries in
-   * the enabled gray-90.
-   * Expected: the lightness check reports that the unchecked enabled and
-   * disabled boundaries do not differ.
-   */
-  test(
-    "[CB-V09] A disabled option styled like an enabled one fails the lightness check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await page.addInitScript(() => {
-        document.addEventListener("DOMContentLoaded", () => {
-          const style = document.createElement("style");
-          style.textContent = `
-            .usa-checkbox__input:disabled + .usa-checkbox__label { color: rgb(27, 27, 27) !important; }
-            .usa-checkbox__input:disabled + .usa-checkbox__label::before {
-              box-shadow: rgb(27, 27, 27) 0 0 0 2px !important;
-            }
-          `;
-          document.head.append(style);
-        });
-      });
-      await expect(
-        expectDisabledCheckboxDiffersInLightness(
-          page,
-          openCheckbox,
-          "default",
-          "disabled",
-        ),
-      ).rejects.toThrow(
-        "Unchecked enabled and disabled boundaries must differ in lightness",
-      );
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -364,25 +243,6 @@ describe("aria-disabled variant", () => {
     expect(await firstInput(page).getAttribute("aria-disabled")).toBe("true");
     await expectTabPaintsFocusRing(page);
   });
-
-  /**
-   * Scenario: paint the focus ring of aria-disabled checkboxes in the page
-   * background color, then Tab to the first option.
-   * Expected: the focus paint check rejects the invisible ring.
-   */
-  test(
-    "[CB-V06] A background-colored ring on an aria-disabled control fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("aria-disabled");
-      await page.addStyleTag({
-        content: invisibleRing('.usa-checkbox__input[aria-disabled="true"]'),
-      });
-      await expect(expectTabPaintsFocusRing(page)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
 });
 
 describe("aria-disabled tile variant", () => {
@@ -467,26 +327,6 @@ describe("consumer validation example", () => {
     await showError(page, "checkbox");
     await expectEachTextContrast(page.locator("#checkbox-error"));
   });
-
-  /**
-   * Scenario: color the error message a pale red, then submit with nothing
-   * selected.
-   * Expected: the text contrast check reports the error message.
-   */
-  test(
-    "[CB-V08] A pale error message fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("validation");
-      await page.addStyleTag({
-        content: "#checkbox-error { color: rgb(230, 150, 150) !important; }",
-      });
-      await showError(page, "checkbox");
-      await expect(
-        expectEachTextContrast(page.locator("#checkbox-error")),
-      ).rejects.toThrow("must contrast at least 4.5:1 with its background");
-    },
-  );
 });
 
 describe("consumer validation example, inverse theme", () => {

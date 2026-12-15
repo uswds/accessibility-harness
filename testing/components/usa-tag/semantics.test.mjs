@@ -23,49 +23,6 @@ describe("default variant", () => {
     await openTag();
     await expectTagTextExposed(page, "Info");
   });
-
-  /**
-   * Scenario: the tag gets aria-hidden="true", so its text is painted but
-   * left out of the accessibility tree.
-   * Expected: the text exposure check rejects the empty example.
-   */
-  test(
-    "[TG-S01] A tag hidden from the accessibility tree fails the text exposure check",
-    { tags: ["control"] },
-    async ({ page, openTag }) => {
-      await openTag();
-      await page
-        .locator(".usa-tag")
-        .evaluate((tag) => tag.setAttribute("aria-hidden", "true"));
-      await expect(expectTagTextExposed(page, "Info")).rejects.toThrow(
-        "Tag text in the accessibility tree",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the tag's text is replaced by an image whose alternative text
-   * is "Info".
-   * Expected: the text exposure check rejects the image role in place of
-   * page text.
-   */
-  test(
-    "[TG-S01] A tag drawn as an image of text fails the text exposure check",
-    { tags: ["control"] },
-    async ({ page, openTag }) => {
-      await openTag();
-      await page.locator(".usa-tag").evaluate((tag) => {
-        const image = document.createElement("img");
-        image.alt = tag.textContent;
-        image.src =
-          "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'/>";
-        tag.replaceChildren(image);
-      });
-      await expect(expectTagTextExposed(page, "Info")).rejects.toThrow(
-        "Tag text in the accessibility tree",
-      );
-    },
-  );
 });
 
 describe("big variant", () => {

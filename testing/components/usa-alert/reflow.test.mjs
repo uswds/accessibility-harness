@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-alert/browser.mjs";
+import { test } from "#components/usa-alert/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectAlertTextFits,
@@ -176,68 +176,5 @@ describe("test variant", () => {
   }) => {
     await openAlert("test");
     await expectTextSpacingKeepsTextReadable(page, "test");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the error alert's text on one line, then run the reflow
-   * check.
-   * Expected: the check rejects text outside the viewport.
-   */
-  test("[AL-R01] Text that cannot wrap fails the reflow check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await page.addStyleTag({
-      content: ".usa-alert__text { white-space: nowrap !important; }",
-    });
-    await expect(expectLongTextReflows(page, "error")).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: move the error alert's icon over the start of the text, then
-   * run the reflow check.
-   * Expected: the check rejects the icon, which now overlaps the text.
-   */
-  test("[AL-R01] An icon over the text fails the reflow check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await page.addStyleTag({
-      content: ".usa-alert__body::before { left: 3rem !important; }",
-    });
-    await expect(expectLongTextReflows(page, "error")).rejects.toThrow(
-      /Alert 1 icon overlaps/,
-    );
-  });
-
-  /**
-   * Scenario: fix the slim alert's body at its unspaced height with hidden
-   * overflow, then run the text spacing check.
-   * Expected: the check rejects text the body clips.
-   */
-  test("[AL-R02] An alert of fixed height fails the text spacing check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await page.addStyleTag({
-      content:
-        ".usa-alert__body { height: 56px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsTextReadable(page, "slim"),
-    ).rejects.toThrow("Text is clipped by DIV");
   });
 });

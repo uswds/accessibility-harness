@@ -15,6 +15,7 @@
   "scripts": {
     "setup:uswds": "node testing/uswds/setup.mjs --build",
     "test": "vitest run --config vitest.accessibility.config.mjs --project harness/unit",
+    "test:controls": "vitest run --config vitest.accessibility.config.mjs --project harness/chromium",
     "test:accessibility": "vitest run --config vitest.accessibility.config.mjs",
     "test:accessibility:native": "vitest run --config vitest.accessibility-native.config.mjs",
     "test:accessibility:windows": "vitest run --config vitest.accessibility-windows.config.mjs",

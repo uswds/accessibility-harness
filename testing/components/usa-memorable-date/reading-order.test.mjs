@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-memorable-date/browser.mjs";
+import { test } from "#components/usa-memorable-date/browser.mjs";
 import { fontsSettled } from "#support/isolation.mjs";
 import { expectAriaOrder, expectFlowOrder } from "#support/reading-order.mjs";
 import {
@@ -81,26 +81,4 @@ describe("disabled variant", () => {
     await openMemorableDate("disabled");
     await expectReadingOrderMatchesLayout(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the field row is reversed, so the year paints leftmost and the
-   * month rightmost while the DOM still reads month first.
-   * Expected: the reading order check rejects a field painted left of the
-   * field read before it.
-   */
-  test(
-    "[MM-O01] A field row painted in reverse fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate("default");
-      await page.addStyleTag({
-        content: ".usa-memorable-date { flex-direction: row-reverse; }",
-      });
-      await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-        "Fields in reading order: item 2 is neither right of nor below item 1",
-      );
-    },
-  );
 });

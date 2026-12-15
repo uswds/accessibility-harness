@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-typography/browser.mjs";
+import { test } from "#components/usa-typography/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
@@ -47,32 +47,6 @@ describe("spacing variant", () => {
       lines: [1, 1, 1, 1, 1, 1, 1, 1],
     });
   });
-
-  /**
-   * The templates never set `order`, but the separate uswds-utilities order
-   * classes can move a column.
-   * Scenario: the second column of the first row gets `order-first` at
-   * 1280px.
-   * Expected: the reading order check rejects the page.
-   */
-  test(
-    "[TY-O01] A column moved first with the order-first utility fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await page.setViewportSize(desktopContext.viewport);
-      await openTypography("spacing");
-      await page
-        .locator(spacingBlocks)
-        .nth(1)
-        .evaluate((column) => column.classList.add("order-first"));
-      await expect(
-        expectReadingOrder(page.locator(spacingBlocks), {
-          count: spacingBlockCount,
-          lines: [2, 2, 1, 1, 1, 1],
-        }),
-      ).rejects.toThrow("Blocks must be shown in the order they are read");
-    },
-  );
 });
 
 describe("fonts variant", () => {
@@ -124,30 +98,6 @@ describe("default variant", () => {
       lines: Array(17).fill(1),
     });
   });
-
-  /**
-   * Scenario: the type setting section is laid out as a reversed flex
-   * column, so its blocks are shown bottom to top.
-   * Expected: the reading order check rejects the page.
-   */
-  test(
-    "[TY-O01] A section whose blocks are shown in reverse order fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await page.setViewportSize(desktopContext.viewport);
-      await openTypography("default");
-      await page.addStyleTag({
-        content:
-          ".example-spacing { display: flex !important; flex-direction: column-reverse !important; }",
-      });
-      await expect(
-        expectReadingOrder(page.locator(flowBlocks), {
-          count: 17,
-          lines: Array(17).fill(1),
-        }),
-      ).rejects.toThrow("Blocks must be shown in the order they are read");
-    },
-  );
 });
 
 describe("headings variant", () => {

@@ -5,7 +5,6 @@ import {
   expectDisabledLightnessDifference,
   expectTabPaintsFieldRing,
   expectTextContrast,
-  expectValuePainted,
   paintedBorder,
   rgb,
   solidColors,
@@ -14,19 +13,11 @@ import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 import { expectFocus } from "#support/focus.mjs";
 import { expectClearOfStickyHeader, stickyViewport } from "#support/layout.mjs";
 import {
-  borderCrop,
-  borderThickness,
-  capture,
-  expectPaintedBorder,
-} from "#support/pixels.mjs";
-import {
   before,
-  day,
   fields,
   fillDate,
   groupHintId,
   month,
-  tabToField,
   textFields,
 } from "#components/usa-memorable-date/date.mjs";
 import {
@@ -132,25 +123,6 @@ async function expectFocusedFieldClearOfStickyHeader(page) {
   await expectClearOfStickyHeader(page.locator(`#${month.id}`));
 }
 
-/**
- * A focus ring in the page background color leaves no visible pixels.
- * `forced-color-adjust` keeps that color under forced colors.
- */
-const invisibleRing = `
-  .usa-memorable-date .usa-input, .usa-memorable-date .usa-select { forced-color-adjust: none !important; }
-  .usa-memorable-date :focus { outline-color: rgb(255, 255, 255) !important; }
-`;
-
-/** Styles disabled fields with the enabled white fill, or `fill`. */
-const styleDisabledFill = (page, fill) =>
-  page.addInitScript((color) => {
-    document.addEventListener("DOMContentLoaded", () => {
-      const style = document.createElement("style");
-      style.textContent = `.usa-memorable-date :disabled { background-color: ${color} !important; }`;
-      document.head.append(style);
-    });
-  }, fill);
-
 describe("default variant", () => {
   test("[MM-V01] Keyboard focus paints a ring around each field", async ({
     page,
@@ -247,202 +219,4 @@ describe("consumer sticky header example", () => {
     await openMemorableDate("default", { layout: "sticky" });
     await expectFocusedFieldClearOfStickyHeader(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the focused day field's outline is made transparent.
-   * Expected: the focus paint check rejects a ring with no visible pixels.
-   */
-  test(
-    "[MM-V01] A transparent focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page.addStyleTag({
-        content: `#${day.id}:focus { outline-color: transparent !important; }`,
-      });
-      await expect(expectAllFocusRings(page)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the aria-disabled fields' focus ring is painted in the page
-   * background color.
-   * Expected: the focus paint check rejects a ring with no visible pixels.
-   */
-  test(
-    "[MM-V02] A background-colored ring on aria-disabled fields fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate("aria-disabled");
-      await page.addStyleTag({ content: invisibleRing });
-      await expect(expectAllFocusRings(page)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the field labels are colored rgb(170, 170, 170).
-   * Expected: the text contrast check rejects the month label.
-   */
-  test(
-    "[MM-V03] Light gray label text fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page.addStyleTag({
-        content:
-          ".usa-memorable-date .usa-label { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectAllTextContrast(page)).rejects.toThrow(
-        /"Month" \(filled in\) must contrast/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the selected month's text is colored rgb(170, 170, 170).
-   * Expected: the text contrast check rejects "December".
-   */
-  test(
-    "[MM-V03] A light gray month value fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page.addStyleTag({
-        content: `#${month.id} { color: rgb(170, 170, 170) !important; }`,
-      });
-      await expect(expectAllTextContrast(page)).rejects.toThrow(
-        /\(filled in\) must contrast at least 4\.5:1 with its background: rgb\(170, 170, 170\)/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the field borders are made transparent.
-   * Expected: no side of the day field border paints its color, and the
-   * boundary paint check rejects the border.
-   */
-  test(
-    "[MM-V04] An unpainted field border fails the boundary paint check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      const element = page.locator(`#${day.id}`);
-      const { color } = await paintedBorder(page, element);
-      await page.addStyleTag({
-        content: `#${day.id} { border-color: transparent !important; }`,
-      });
-      const screenshot = await capture(page, await borderCrop(element));
-      expect(borderThickness(screenshot, color)).toEqual({
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
-      });
-      expect(() => expectPaintedBorder(screenshot, color, 1)).toThrow(
-        /Each side of the field border must paint 1px/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: disabled fields get the enabled white fill.
-   * Expected: the lightness check rejects the disabled month.
-   */
-  test(
-    "[MM-V05] A disabled field styled like an enabled one fails the lightness check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await styleDisabledFill(page, "rgb(255, 255, 255)");
-      await expect(
-        expectDisabledFieldsDifferInLightness(page, openMemorableDate),
-      ).rejects.toThrow(
-        "Disabled and enabled month fields must differ in lightness",
-      );
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and keep the day field's focus ring in
-   * the page background color with `forced-color-adjust: none`.
-   * Expected: the focus paint check rejects the invisible ring.
-   */
-  test(
-    "[MM-V06] A background-colored ring in forced colors fails the focus paint check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openMemorableDate }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openMemorableDate();
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({ content: invisibleRing });
-      await expect(expectFocusRing(page, day)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and keep the month's text in its white
-   * fill with `forced-color-adjust: none`.
-   * Expected: the value paint check rejects the focused month, which paints
-   * no text.
-   */
-  test(
-    "[MM-V08] A month value colored like its fill in forced colors fails the value paint check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openMemorableDate }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openMemorableDate();
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content: `#${month.id} { forced-color-adjust: none !important; color: rgb(255, 255, 255) !important; background-color: rgb(255, 255, 255) !important; text-shadow: none !important; }`,
-      });
-      await tabToField(page, month);
-      await page.keyboard.type(month.keys);
-      await expect(
-        expectValuePainted(page, page.locator(`#${month.id}`)),
-      ).rejects.toThrow("The value must paint pixels with at least 4.5:1");
-    },
-  );
-
-  /**
-   * Scenario: the sticky header gets a bottom padding of 70vh, so it covers
-   * the fields below it.
-   * Expected: the sticky header check rejects the covered month.
-   */
-  test(
-    "[MM-V07] A header tall enough to cover the month fails the sticky header check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await page.setViewportSize(stickyViewport);
-      await openMemorableDate("default", { layout: "sticky" });
-      await page.addStyleTag({
-        content: "#sticky-heading { padding-bottom: 70vh !important; }",
-      });
-      await expect(expectFocusedFieldClearOfStickyHeader(page)).rejects.toThrow(
-        `${month.id} must be visible and not covered by the sticky header`,
-      );
-    },
-  );
-});
-
-describe("positive controls", () => {
-  /**
-   * Scenario: disabled fields get a dark gray rgb(117, 117, 117) fill.
-   * Expected: the lightness check accepts a fill 4.6:1 away from the enabled
-   * white, so its rejection of the shipped fill is not a measuring fault.
-   */
-  test(
-    "[MM-V05] A disabled field with a dark gray fill passes the lightness check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await styleDisabledFill(page, "rgb(117, 117, 117)");
-      await expectDisabledFieldsDifferInLightness(page, openMemorableDate);
-    },
-  );
 });

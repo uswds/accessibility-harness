@@ -83,30 +83,3 @@ describe("taxpayer-disclaimer variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the USA.gov link also activates when a
-   * touch starts on it.
-   * Expected: the tap check rejects the second activation from one tap.
-   */
-  test(
-    "[ID-T01] A link that also activates on touch start fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page
-          .locator(links)
-          .last()
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () => link.click(), {
-              passive: true,
-            }),
-          );
-        await expect(
-          expectEachTapActivatesOnce(page, "default"),
-        ).rejects.toThrow("Activations after one tap on each link");
-      });
-    },
-  );
-});

@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-tag/browser.mjs";
+import { test } from "#components/usa-tag/browser.mjs";
 import { expectTextContrast } from "#support/color.mjs";
 import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 
@@ -28,26 +28,6 @@ describe("default variant", () => {
     await openTag();
     await expectTextContrast(tag(page));
   });
-
-  /**
-   * Scenario: the tag's background is painted rgb(170, 170, 170) behind its
-   * white text.
-   * Expected: the text contrast check rejects the pale background.
-   */
-  test(
-    "[TG-V01] A pale tag background fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openTag }) => {
-      await openTag();
-      await page.addStyleTag({
-        content:
-          ".usa-tag { background-color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectTextContrast(tag(page))).rejects.toThrow(
-        "must contrast at least 4.5:1 with its background",
-      );
-    },
-  );
 });
 
 describe("big variant", () => {
@@ -78,27 +58,6 @@ describe(
       await openForced(page, openTag, "default");
       await expectTextContrast(tag(page), { state: "forced colors" });
     });
-
-    /**
-     * Scenario: in forced colors the tag opts out of system colors and
-     * paints its text the same gray as its background.
-     * Expected: the text contrast check rejects the text that disappears
-     * into its background.
-     */
-    test(
-      "[TG-V02] Tag text matching its background in forced colors fails the text contrast check",
-      { tags: ["control"] },
-      async ({ page, openTag }) => {
-        await openForced(page, openTag, "default");
-        await page.addStyleTag({
-          content:
-            ".usa-tag { forced-color-adjust: none !important; color: rgb(86, 92, 101) !important; }",
-        });
-        await expect(
-          expectTextContrast(tag(page), { state: "forced colors" }),
-        ).rejects.toThrow("(forced colors) must contrast at least 4.5:1");
-      },
-    );
   },
 );
 

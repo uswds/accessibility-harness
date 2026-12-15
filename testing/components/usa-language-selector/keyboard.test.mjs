@@ -5,7 +5,6 @@ import {
   observeWindowRequests,
 } from "#support/context.mjs";
 import { expectFocusOn } from "#support/focus.mjs";
-import { controlledBy } from "#support/disclosure.mjs";
 import {
   after,
   before,
@@ -134,29 +133,6 @@ async function expectFocusChangesNothing(page, exit) {
     await expectFocusOn(page, page.locator(exit.forward), exit.forward);
     await expectListOpen(button, false);
   });
-}
-
-/**
- * Test-only fixture defect: the button opens its list when it gains focus.
- */
-async function openOnFocus(page) {
-  await toggle(page).evaluate((button) =>
-    button.addEventListener("focus", () => button.click(), { once: true }),
-  );
-}
-
-/**
- * Test-only fixture defect: an Escape handler that runs first stops the
- * component from seeing the key.
- */
-async function swallowEscape(page) {
-  await (
-    await controlledBy(toggle(page))
-  ).evaluate((list) =>
-    list.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") event.stopPropagation();
-    }),
-  );
 }
 
 /**
@@ -395,42 +371,4 @@ describe("in-header variant", () => {
     await openLanguageSelector("in-header");
     await expectFocusChangesNothing(page, exits.mobile);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the three-or-more button's own Escape handling is blocked by a
-   * handler on the list that stops the key.
-   * Expected: the Escape check rejects the list that stays open.
-   */
-  test(
-    "[LN-K06] A list that ignores Escape fails the Escape check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("three-or-more");
-      await swallowEscape(page);
-      await expect(expectEscapeFromLink(page)).rejects.toThrow(
-        /Language list state/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the three-or-more button clicks itself the first time it gains
-   * focus.
-   * Expected: the change-on-focus check rejects the list that opens once
-   * focus reaches the button.
-   */
-  test(
-    "[LN-K08] A list that opens on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openLanguageSelector }) => {
-      await observeWindowRequests(page);
-      await openLanguageSelector("three-or-more");
-      await openOnFocus(page);
-      await expect(
-        expectFocusChangesNothing(page, exits.plain),
-      ).rejects.toThrow(/Language list state/);
-    },
-  );
 });

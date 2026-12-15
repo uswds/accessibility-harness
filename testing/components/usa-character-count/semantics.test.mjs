@@ -147,27 +147,6 @@ describe("default variant", () => {
     await expectOneExposedCountCopy(page);
   });
 
-  /**
-   * Scenario: the painted counts lose aria-hidden, so the accessibility tree
-   * holds two copies of each count.
-   * Expected: the read-once check rejects the exposed painted count.
-   */
-  test(
-    "[CC-S02] A painted count left in the accessibility tree fails the read-once check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount();
-      await page
-        .locator(".usa-character-count__status")
-        .evaluateAll((elements) =>
-          elements.forEach((element) => element.removeAttribute("aria-hidden")),
-        );
-      await expect(expectOneExposedCountCopy(page)).rejects.toThrow(
-        /to deeply equal/,
-      );
-    },
-  );
-
   test("[CC-S03] Each field is exposed as a textbox whose value is the typed text", async ({
     page,
     openCharacterCount,

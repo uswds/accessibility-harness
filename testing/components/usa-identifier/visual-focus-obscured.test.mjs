@@ -59,31 +59,3 @@ describe("consumer sticky header example", () => {
     await expectFocusedLinksClear(page);
   });
 });
-
-/**
- * Negative controls break the sticky header example and prove the sticky
- * header check rejects covered focus.
- * Scenario: the sticky header example with its header grown to fill the
- * viewport.
- * Expected: the check rejects the first focused link under the header.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: grow the sticky header to the full viewport height, then run
-   * the sticky header check.
-   * Expected: the check rejects the logo link, the first link Tab reaches.
-   */
-  test("[ID-V07] A header that fills the viewport fails the sticky header check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openIdentifier("sticky-header");
-    await page.addStyleTag({
-      content: "#sticky-heading { min-height: 100vh !important; }",
-    });
-    await expect(expectFocusedLinksClear(page)).rejects.toThrow(
-      /Link 1, "<Parent agency> logo": .*must be visible and not covered by the sticky header/,
-    );
-  });
-});

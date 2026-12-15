@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-alert/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -72,50 +72,6 @@ describe("error variant", () => {
   test("[AL-Z02] Long text wraps and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("error", [4], lengthenText);
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: lengthen the error alert's text and keep it on one line at
-   * 200% zoom.
-   * Expected: the check rejects text outside the viewport.
-   */
-  test(
-    "[AL-Z01] Text that cannot wrap at 200% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom("error", [2], async (page) => {
-          await lengthenText(page);
-          await page.addStyleTag({
-            content: ".usa-alert__text { white-space: nowrap !important; }",
-          });
-        }),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: keep the long text of the error alert on one line at 400%
-   * zoom.
-   * Expected: the check rejects text outside the viewport.
-   */
-  test(
-    "[AL-Z02] Text that cannot wrap at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom("error", [4], async (page) => {
-          await lengthenText(page);
-          await page.addStyleTag({
-            content: ".usa-alert__text { white-space: nowrap !important; }",
-          });
-        }),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
 });
 
 describe("info variant", () => {

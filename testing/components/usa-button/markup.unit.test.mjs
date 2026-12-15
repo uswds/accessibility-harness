@@ -1,14 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
 } from "#components/usa-button/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -140,51 +135,5 @@ describe("consumer form example", () => {
 
   test("[BT-M01-consumer] The composed page has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "form");
-  });
-});
-
-/**
- * Negative controls break one button rule each and prove validation rejects
- * it.
- * Scenario: a markup snippet with one broken thing.
- * Expected: validation reports the html-validate rule for that break.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a button with two type attributes, which a DOM parser would
-   * silently reduce to one.
-   * Expected: validation of the raw markup reports `no-dup-attr`, and JSDOM
-   * keeps a single type attribute.
-   */
-  test("[BT-M01-template] A duplicate attribute in raw markup fails validation", async () => {
-    const raw =
-      '<button class="usa-button" type="button" type="submit">Go</button>';
-    await expectRuleViolation(raw, "no-dup-attr");
-    const dom = new JSDOM(raw);
-    expect(
-      dom.window.document.querySelector("button").getAttributeNames(),
-    ).toEqual(["class", "type"]);
-    dom.window.close();
-  });
-
-  test("[BT-M01] A duplicate ID fails validation", async () => {
-    await expectRuleViolation(
-      '<button type="button" id="go">Go</button><button type="button" id="go">Stop</button>',
-      "no-dup-id",
-    );
-  });
-
-  test("[BT-M01] A button nested in a link fails validation", async () => {
-    await expectRuleViolation(
-      '<a class="usa-button" href="#"><button type="button">Go</button></a>',
-      "element-permitted-content",
-    );
-  });
-
-  test("[BT-M01-consumer] A missing closing tag fails validation", async () => {
-    await expectRuleViolation(
-      '<form action="/submitted"><button type="submit">Go</button><span>',
-      "close-order",
-    );
   });
 });

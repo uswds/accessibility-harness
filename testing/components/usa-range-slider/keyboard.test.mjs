@@ -3,8 +3,6 @@ import { test, expect } from "#components/usa-range-slider/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
-  windowRequests,
 } from "#support/context.mjs";
 import { expectFocus, expectFocusSequence } from "#support/focus.mjs";
 import {
@@ -14,7 +12,6 @@ import {
   recordedChanges,
   settledState,
   sliderId,
-  sliderLocator,
   sliderState,
   step,
   tabToSlider,
@@ -137,42 +134,6 @@ describe("default variant", () => {
       expect(await page.locator("#pledge-review").isVisible()).toBe(false);
       expect(await page.evaluate(() => window.submissions)).toEqual([]);
     });
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the
-     * slider receives focus; Tab to it.
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[RS-K07] A transient window opened on focus fails the context check",
-      { tags: ["control"] },
-      async ({ page, openRangeSlider }) => {
-        await observeWindowRequests(page);
-        await openRangeSlider();
-        expect(await windowRequests(page)).toBe(0);
-        await openTransientWindowOn(sliderLocator(page), "focus");
-        await tabToSlider(page);
-        expect(await windowRequests(page)).toBe(1);
-      },
-    );
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the
-     * slider value changes; Tab to it and press ArrowRight.
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[RS-K08] A transient window opened on change fails the context check",
-      { tags: ["control"] },
-      async ({ page, openRangeSlider }) => {
-        await observeWindowRequests(page);
-        await openRangeSlider();
-        await openTransientWindowOn(sliderLocator(page), "change");
-        await tabToSlider(page);
-        await page.keyboard.press("ArrowRight");
-        expect(await windowRequests(page)).toBe(1);
-      },
-    );
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-tooltip/browser.mjs";
+import { test } from "#components/usa-tooltip/browser.mjs";
 import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 import {
   expectFocusRingOnEachTrigger,
@@ -106,47 +106,3 @@ describe(
     });
   },
 );
-
-describe("negative controls", () => {
-  /**
-   * Scenario: emulate forced colors on the default story and paint the
-   * tooltip text in the Canvas page color.
-   * Expected: the forced-colors text contrast check rejects the Show on top
-   * tooltip.
-   */
-  test(
-    "[TT-V04] Tooltip text in the page color fails the forced-colors text contrast check",
-    { tags: ["control", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openTooltip }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__body { color: Canvas !important; }",
-      });
-      await expect(
-        expectForcedTooltipsAndRings(page, "default"),
-      ).rejects.toThrow(/"Top" \(forced colors\) must contrast/);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors on the default story and remove the
-   * triggers' focus outline.
-   * Expected: the forced-colors focus ring check rejects the first focused
-   * trigger.
-   */
-  test(
-    "[TT-V04] A trigger without a focus ring fails the forced-colors focus ring check",
-    { tags: ["control", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openTooltip }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__trigger:focus { outline: none !important; }",
-      });
-      await expect(
-        expectForcedTooltipsAndRings(page, "default"),
-      ).rejects.toThrow(/focus ring (width|style)/);
-    },
-  );
-});

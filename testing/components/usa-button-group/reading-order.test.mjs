@@ -111,30 +111,3 @@ describe("nested variant", () => {
     await expectReadingOrderMatchesLayout(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: lay the default group out as a reversed row, so Continue is
-   * shown left of Back while the DOM still reads Back first.
-   * Expected: the reading order check rejects the item shown before the one
-   * read before it.
-   */
-  test("[BG-O01] A group shown in reverse fails the reading order check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await page.addStyleTag({
-      content: ".usa-button-group { flex-direction: row-reverse !important; }",
-    });
-    await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-      "Group 1: item 2 is neither right of nor below item 1",
-    );
-  });
-});

@@ -82,25 +82,3 @@ describe("non-button test pattern", () => {
     await expectTooltipReadAfterItsTrigger(page, "non-button");
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the default story's second tooltip loses its aria-hidden
-   * attribute while hidden.
-   * Expected: the reading order check rejects the hidden tooltip on load.
-   */
-  test(
-    "[TT-O01] A hidden tooltip exposed in the reading order fails the hidden tooltip check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await page
-        .locator(".usa-tooltip__body")
-        .nth(1)
-        .evaluate((tooltip) => tooltip.removeAttribute("aria-hidden"));
-      await expect(
-        expectTooltipReadAfterItsTrigger(page, "default"),
-      ).rejects.toThrow(/Tooltips in the tree on load/);
-    },
-  );
-});

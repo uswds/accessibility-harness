@@ -162,13 +162,6 @@ async function expectSelectedChoicesStandOut(page) {
   }
 }
 
-/**
- * A style rule recoloring the selected date the date range picker's
- * within-range light blue, plus `declarations`.
- */
-const lightBlueSelectedDate = (declarations = "") =>
-  `.usa-date-picker__calendar__date--selected { background-color: #cfe8ff !important; color: #1b1b1b !important; ${declarations}}`;
-
 /** Viewport short enough that the open calendar runs past its bottom. */
 const shortViewport = { ...desktopContext.viewport, height: 400 };
 /** Tab presses that visit every calendar control and wrap past the first. */
@@ -294,36 +287,6 @@ describe("default variant", () => {
   );
 
   /**
-   * Scenario: give focused dates a dark blue #162e51 ring, press ArrowRight
-   * to focus June 16, then give them a light blue #73b3e7 ring and press
-   * ArrowRight to focus June 17.
-   * Expected: the ring contrast check passes for the dark ring and fails for
-   * the light ring against the gray date fill.
-   */
-  test(
-    "[DP-V04] The ring contrast check accepts a dark blue ring and rejects a light blue one",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await openByKeyboard(page);
-      const ring = (color) =>
-        page.addStyleTag({
-          content: `.usa-date-picker__calendar__date:focus { outline-color: ${color} !important; }`,
-        });
-      await ring("#162e51");
-      await expectFocusRingContrastAfter(page, dateButton(16), () =>
-        page.keyboard.press("ArrowRight"),
-      );
-      await ring("#73b3e7");
-      await expect(
-        expectFocusRingContrastAfter(page, dateButton(17), () =>
-          page.keyboard.press("ArrowRight"),
-        ),
-      ).rejects.toThrow("must contrast at least 3:1 with adjacent");
-    },
-  );
-
-  /**
    * Scenario: open the calendar on June 2026 with the keyboard and compare
    * the text color of the first May and July dates with June 16.
    * Expected: each adjacent-month date differs from the current-month date
@@ -345,130 +308,6 @@ describe("default variant", () => {
           current.foreground,
           "Adjacent-month and current-month date text",
         );
-    },
-  );
-
-  /**
-   * Scenario: set outline: none on focused calendar dates with CSS, then open
-   * the calendar with the keyboard.
-   * Expected: the focus paint check fails because the focused date paints no
-   * ring.
-   */
-  test(
-    "[DP-V01] A date without a focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await page.addStyleTag({
-        content:
-          ".usa-date-picker__calendar__date:focus { outline: none !important; }",
-      });
-      await openByKeyboard(page);
-      await expect(
-        expectFocusRingPainted(page, page.locator(focusedDate)),
-      ).rejects.toThrow("Focused control must paint a focus ring");
-    },
-  );
-
-  /**
-   * Scenario: give the focused field a 1px solid USWDS blue ring, then Tab
-   * into it.
-   * Expected: the focus paint check passes.
-   */
-  test(
-    "[DP-V01] A visible one-pixel focus ring passes the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await page.addStyleTag({
-        content: `${input}:focus { outline: 1px solid #005ea2 !important; }`,
-      });
-      await tabTo(page, input);
-      await expectFocusRingPainted(page, page.locator(input));
-    },
-  );
-
-  /**
-   * Scenario: give focused dates a 4px ring in the #f0f0f0 date fill, then
-   * open the calendar with the keyboard.
-   * Expected: the focus paint check fails because the ring does not differ
-   * from its surroundings.
-   */
-  test(
-    "[DP-V01] A ring in the date fill color fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await page.addStyleTag({
-        content:
-          ".usa-date-picker__calendar__date:focus { outline: 4px solid #f0f0f0 !important; }",
-      });
-      await openByKeyboard(page);
-      await expect(
-        expectFocusRingPainted(page, page.locator(focusedDate)),
-      ).rejects.toThrow("Focus ring must differ from its surroundings");
-    },
-  );
-
-  /**
-   * Scenario: remove the toggle's background and mask images with CSS.
-   * Expected: the symbol paint check fails because the toggle has no SVG
-   * icon.
-   */
-  test(
-    "[DP-V03] A toggle without its icon image fails the symbol paint check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await page.addStyleTag({
-        content: `${toggle} { background-image: none !important; mask-image: none !important; }`,
-      });
-      await expect(
-        expectCssIconPainted(page, page.locator(toggle)),
-      ).rejects.toThrow("Icon must be a real SVG image or mask");
-    },
-  );
-
-  /**
-   * Scenario: replace the toggle's icon with a calendar-sized square filled
-   * light gray, rgb(221, 221, 221).
-   * Expected: the icon contrast check fails because no icon pixel has 3:1
-   * contrast with the page.
-   */
-  test(
-    "[DP-V03] A light gray toggle icon fails the icon contrast check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      const icon = encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="rgb(221, 221, 221)" d="M3 3h18v18H3z"/></svg>',
-      );
-      await page.addStyleTag({
-        content: `${toggle} { background-image: url("data:image/svg+xml,${icon}") !important; }`,
-      });
-      await expect(
-        expectCssIconPainted(page, page.locator(toggle)),
-      ).rejects.toThrow("must form a visible symbol");
-    },
-  );
-
-  /**
-   * Scenario: keep the field's border color but clip its top pixel row with
-   * clip-path.
-   * Expected: the boundary paint check fails because the top boundary is not
-   * painted.
-   */
-  test(
-    "[DP-V03] A border color with no painted stroke fails the boundary paint check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await page.addStyleTag({
-        content: `${input} { clip-path: inset(1px 0 0 0) !important; }`,
-      });
-      await expect(expectBorderContrast(page.locator(input))).rejects.toThrow(
-        "must paint its top boundary",
-      );
     },
   );
 
@@ -557,46 +396,6 @@ describe("default variant", () => {
     await openDatePicker("default");
     await expectEachFocusStopInView(page);
   });
-
-  /**
-   * Scenario: open the calendar with the keyboard, then scroll the page back
-   * to the top in a short window, leaving the focused date below the fold.
-   * Expected: the in-view check rejects a focused date outside the viewport.
-   */
-  test(
-    "[DP-V07] A focused date scrolled out of view fails the in-view check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await page.setViewportSize(shortViewport);
-      await openDatePicker("default");
-      await openByKeyboard(page);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(
-        expectInViewAndUncovered(page.locator(":focus")),
-      ).rejects.toThrow(/outside the/);
-    },
-  );
-
-  /**
-   * Scenario: open the calendar with the keyboard, then cover the viewport
-   * with a fixed white layer stacked above the calendar.
-   * Expected: the in-view check rejects the covered focused date.
-   */
-  test(
-    "[DP-V07] A focused date covered by other content fails the in-view check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default");
-      await openByKeyboard(page);
-      await page.addStyleTag({
-        content:
-          "body::after { content: ''; position: fixed; inset: 0; z-index: 10000; background: white; }",
-      });
-      await expect(
-        expectInViewAndUncovered(page.locator(":focus")),
-      ).rejects.toThrow(/covered/);
-    },
-  );
 });
 
 describe("default-date variant", () => {
@@ -640,46 +439,6 @@ describe("default-date variant", () => {
     await openDatePicker("default-date");
     await expectSelectedChoicesStandOut(page);
   });
-
-  /**
-   * Scenario: recolor the selected date light blue, #cfe8ff, the within-range
-   * fill of the date range picker, with no outline, then open the calendar
-   * with the keyboard.
-   * Expected: the use of color check fails because the light blue fill barely
-   * differs from the fill of the other dates and no outline stands in.
-   */
-  test(
-    "[DP-V05] A selected date recolored light blue without an outline fails the use of color check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default-date");
-      await page.addStyleTag({ content: lightBlueSelectedDate() });
-      await expect(expectSelectedChoicesStandOut(page)).rejects.toThrow(
-        /^Selected date and ordinary date fill lightness difference [\d.]+:1 is below 3:1 and no outline stands in: \w+ edge of the boundary must contrast/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: recolor the selected date light blue, #cfe8ff, and paint a 2px
-   * dark gray, #1b1b1b, inset outline inside its edges, then open the calendar
-   * with the keyboard.
-   * Expected: the use of color check passes, because the outline shows the
-   * selection without relying on the fill.
-   */
-  test(
-    "[DP-V05] A selected date recolored light blue with a dark outline passes the use of color check",
-    { tags: ["control"] },
-    async ({ page, openDatePicker }) => {
-      await openDatePicker("default-date");
-      await page.addStyleTag({
-        content: lightBlueSelectedDate(
-          "box-shadow: inset 0 0 0 2px #1b1b1b !important; ",
-        ),
-      });
-      await expectSelectedChoicesStandOut(page);
-    },
-  );
 
   /**
    * Scenario: emulate forced colors, open the March 1995 calendar with the

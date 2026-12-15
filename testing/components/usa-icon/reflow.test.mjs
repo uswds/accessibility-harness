@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-icon/browser.mjs";
+import { test } from "#components/usa-icon/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { expectStoryTextFits } from "#components/usa-icon/fit.mjs";
@@ -66,76 +66,4 @@ describe("sizes variant", () => {
     await openStory(page, openIcon, "sizes", desktopContext.viewport, true);
     await expectStoryTextFits(page, "sizes");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: the first gallery tile gets a -3rem left margin at 320px.
-   * Expected: the text fit check rejects text outside the viewport.
-   */
-  test(
-    "[IC-R01] A tile pulled past the left edge fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openIcon }) => {
-      await openStory(page, openIcon, "default", narrowViewport);
-      await page.addStyleTag({
-        content: ".icon-example:first-child { margin-left: -3rem; }",
-      });
-      await expect(expectStoryTextFits(page, "default")).rejects.toThrow(
-        /Text must stay inside the viewport: accessibility_new/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px the sizes table moves into a focusable USWDS scroll
-   * container (`usa-table-container--scrollable`), which is then widened to
-   * the table's own width.
-   * Expected: the text fit check accepts the table scrolling inside its
-   * container and rejects the container running past the right edge.
-   */
-  test(
-    "[IC-R01] The text fit check accepts a scroll container for the sizes table and rejects a wider one",
-    { tags: ["control"] },
-    async ({ page, openIcon }) => {
-      await openStory(page, openIcon, "sizes", narrowViewport);
-      await page.locator("#icon-example table").evaluate((table) => {
-        const container = document.createElement("div");
-        container.className = "usa-table-container--scrollable";
-        container.tabIndex = 0;
-        table.before(container);
-        container.append(table);
-      });
-      await expectStoryTextFits(page, "sizes");
-      await page.addStyleTag({
-        content: ".usa-table-container--scrollable { width: max-content; }",
-      });
-      await expect(expectStoryTextFits(page, "sizes")).rejects.toThrow(
-        /Scroll container must stay inside the viewport: Pixels/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: with text spacing applied, the sizes story's first paragraph
-   * is held to one line height with hidden overflow and no wrapping, 8em
-   * wide.
-   * Expected: the text fit check rejects text clipped by its paragraph.
-   */
-  test(
-    "[IC-R02] A paragraph held to one short line fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openIcon }) => {
-      await openStory(page, openIcon, "sizes", desktopContext.viewport, true);
-      await page.addStyleTag({
-        content:
-          "#icon-example p:first-child { width: 8em; white-space: nowrap; overflow: hidden; }",
-      });
-      await expect(expectStoryTextFits(page, "sizes")).rejects.toThrow(
-        /Text is clipped by P: An icon relative to font size/,
-      );
-    },
-  );
 });

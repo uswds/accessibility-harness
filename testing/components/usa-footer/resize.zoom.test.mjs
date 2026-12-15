@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-footer/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -71,28 +71,6 @@ describe("big variant", () => {
   test("[FT-Z02] Sections open, content fits and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("big", [4]);
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: keep the big footer's secondary links on one line at 400%
-   * zoom.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test(
-    "[FT-Z02] A secondary link that cannot wrap at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom("big", [4], (page) =>
-          page.addStyleTag({
-            content:
-              ".usa-footer__secondary-link a { white-space: nowrap !important; }",
-          }),
-        ),
-      ).rejects.toThrow("Text must stay inside the viewport");
-    },
-  );
 });
 
 describe("slim variant", () => {

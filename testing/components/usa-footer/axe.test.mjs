@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-footer/browser.mjs";
+import { test } from "#components/usa-footer/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import {
@@ -75,32 +75,5 @@ describe("consumer sign-up example", () => {
     await expectNoAxeViolations(page);
     await showSignupStatus(page);
     await expectNoAxeViolations(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: empty the alternative text of the first social icon, then run
-   * the axe check.
-   * Expected: axe reports the social link without a name.
-   */
-  test("[FT-A01] A social link without a name fails the axe check", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await page
-      .locator(".usa-social-link__icon")
-      .first()
-      .evaluate((icon) => icon.setAttribute("alt", ""));
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /link-name/,
-    );
   });
 });

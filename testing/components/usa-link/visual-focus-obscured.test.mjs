@@ -43,33 +43,3 @@ describe("default variant", () => {
     await expectFocusedLinksBelowStickyHeader(page, "default");
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: the sticky header grows to the full viewport height, then run
-   * the sticky header check.
-   * Expected: the check rejects the first focused link, which the header
-   * covers.
-   */
-  test("[LK-V09] A header that fills the viewport fails the sticky header check", async ({
-    page,
-    openLink,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openLink("default", { layout: "sticky" });
-    await page.addStyleTag({
-      content: "#sticky-heading { min-height: 100vh !important; }",
-    });
-    await expect(
-      expectFocusedLinksBelowStickyHeader(page, "default"),
-    ).rejects.toThrow(
-      "a text link must be visible and not covered by the sticky header",
-    );
-  });
-});

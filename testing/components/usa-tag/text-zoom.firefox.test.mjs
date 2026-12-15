@@ -103,27 +103,6 @@ describe("default variant", () => {
       { long: true },
     );
   });
-
-  /**
-   * Scenario: at 200% text-only zoom, the tag is a block held to 19px, its
-   * unzoomed height, that hides its overflow.
-   * Expected: the text fit check rejects the tag text clipped by the tag.
-   */
-  test(
-    "[TG-Z03] A tag held to its unzoomed height at 200% text-only zoom fails the text fit check",
-    { tags: ["control"] },
-    async () => {
-      await withTag(zoomed, "default", async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-tag { display: inline-block !important; height: 19px !important; overflow: hidden !important; }",
-        });
-        await expect(expectTagFits(page)).rejects.toThrow(
-          "Text is clipped by SPAN",
-        );
-      });
-    },
-  );
 });
 
 describe("big variant", () => {

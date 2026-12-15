@@ -70,28 +70,4 @@ describe("consumer review example", () => {
     await openRangeSlider("review");
     await expectReviewBeforeConfirm(page);
   });
-
-  /**
-   * Scenario: the pledge form also records the pledge when it is submitted
-   * for review.
-   * Expected: the review check rejects the pledge recorded before
-   * confirmation.
-   */
-  test(
-    "[RS-E01] A form that records the pledge before review fails the review check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider("review");
-      await page
-        .locator("#pledge-form")
-        .evaluate((form) =>
-          form.addEventListener("submit", () =>
-            window.submissions.push(form.querySelector("input").value),
-          ),
-        );
-      await expect(expectReviewBeforeConfirm(page)).rejects.toThrow(
-        /to deeply equal \[\]/,
-      );
-    },
-  );
 });

@@ -39,23 +39,4 @@ describe("three-levels variant", () => {
     await openSideNavigation("three-levels");
     await expectTreeLevels(page, "three-levels");
   });
-
-  /**
-   * Scenario: give the child list role="none", so its items are no longer
-   * list items in a nested list, then run the level check.
-   * Expected: the check rejects the first child link's item.
-   */
-  test(
-    "[SN-S03] A child list without its list role fails the tree level check",
-    { tags: ["control"] },
-    async ({ page, openSideNavigation }) => {
-      await openSideNavigation("three-levels");
-      await page
-        .locator(".usa-sidenav > li > .usa-sidenav__sublist")
-        .evaluate((list) => list.setAttribute("role", "none"));
-      await expect(expectTreeLevels(page, "three-levels")).rejects.toThrow(
-        'The item of link 3, "Child link"',
-      );
-    },
-  );
 });

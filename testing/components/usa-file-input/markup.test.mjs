@@ -22,25 +22,6 @@ describe("multiple variant", () => {
     await selectFiles(page, multiple, [report, photo]);
     await expectValidMarkup(await page.content(), "Scripted page");
   });
-
-  /**
-   * Scenario: the input's screen-reader status is given the input's id.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[FI-M01-consumer] A duplicated status ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("multiple");
-      await page.evaluate(() => {
-        const status = document.querySelector(".usa-file-input > .usa-sr-only");
-        status.id = "file-input-multiple";
-      });
-      await expect(
-        expectValidMarkup(await page.content(), "Scripted page"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
 });
 
 describe("specific variant", () => {

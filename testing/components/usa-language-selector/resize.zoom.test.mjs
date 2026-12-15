@@ -130,32 +130,3 @@ describe("in-header variant", () => {
     await expectUsableAtZoom("in-header", [4]);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 400% zoom, the three-or-more list keeps a 400px width.
-   * Expected: the fit check rejects the list running past the 320px
-   * viewport.
-   */
-  test(
-    "[LN-Z02] A list wider than the zoomed viewport fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      const zoomed = await openZoomedLanguageSelector(server.url, {
-        variant: "three-or-more",
-        factor: 4,
-      });
-      try {
-        await expectActualZoom(zoomed, 4);
-        await zoomed.page.addStyleTag({
-          content: ".usa-language__submenu { width: 400px !important; }",
-        });
-        await expect(
-          exerciseAtZoom(zoomed.page, "three-or-more"),
-        ).rejects.toThrow(/Text is clipped by BODY: العربية/);
-      } finally {
-        await zoomed.close();
-      }
-    },
-  );
-});

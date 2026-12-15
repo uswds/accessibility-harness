@@ -102,17 +102,6 @@ async function expectFocusedInputClearOfStickyHeader(page) {
   await expectClearOfStickyHeader(fieldLocator(page, single));
 }
 
-/**
- * A transparent focus ring leaves no visible pixels. A ring in the page
- * background color is not invisible here: it paints over the drop target's
- * dashed border. `forced-color-adjust` keeps the ring transparent under forced
- * colors.
- */
-const invisibleRing = `
-  .usa-file-input__input { forced-color-adjust: none !important; }
-  .usa-file-input__input:focus { outline-color: transparent !important; }
-`;
-
 /** Ids of the preview images still showing the animated loading spinner. */
 const loadingPreviews = (page) =>
   page
@@ -152,25 +141,6 @@ describe("default variant", () => {
     await expectTabPaintsFocusRing(page, single);
   });
 
-  /**
-   * Scenario: the focused input's outline is made transparent.
-   * Expected: the focus paint check rejects a ring with no visible pixels.
-   */
-  test(
-    "[FI-V01] A transparent focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput();
-      await page.addStyleTag({
-        content:
-          ".usa-file-input__input:focus { outline-color: transparent !important; }",
-      });
-      await expect(expectTabPaintsFocusRing(page, single)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
-
   test("[FI-V04] The label and instructions have at least 4.5:1 contrast before a selection", async ({
     page,
     openFileInput,
@@ -179,28 +149,6 @@ describe("default variant", () => {
     await expectAllTextContrast(page, single, "before a selection");
   });
 
-  /**
-   * Scenario: the "choose from folder" instruction is colored
-   * rgb(170, 170, 170).
-   * Expected: the text contrast check rejects the instruction.
-   */
-  test(
-    "[FI-V04] A light gray instruction fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput();
-      await page.addStyleTag({
-        content:
-          ".usa-file-input__choose { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(
-        expectAllTextContrast(page, single, "before a selection"),
-      ).rejects.toThrow(
-        /"choose from folder" \(before a selection\) must contrast/,
-      );
-    },
-  );
-
   test("[FI-V06] The focus ring has at least 3:1 contrast", async ({
     page,
     openFileInput,
@@ -208,25 +156,6 @@ describe("default variant", () => {
     await openFileInput();
     await expectRingContrast(page, single);
   });
-
-  /**
-   * Scenario: the focused input's outline is colored rgb(250, 250, 250).
-   * Expected: the ring contrast check rejects the near-white ring.
-   */
-  test(
-    "[FI-V06] A near-white focus ring fails the ring contrast check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput();
-      await page.addStyleTag({
-        content:
-          ".usa-file-input__input:focus { outline-color: rgb(250, 250, 250) !important; }",
-      });
-      await expect(expectRingContrast(page, single)).rejects.toThrow(
-        "file-input-single focus ring contrast",
-      );
-    },
-  );
 
   /**
    * Scenario: emulate forced colors, then Tab to the input.
@@ -241,25 +170,6 @@ describe("default variant", () => {
       await openFileInput();
       await expectForcedColorsApplied(page);
       await expectRingContrast(page, single);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and keep the input's focus ring
-   * transparent with `forced-color-adjust: none`.
-   * Expected: the focus paint check rejects the invisible ring.
-   */
-  test(
-    "[FI-V09] A transparent ring in forced colors fails the focus paint check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openFileInput }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openFileInput();
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({ content: invisibleRing });
-      await expect(expectTabPaintsFocusRing(page, single)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
     },
   );
 });
@@ -299,27 +209,6 @@ describe("multiple variant", () => {
     await openFileInput("multiple");
     await expectSpinnersStop(page, multiple, [report, photo]);
   });
-
-  /**
-   * Scenario: FileReader starts reading each file and never finishes, so
-   * each preview keeps the loading spinner USWDS starts it with.
-   * Expected: the spinner check rejects the previews still loading.
-   */
-  test(
-    "[FI-V12] A preview left loading fails the spinner check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await page.addInitScript(() => {
-        window.FileReader.prototype.readAsDataURL = function startOnly() {
-          this.dispatchEvent(new window.ProgressEvent("loadstart"));
-        };
-      });
-      await openFileInput("multiple");
-      await expect(
-        expectSpinnersStop(page, multiple, [report, photo]),
-      ).rejects.toThrow("Previews still showing the loading spinner");
-    },
-  );
 });
 
 describe("specific variant", () => {
@@ -341,27 +230,6 @@ describe("specific variant", () => {
     await expectAllTextContrast(page, specific, "rejected");
   });
 
-  /**
-   * Scenario: the type error is colored rgb(255, 140, 140) and a file of the
-   * wrong type is chosen.
-   * Expected: the text contrast check rejects the type error.
-   */
-  test(
-    "[FI-V05] A light red type error fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("specific");
-      await page.addStyleTag({
-        content:
-          ".has-invalid-file .usa-file-input__accepted-files-message { color: rgb(255, 140, 140) !important; }",
-      });
-      await rejectPhoto(page);
-      await expect(
-        expectAllTextContrast(page, specific, "rejected"),
-      ).rejects.toThrow(/not a valid file type\." \(rejected\) must contrast/);
-    },
-  );
-
   test("[FI-V06] The focus ring has at least 3:1 contrast after the input rejects a file", async ({
     page,
     openFileInput,
@@ -378,27 +246,6 @@ describe("specific variant", () => {
     await openFileInput("specific");
     await expectRejectionNotColorAlone(page);
   });
-
-  /**
-   * Scenario: the type error is hidden, so a rejection changes only the drop
-   * target's border color.
-   * Expected: the not-color-alone check rejects the rejection with no visible
-   * text.
-   */
-  test(
-    "[FI-V07] A rejection that changes only color fails the not-color-alone check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("specific");
-      await page.addStyleTag({
-        content:
-          ".usa-file-input__accepted-files-message { display: none !important; }",
-      });
-      await expect(expectRejectionNotColorAlone(page)).rejects.toThrow(
-        "The rejection must show its error as visible text",
-      );
-    },
-  );
 
   /**
    * Scenario: emulate forced colors, then choose a file of the wrong type.
@@ -449,33 +296,6 @@ describe("disabled variant", () => {
       await expectDisabledInputDiffersInLightness(page, openFileInput);
     },
   );
-
-  /**
-   * Scenario: disabled inputs get the enabled white fill and ink
-   * instructions.
-   * Expected: the lightness check rejects the disabled input.
-   */
-  test(
-    "[FI-V08] A disabled input styled like an enabled one fails the lightness check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await page.addInitScript(() => {
-        document.addEventListener("DOMContentLoaded", () => {
-          const style = document.createElement("style");
-          style.textContent = `
-            .usa-file-input--disabled .usa-file-input__box { background-color: rgb(255, 255, 255) !important; }
-            .usa-file-input--disabled .usa-file-input__instructions { color: rgb(27, 27, 27) !important; }
-          `;
-          document.head.append(style);
-        });
-      });
-      await expect(
-        expectDisabledInputDiffersInLightness(page, openFileInput),
-      ).rejects.toThrow(
-        "Disabled and enabled file inputs must differ in lightness",
-      );
-    },
-  );
 });
 
 describe("aria-disabled variant", () => {
@@ -486,22 +306,6 @@ describe("aria-disabled variant", () => {
     await openFileInput("aria-disabled");
     await expectTabPaintsFocusRing(page, single);
   });
-
-  /**
-   * Scenario: the aria-disabled input's focus ring is made transparent.
-   * Expected: the focus paint check rejects a ring with no visible pixels.
-   */
-  test(
-    "[FI-V03] A transparent ring on an aria-disabled input fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("aria-disabled");
-      await page.addStyleTag({ content: invisibleRing });
-      await expect(expectTabPaintsFocusRing(page, single)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
-    },
-  );
 });
 
 describe("consumer sticky header example", () => {
@@ -513,24 +317,4 @@ describe("consumer sticky header example", () => {
     await openFileInput("default", { layout: "sticky" });
     await expectFocusedInputClearOfStickyHeader(page);
   });
-
-  /**
-   * Scenario: the sticky header gets a bottom padding of 70vh, so it covers
-   * the input below it.
-   * Expected: the sticky header check rejects the covered input.
-   */
-  test(
-    "[FI-V11] A header tall enough to cover the input fails the sticky header check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await page.setViewportSize(stickyViewport);
-      await openFileInput("default", { layout: "sticky" });
-      await page.addStyleTag({
-        content: "#sticky-heading { padding-bottom: 70vh !important; }",
-      });
-      await expect(expectFocusedInputClearOfStickyHeader(page)).rejects.toThrow(
-        "file-input-single must be visible and not covered by the sticky header",
-      );
-    },
-  );
 });

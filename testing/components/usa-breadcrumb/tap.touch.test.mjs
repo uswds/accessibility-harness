@@ -127,29 +127,3 @@ describe("metadata integration", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone in portrait, the parent link also
-   * activates when a touch starts on it.
-   * Expected: the tap check rejects the second activation from one tap.
-   */
-  test(
-    "[BC-T01] A link that activates on touch start fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page
-          .locator(parentLink)
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () =>
-              window.breadcrumbClicks.push(2),
-            ),
-          );
-        await expect(
-          expectParentTapActivatesOnce(page, "default"),
-        ).rejects.toThrow(/Links activated by the taps/);
-      });
-    },
-  );
-});

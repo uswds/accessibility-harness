@@ -24,14 +24,13 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 
 | File | Environment | Checks |
 | --- | --- | --- |
-| `markup.unit.test.mjs` | `unit` | `LS-M01-template` raw Twig output has valid structure and unique IDs, with a duplicate attribute control. `LS-M01` the served page validates, with controls for an item outside a list, a list with non-item children and an implicitly closed item. `LS-M01-consumer` the nested consumer example validates, with a control for a list nested directly in its parent list. |
+| `markup.unit.test.mjs` | `unit` | `LS-M01-template` raw Twig output has valid structure and unique IDs. `LS-M01` the served page validates. `LS-M01-consumer` the nested consumer example validates. |
 | `screen-reader.native.test.mjs` | `macos-voiceover`, `windows-nvda` | `LS-N00` and `LS-N00-unmarked` prerequisites: the plain HTML probe, with and without markers, is announced as a list of three items. `LS-N01` the unordered and ordered lists are announced as lists of three items. `LS-N02` the unstyled list is announced as a list of three items. |
-| `speech.unit.test.mjs` | `unit` | `LS-N01` and `LS-N02` controls for the speech parsers: the list announcement, the speech that belongs to each example and when a VoiceOver list group needs interaction. |
-| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-O01` items and lists read in the order they are shown at 1280px and 320px and with nested lists, with a reversed order control. `LS-O02` ordered items are numbered from 1 upward in reading order. |
-| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-R01` long and nested items wrap at 320px with every bullet and number beside its item, with controls for an item that cannot wrap, missing markers and a clipped marker. `LS-R02` text spacing keeps long and nested items readable with their markers at 320px and in the three-column layout, with a fixed-height item control. |
+| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-O01` items and lists read in the order they are shown at 1280px and 320px and with nested lists. `LS-O02` ordered items are numbered from 1 upward in reading order. |
+| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-R01` long and nested items wrap at 320px with every bullet and number beside its item. `LS-R02` text spacing keeps long and nested items readable with their markers at 320px and in the three-column layout. |
 | `semantics.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-S01` the unordered, ordered and unstyled lists each expose a list of three list items. `LS-S01-nested` nested lists sit inside their parent item. |
-| `visual.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-V01` item text in all three lists has at least 4.5:1 contrast with its background, with a pale item control. |
-| `resize.zoom.test.mjs` | `chromium-zoom` | `LS-Z01` items and their markers fit at 200% zoom. `LS-Z02` at 400% zoom the columns stack and long and nested items fit with their markers visible, with controls for missing and clipped markers. |
+| `visual.test.mjs` | `chromium`, `firefox`, `webkit` | `LS-V01` item text in all three lists has at least 4.5:1 contrast with its background. |
+| `resize.zoom.test.mjs` | `chromium-zoom` | `LS-Z01` items and their markers fit at 200% zoom. `LS-Z02` at 400% zoom the columns stack and long and nested items fit with their markers visible. |
 
 ## Modules
 

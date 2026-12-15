@@ -6,7 +6,6 @@ import {
   comment,
   fieldDescription,
   fields,
-  fieldLocator,
   itemName,
   submitButton,
   summaryFor,
@@ -241,127 +240,6 @@ describe("consumer hint example", () => {
     { tags: ["VL-HINT-RELATION-MISSING"] },
     async ({ page, openValidation }) => {
       await openValidation("hint");
-      await expectHintDescribesField(page);
-    },
-  );
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the requirement list loses its list role, so its items are
-   * plain text in the accessibility tree.
-   * Expected: the structure check rejects the tree.
-   */
-  test(
-    "[VL-S01] A requirement list without its list role fails the structure check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await page
-        .locator(`#${code.listId}`)
-        .evaluate((list) => list.setAttribute("role", "presentation"));
-      await expect(expectGroupStructure(page, code)).rejects.toThrow(
-        /Accessibility tree of the example/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: once the code meets both requirements, the first item's name
-   * goes back to its bare text.
-   * Expected: the status name check rejects the item without its status.
-   */
-  test(
-    "[VL-S02] A met item named without its status fails the status name check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await typeValue(page, code, code.met);
-      await page
-        .locator(`#${code.listId} li`)
-        .first()
-        .evaluate((item) => item.setAttribute("aria-label", item.textContent));
-      await expect(expectItemNames(page, code, code.met)).rejects.toThrow(
-        'Items named "Use at least one uppercase character status complete"',
-      );
-    },
-  );
-
-  /**
-   * Scenario: after typing, the code field's aria-describedby is removed.
-   * Expected: the status description check rejects the empty description.
-   */
-  test(
-    "[VL-S04] A field whose description is removed fails the status description check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await fieldLocator(page, code).evaluate((field) =>
-        field.removeAttribute("aria-describedby"),
-      );
-      await expect(expectStatusDescribesField(page, code)).rejects.toThrow(
-        'Field description after typing "a"',
-      );
-    },
-  );
-
-  /**
-   * Scenario: the code form's submit button reads Submit comment.
-   * Expected: the button name check rejects a name for a comment, which the
-   * code form does not collect.
-   */
-  test(
-    "[VL-S05] A code form button named Submit comment fails the button name check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await submitButton(page).evaluate((button) => {
-        button.value = "Submit comment";
-      });
-      await expect(expectButtonNamesOwnField(page, code)).rejects.toThrow(
-        'Submit button name "Submit comment" must not name a comment',
-      );
-    },
-  );
-
-  /**
-   * Scenario: the code field gets aria-label="Enter text", which replaces the
-   * name its label gives it.
-   * Expected: the textbox check finds no textbox named Code.
-   */
-  test(
-    "[VL-S06] A field named apart from its label fails the textbox check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await fieldLocator(page, code).evaluate((field) =>
-        field.setAttribute("aria-label", "Enter text"),
-      );
-      await expect(expectTextboxRoleAndValue(page, code)).rejects.toThrow(
-        'Textboxes named "Code"',
-      );
-    },
-  );
-});
-
-describe("positive controls", () => {
-  /**
-   * Scenario: in the consumer hint example, the code field's aria-describedby
-   * names the hint again before the status once the page script has run.
-   * Expected: the hint description check accepts the field, so its failure on
-   * the shipped script comes from the replaced reference.
-   */
-  test(
-    "[VL-S03] A field that keeps its hint beside the status passes the hint description check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("hint");
-      await fieldLocator(page, code).evaluate((field) =>
-        field.setAttribute(
-          "aria-describedby",
-          `code-hint ${field.id}-sr-summary`,
-        ),
-      );
       await expectHintDescribesField(page);
     },
   );

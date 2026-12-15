@@ -78,48 +78,6 @@ describe("default variant", () => {
       await atEachZoom("default", [4], expectTableTextReachable);
     },
   );
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: the section heading's paragraph gets `white-space: nowrap` at
-   * 400% zoom.
-   * Expected: the reflow check rejects text that extends outside its block.
-   */
-  test(
-    "[TY-Z02] A paragraph that cannot wrap at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom(
-          "default",
-          [4],
-          (page) => expectTextFits(page, "default"),
-          ".example-spacing > h3 + p { white-space: nowrap !important; }",
-        ),
-      ).rejects.toThrow("Text extends outside block");
-    },
-  );
-
-  /**
-   * Scenario: the section heading's paragraph is held to one line with a
-   * 1.5em maximum height and hidden overflow at 200% zoom.
-   * Expected: the reflow check rejects text clipped by its paragraph.
-   */
-  test(
-    "[TY-Z01] A paragraph held to one line at 200% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom(
-          "default",
-          [2],
-          allTextFits("default"),
-          ".example-spacing > h3 + p { max-height: 1.5em !important; overflow: hidden !important; }",
-        ),
-      ).rejects.toThrow("Text is clipped by P");
-    },
-  );
 });
 
 describe("headings variant", () => {

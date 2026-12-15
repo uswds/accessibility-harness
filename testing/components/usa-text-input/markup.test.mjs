@@ -32,25 +32,3 @@ describe("consumer review example", () => {
     await expectValidMarkup(await page.content(), "Scripted page");
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the blank review form is submitted, then the inserted error
-   * message is given its field's id.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[TI-M01-consumer] A duplicated error message ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openTextInput }) => {
-      await openTextInput("review");
-      await showErrors(page);
-      await page
-        .locator("#input-type-text-error")
-        .evaluate((message) => message.setAttribute("id", "input-type-text"));
-      await expect(
-        expectValidMarkup(await page.content(), "Scripted page"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
-});

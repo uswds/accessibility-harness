@@ -116,32 +116,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the section heading is replaced with a paragraph styled to
-   * look the same.
-   * Expected: the heading check rejects the outline without it.
-   */
-  test(
-    "[TY-S01] A paragraph styled as a heading fails the heading check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.locator(".example-spacing > h2").evaluate((heading) => {
-        const paragraph = document.createElement("p");
-        paragraph.className = "font-heading-xl text-bold";
-        paragraph.textContent = heading.textContent;
-        heading.replaceWith(paragraph);
-      });
-      await expect(
-        expectHeadingOutline(page, [
-          '- heading "Line length" [level=3]',
-          '- heading "Spacing" [level=3]',
-          ...typeSettingOutline,
-        ]),
-      ).rejects.toThrow("Heading outline");
-    },
-  );
-
-  /**
    * Expected: the unordered list exposes three levels of nesting and the
    * ordered list two, each nested list inside the item it is indented under.
    */
@@ -154,33 +128,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the nested ordered list is replaced with indented paragraphs
-   * that look like its items.
-   * Expected: the list check rejects the ordered list without its nested
-   * list.
-   */
-  test(
-    "[TY-S02] A nested list made of indented paragraphs fails the list check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.locator("ol ol").evaluate((list) => {
-        const block = document.createElement("div");
-        block.className = "padding-left-4";
-        for (const item of list.children) {
-          const paragraph = document.createElement("p");
-          paragraph.textContent = item.textContent;
-          block.append(paragraph);
-        }
-        list.replaceWith(block);
-      });
-      await expect(expectListTrees(page, typeSettingLists)).rejects.toThrow(
-        "List trees",
-      );
-    },
-  );
-
-  /**
    * Expected: the table is named by its caption, the first row holds three
    * column headers and every body row starts with a row header.
    */
@@ -191,27 +138,6 @@ describe("default variant", () => {
     await openTypography("default");
     await expectTableTree(page);
   });
-
-  /**
-   * Scenario: every row header in the table body is replaced with a data
-   * cell.
-   * Expected: the table check rejects body rows without row headers.
-   */
-  test(
-    "[TY-S03] A table body without row headers fails the table check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.locator("tbody th").evaluateAll((headers) => {
-        for (const header of headers) {
-          const cell = document.createElement("td");
-          cell.textContent = header.textContent;
-          header.replaceWith(cell);
-        }
-      });
-      await expect(expectTableTree(page)).rejects.toThrow("Table tree");
-    },
-  );
 });
 
 describe("headings variant", () => {

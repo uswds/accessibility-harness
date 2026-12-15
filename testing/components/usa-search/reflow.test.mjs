@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-search/browser.mjs";
+import { test } from "#components/usa-search/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { expectSearchFits } from "#components/usa-search/fit.mjs";
 
@@ -61,46 +61,4 @@ describe("small variant", () => {
     await openSearch("small");
     await expectSearchFits(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the button keeps a fixed 12px height with hidden overflow,
-   * then the text spacing check runs.
-   * Expected: the check rejects the clipped button text.
-   */
-  test(
-    "[SR-R01] A clipped button fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await openSearch("default");
-      await page.addStyleTag({
-        content:
-          ".usa-search button { height: 12px !important; overflow: hidden !important; }",
-      });
-      await expect(expectTextSpacingFits(page)).rejects.toThrow(
-        /Text is clipped by BUTTON: Search/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the field keeps a minimum width of 400px.
-   * Expected: the reflow check rejects the button pushed past the viewport's
-   * edge.
-   */
-  test(
-    "[SR-R02] A field wider than the viewport fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await page.setViewportSize(narrowViewport);
-      await openSearch("default");
-      await page.addStyleTag({
-        content: ".usa-search input { min-width: 400px !important; }",
-      });
-      await expect(expectSearchFits(page)).rejects.toThrow(
-        /outside the viewport/,
-      );
-    },
-  );
 });

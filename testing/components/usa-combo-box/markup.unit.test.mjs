@@ -1,15 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   rawMarkupFor,
   startFixtureServer,
 } from "#components/usa-combo-box/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-  validator,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -165,74 +159,4 @@ describe("consumer transaction example", () => {
   test("[CX-M01] The composed page has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "transaction");
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls feed the validator broken markup and prove the named
-   * rule rejects it.
-   * Scenario: a select with two id attributes, validated as raw text and then
-   * parsed by JSDOM.
-   * Expected: the validator reports no-dup-attr, while JSDOM drops the second
-   * id and its output validates, so the check must run before parsing.
-   */
-  test(
-    "[CX-M01-template] A select with duplicate attributes fails validation",
-    { tags: ["control"] },
-    async () => {
-      const raw =
-        '<select id="fruit" id="discarded"><option>Apple</option></select>';
-      await expectRuleViolation(raw, "no-dup-attr");
-      const dom = new JSDOM(raw);
-      const parsed = dom.window.document.body.innerHTML;
-      dom.window.close();
-      expect(parsed).not.toContain('id="discarded"');
-      expect((await validator.validateString(parsed)).valid).toBe(true);
-    },
-  );
-
-  /**
-   * Scenario: a select and an input share one id.
-   * Expected: the validator reports no-dup-id.
-   */
-  test(
-    "[CX-M01] A duplicate ID fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<select id="fruit"></select><input id="fruit">',
-        "no-dup-id",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a label wraps a div.
-   * Expected: the validator reports element-permitted-content.
-   */
-  test(
-    "[CX-M01] Invalid nesting fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        "<label><div>Fruit</div></label>",
-        "element-permitted-content",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a fieldset with its legend is left open.
-   * Expected: the validator reports close-order.
-   */
-  test(
-    "[CX-M01] A missing closing tag fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        "<fieldset><legend>Fruit</legend>",
-        "close-order",
-      );
-    },
-  );
 });

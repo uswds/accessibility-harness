@@ -40,23 +40,4 @@ describe("default variant", () => {
     await openRangeSlider();
     await expectReadingOrderMatchesLayout(page);
   });
-
-  /**
-   * Scenario: the slider's wrapper lays its children out right to left, so
-   * the painted value comes before the slider it follows in the DOM.
-   * Expected: the reading order check rejects the painted value.
-   */
-  test(
-    "[RS-O01] A painted value shown before its slider fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await page.addStyleTag({
-        content: ".usa-range__wrapper { flex-direction: row-reverse; }",
-      });
-      await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-        "Range slider parts: item 4 is neither right of nor below item 3",
-      );
-    },
-  );
 });

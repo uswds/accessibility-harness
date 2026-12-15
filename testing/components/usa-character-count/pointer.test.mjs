@@ -56,25 +56,6 @@ describe("default variant", () => {
     await expectFieldTargetsMeetMinimumSize(page);
   });
 
-  /**
-   * Scenario: the input is forced to 20px tall.
-   * Expected: the target size check rejects the input for holding no
-   * uncovered 24 by 24 square.
-   */
-  test(
-    "[CC-P01] A field shorter than 24px fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount();
-      await page.addStyleTag({
-        content: `#${input.id} { height: 20px !important; min-height: 0 !important; }`,
-      });
-      await expect(expectFieldTargetsMeetMinimumSize(page)).rejects.toThrow(
-        /input#with-hint-input.* holds no uncovered 24x24 square/,
-      );
-    },
-  );
-
   test("[CC-P02] Pressing the input and releasing elsewhere only moves focus", async ({
     page,
     openCharacterCount,
@@ -90,26 +71,4 @@ describe("default variant", () => {
     await openCharacterCount();
     await expectPressAndMoveOffOnlyFocuses(page, textarea);
   });
-
-  /**
-   * Scenario: the input types "x" on mouse down.
-   * Expected: the pointer cancellation check rejects the changed count after
-   * the press is released away from the field.
-   */
-  test(
-    "[CC-P02] A field that types on mouse down fails the pointer cancellation check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount();
-      await page.locator(`#${input.id}`).evaluate((element) =>
-        element.addEventListener("mousedown", () => {
-          element.value = "x";
-          element.dispatchEvent(new Event("input", { bubbles: true }));
-        }),
-      );
-      await expect(
-        expectPressAndMoveOffOnlyFocuses(page, input),
-      ).rejects.toThrow(/to deeply equal/);
-    },
-  );
 });

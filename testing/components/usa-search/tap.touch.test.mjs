@@ -73,27 +73,3 @@ describe("small variant", () => {
     await withDevicePage("small", expectTapsFocusAndSubmit);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the button also submits its form when a
-   * touch starts on it.
-   * Expected: the tap check rejects the second submission from one tap.
-   */
-  test(
-    "[SR-T01] A button that submits on touch start fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await submit(page).evaluate((button) =>
-          button.addEventListener("touchstart", () =>
-            button.form.requestSubmit(),
-          ),
-        );
-        await expect(expectTapsFocusAndSubmit(page)).rejects.toThrow(
-          /Submissions after the tap on the button/,
-        );
-      });
-    },
-  );
-});

@@ -24,30 +24,6 @@ describe("default variant", () => {
     await openTag();
     await expectTreeText(page, "Info");
   });
-
-  /**
-   * Scenario: the tag is shown first with its uppercase styling replaced by
-   * lowercase, then with aria-hidden="true".
-   * Expected: the tree text check accepts the same word in another letter
-   * case and rejects the hidden tag, whose words are missing.
-   */
-  test(
-    "[TG-S02] The tree text check accepts another letter case and rejects missing text",
-    { tags: ["control"] },
-    async ({ page, openTag }) => {
-      await openTag();
-      await page.addStyleTag({
-        content: ".usa-tag { text-transform: lowercase !important; }",
-      });
-      await expectTreeText(page, "Info");
-      await page
-        .locator(".usa-tag")
-        .evaluate((tag) => tag.setAttribute("aria-hidden", "true"));
-      await expect(expectTreeText(page, "Info")).rejects.toThrow(
-        'Tag text in the browser accessibility tree: ""',
-      );
-    },
-  );
 });
 
 describe("big variant", () => {

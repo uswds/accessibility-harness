@@ -1,14 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
 } from "#components/usa-text-input/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -103,86 +98,4 @@ describe("consumer card example", () => {
       query: { layout: "card" },
     });
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls feed the validator broken markup and prove the named
-   * rule rejects it.
-   * Scenario: an input with two id attributes, validated as raw text and then
-   * parsed by JSDOM.
-   * Expected: the validator reports no-dup-attr, while JSDOM keeps only one
-   * id, so the check must run before parsing.
-   */
-  test(
-    "[TI-M01-template] An input with duplicate attributes fails validation",
-    { tags: ["control"] },
-    async () => {
-      const raw = '<input class="usa-input" id="one" id="two">';
-      await expectRuleViolation(raw, "no-dup-attr");
-      const dom = new JSDOM(raw);
-      expect(
-        dom.window.document.querySelector("input").getAttributeNames(),
-      ).toEqual(["class", "id"]);
-      dom.window.close();
-    },
-  );
-
-  /**
-   * Scenario: an input and its error message share one id.
-   * Expected: the validator reports no-dup-id.
-   */
-  test(
-    "[TI-M01] A duplicate ID fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<span class="usa-error-message" id="one"></span><input class="usa-input" id="one">',
-        "no-dup-id",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a label wraps a div.
-   * Expected: the validator reports element-permitted-content.
-   */
-  test(
-    "[TI-M01] Invalid nesting fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        "<label><div>Label</div></label>",
-        "element-permitted-content",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the error form group and its message are left open.
-   * Expected: the validator reports close-order.
-   */
-  test(
-    "[TI-M01] A missing closing tag fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<div class="usa-form-group"><span class="usa-error-message">',
-        "close-order",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the unchanged Input story is rendered twice on one page.
-   * Expected: the validator reports no-dup-id.
-   */
-  test(
-    "[TI-M01-consumer] An example rendered twice fails validation",
-    { tags: ["control"] },
-    async () => {
-      const markup = await rawMarkupFor("default");
-      await expectRuleViolation(`${markup}${markup}`, "no-dup-id");
-    },
-  );
 });
