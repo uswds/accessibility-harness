@@ -189,21 +189,20 @@ describe("default variant", () => {
    * type ":45p".
    * Expected: focus stays in the input, which reads "2:45p".
    */
-  test(
-    "[TP-K11] Typing a time reaches the input while the mouse pointer rests on the open list",
-    { tags: ["CX-HOVER-TAKES-FOCUS"] },
-    async ({ page, openTimePicker }) => {
-      await openTimePicker("default");
-      await enterTimePicker(page);
-      await page.keyboard.type("2");
-      await expectPopup(page, true);
-      const box = await list(page).boundingBox();
-      await page.mouse.move(box.x + 20, box.y + box.height / 2);
-      await page.keyboard.type(":45p");
-      expect(await isFocused(input(page))).toBe(true);
-      expect(await input(page).inputValue()).toBe("2:45p");
-    },
-  );
+  test("[TP-K11] Typing a time reaches the input while the mouse pointer rests on the open list", async ({
+    page,
+    openTimePicker,
+  }) => {
+    await openTimePicker("default");
+    await enterTimePicker(page);
+    await page.keyboard.type("2");
+    await expectPopup(page, true);
+    const box = await list(page).boundingBox();
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.keyboard.type(":45p");
+    expect(await isFocused(input(page))).toBe(true);
+    expect(await input(page).inputValue()).toBe("2:45p");
+  });
 });
 
 describe("default value variant", () => {

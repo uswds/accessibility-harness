@@ -169,21 +169,20 @@ describe("default variant", () => {
    * without clicking, then type "pple".
    * Expected: focus stays in the input, which reads "apple".
    */
-  test(
-    "[CX-K12] Typing reaches the input while the mouse pointer rests on the open list",
-    { tags: ["CX-HOVER-TAKES-FOCUS"] },
-    async ({ page, openComboBox }) => {
-      await openComboBox("default");
-      await enterCombo(page);
-      await page.keyboard.type("a");
-      await expectPopup(page, true);
-      const box = await list(page).boundingBox();
-      await page.mouse.move(box.x + 20, box.y + box.height / 2);
-      await page.keyboard.type("pple");
-      expect(await isFocused(input(page))).toBe(true);
-      expect(await input(page).inputValue()).toBe("apple");
-    },
-  );
+  test("[CX-K12] Typing reaches the input while the mouse pointer rests on the open list", async ({
+    page,
+    openComboBox,
+  }) => {
+    await openComboBox("default");
+    await enterCombo(page);
+    await page.keyboard.type("a");
+    await expectPopup(page, true);
+    const box = await list(page).boundingBox();
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.keyboard.type("pple");
+    expect(await isFocused(input(page))).toBe(true);
+    expect(await input(page).inputValue()).toBe("apple");
+  });
 });
 
 describe("preset configuration", () => {
