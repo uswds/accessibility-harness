@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@irs-public/aloud": "github:IRS-Public/aloud#ed5130a52febba955b471c4326cfad3b08d71fe5",
+    "@uswds/aloud": "github:uswds/aloud#86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe",
     "axe-core": "4.11.4",
     "esbuild": "0.28.1",
     "eslint": "10.8.0",

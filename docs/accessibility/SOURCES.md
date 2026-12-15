@@ -8,7 +8,7 @@ Research date: September 25, 2026. Sources identify requirements, current tool c
 | --- | --- |
 | USWDS source | [`adeb3592ba0439d2f3a7001a1450309405ead64e`](https://github.com/uswds/uswds/commit/adeb3592ba0439d2f3a7001a1450309405ead64e): component and package source examined at research start. |
 | USWDS site snapshot | [`c1a8bdb89d2902fca3cbe2c239892eca69e3351f`](https://github.com/uswds/uswds-site/commit/c1a8bdb89d2902fca3cbe2c239892eca69e3351f): live historical checklists, lifecycle/navigation scope and component guidance, refreshed from the earlier local snapshot. |
-| IRS-Public/Aloud | [`ed5130a52febba955b471c4326cfad3b08d71fe5`](https://github.com/IRS-Public/aloud/commit/ed5130a52febba955b471c4326cfad3b08d71fe5): NVDA, Safari and VoiceOver drivers, draft OpenACR engine and level policy, and the color, paint, focus ring, target size and forced-colors web checks. The harness installs the package and checks out the screen reader drivers at this commit. The drivers and OpenACR engine were first inspected at [`9cb78d8a6eb96a9dc67541edeb7d17cad5cacaf6`](https://github.com/IRS-Public/aloud/commit/9cb78d8a6eb96a9dc67541edeb7d17cad5cacaf6). Web capabilities and the Windows workflow were first inspected at [`de8b17cb454c3e9c1b11064ccd1301bb1c01b75e`](https://github.com/IRS-Public/aloud/commit/de8b17cb454c3e9c1b11064ccd1301bb1c01b75e). |
+| uswds/aloud | [`86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe`](https://github.com/uswds/aloud/commit/86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe): NVDA, Safari and VoiceOver drivers, draft OpenACR engine and level policy, and the color, paint, focus ring, target size and forced-colors web checks. The harness installs the package and checks out the screen reader drivers at this commit. Aloud moved here from [IRS-Public/aloud](https://github.com/IRS-Public/aloud), where the earlier revisions below live. The drivers and OpenACR engine were first inspected at [`9cb78d8a6eb96a9dc67541edeb7d17cad5cacaf6`](https://github.com/IRS-Public/aloud/commit/9cb78d8a6eb96a9dc67541edeb7d17cad5cacaf6). Web capabilities and the Windows workflow were first inspected at [`de8b17cb454c3e9c1b11064ccd1301bb1c01b75e`](https://github.com/IRS-Public/aloud/commit/de8b17cb454c3e9c1b11064ccd1301bb1c01b75e). |
 
 Paths are relative to the appropriate repository. The checklist crosswalk trims trailing line whitespace from the site source text. Preserve this snapshot's provenance if a later refresh changes counts.
 
@@ -21,7 +21,15 @@ The [26 commits between the inspected and pinned revisions](https://github.com/I
 - **Web checks** (`src/web/color.mjs`, `pixels.mjs`, `paint.mjs`, `focus-ring.mjs`, `target-size.mjs`, `forced-colors.mjs`): new. `testing/support/color.mjs`, `forced-colors.mjs`, `pixels.mjs` and `target-size.mjs` import them. Each is a pure measurement over computed styles, element boxes or decoded screenshots, with its own unit tests and Chromium smoke tests in Aloud.
 - **Not used by the harness**: Android TalkBack readiness and interaction evidence, iOS simulator selection and VoiceOver capture, report regeneration checks, the package's move to `onequbitaway/aloud` and back to the `@irs-public/aloud` name, npm publishing, and workflow and Dependabot changes.
 
-The harness installs the package from GitHub at `ed5130a` and checks out the same commit for the screen reader drivers; `testing/support/native/driver.mjs` refuses any other revision.
+### Aloud review from `ed5130a` to `86ac3e5`
+
+The [4 commits after `ed5130a`](https://github.com/uswds/aloud/compare/ed5130a52febba955b471c4326cfad3b08d71fe5...86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe) were reviewed on December 15, 2026:
+
+- **VoiceOver driver** (`src/web/voiceover.mjs`): VoiceOver now starts with the mouse pointer ignoring its cursor, Apple's default, beside hints off (`VOICEOVER_SETTINGS`). Guidepup's preferences made the pointer follow the cursor, so it hovered the time picker's list while VoiceOver typed, the hovered option took focus and later keys were lost (IRS-Public/aloud#70).
+- **The move to uswds/aloud**: the package is `@uswds/aloud`, and `src/index.mjs`, `src/acr/` and the findings schema `$id` change only names and links.
+- **Nothing else** changes in what the harness loads.
+
+The harness installs the package from GitHub at `86ac3e5` and checks out the same commit for the screen reader drivers; `testing/support/native/driver.mjs` refuses any other revision.
 
 The 50-criterion seed came from prior local `research/accessibility-automation/acceptance-grid.csv`, SHA-256 `ed780a8b328f4b55c57961fa49ff2e4e54f2a5402ba603c4035779ae967f7d95`. Only requirement descriptions and methods were reused; old owners, result totals and approval states were not imported. The new catalog adds profile membership, optional criteria, official baseline IDs, and current interpretation. All 56 individual Understanding source URLs were retrieved successfully. Successful retrieval is not independent mapping approval.
 
@@ -40,8 +48,8 @@ The baseline crosswalk contains 24 families, 61 test IDs and 108 instruction map
 
 ## Tools and environments
 
-- [Pinned Aloud web adapter](https://github.com/IRS-Public/aloud/blob/ed5130a52febba955b471c4326cfad3b08d71fe5/docs/web.md) and [Windows workflow](https://github.com/IRS-Public/aloud/blob/ed5130a52febba955b471c4326cfad3b08d71fe5/.github/workflows/web.yml): experimental Chromium/NVDA evidence and limitations.
-- [Aloud draft OpenACR](https://github.com/IRS-Public/aloud/blob/ed5130a52febba955b471c4326cfad3b08d71fe5/docs/openacr.md) and [harness integration](https://github.com/IRS-Public/aloud/blob/ed5130a52febba955b471c4326cfad3b08d71fe5/docs/harness-integration.md): findings contract, level policy and the status mapping `testing/support/acr-findings.mjs` follows.
+- [Pinned Aloud web adapter](https://github.com/uswds/aloud/blob/86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe/docs/web.md) and [Windows workflow](https://github.com/uswds/aloud/blob/86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe/.github/workflows/web.yml): experimental Chromium/NVDA evidence and limitations.
+- [Aloud draft OpenACR](https://github.com/uswds/aloud/blob/86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe/docs/openacr.md) and [harness integration](https://github.com/uswds/aloud/blob/86ac3e5e05a1969b35df31b677eb2a35c7d1a0fe/docs/harness-integration.md): findings contract, level policy and the status mapping `testing/support/acr-findings.mjs` follows.
 - [Guidepup CI](https://www.guidepup.dev/docs/getting-started/ci-cd): native-reader setup and operation.
 - [Playwright browsers](https://playwright.dev/docs/browsers) and [Safari WebDriver](https://developer.apple.com/documentation/webkit/testing-with-webdriver-in-safari): distinguish patched WebKit from actual Safari.
 - [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing): environment and cost considerations; no budget was incurred or configured here.
