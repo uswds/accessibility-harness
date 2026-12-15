@@ -27,7 +27,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-A01` axe reports no violations idle, with the list open and with a value chosen, in the disabled and multiple stories and with the consumer validation error shown. |
 | `copy.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-C01` the shipped label, placeholder and button names identify the fruit and the actions. |
 | `errors.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-E01` the required state and hint survive enhancement. `CX-E02` and `CX-E03` the consumer validation example identifies an empty submission and clears the error after a keyboard choice. `CX-E04` the purchase review lets the user change the choice before confirmation. |
-| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-K01` Tab and Shift+Tab leave collapsed and open lists without a new value, across four combo boxes too. `CX-K02` Enter and Space commit a filtered option. `CX-K03` keyboard clear. `CX-K04` Escape, Tab and Shift+Tab abandon a query. `CX-K05` disabled inputs are skipped. `CX-K06` `aria-disabled` inputs change nothing and hide the clear button. `CX-K08` text editing keys. `CX-K09` to `CX-K11` custom filter, no-filtering and accented options by keyboard. |
+| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-K01` Tab and Shift+Tab leave collapsed and open lists without a new value, across four combo boxes too. `CX-K02` Enter and Space commit a filtered option. `CX-K03` keyboard clear. `CX-K04` Escape, Tab and Shift+Tab abandon a query. `CX-K05` disabled inputs are skipped. `CX-K06` `aria-disabled` inputs change nothing and hide the clear button. `CX-K08` text editing keys. `CX-K09` to `CX-K11` custom filter, no-filtering and accented options by keyboard. `CX-K12` typing reaches the input while the mouse pointer rests on the open list. |
 | `keyboard-context.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-K07` focus, typing, choosing and clearing on the consumer purchase form cause no submission, navigation or new window, with window and submission controls. |
 | `status.test.mjs` | `chromium`, `firefox`, `webkit` | `CX-L01` result counts update the existing status region without moving focus, for every query, accented queries and each of four combo boxes, with status region controls. |
 | `markup.unit.test.mjs` | `unit` | `CX-M01-template` and `CX-M01` the Twig markup, each rendered response and each composed consumer page have valid structure and unique IDs, with a control per validator rule. |
@@ -83,6 +83,7 @@ The touch tests run on emulated Pixel 7 and iPhone 13 viewports with trusted bro
 | `CX-ARIA-DISABLED-CLEAR-SHOWN` | USWDS defect | every environment | `CX-K06` |
 | `CX-CLEAR-FOCUS-FORCED-COLORS` | USWDS defect | every environment | `CX-V05`, `CX-W01` |
 | `CX-HIGHLIGHT-REFERENCE-STALE` | USWDS defect | every environment | `CX-K10` |
+| `CX-HOVER-TAKES-FOCUS` | USWDS defect | every environment | `CX-K12` |
 | `CX-HINT-RELATION-MISSING` | USWDS defect | every environment | `CX-E01`, `CX-N07`, `CX-N09` |
 | `CX-PLACEHOLDER-CONTRAST` | USWDS defect | `firefox`, `webkit` | `CX-V02` |
 | `WEBKIT-FORCED-COLORS` | Absent feature | `webkit` | `CX-V01-disabled`, `CX-V05`, `CX-V05-icons` |
