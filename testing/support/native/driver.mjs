@@ -180,33 +180,6 @@ export async function startNvdaReader(aloud, nvda, cleanup) {
   }
 }
 
-// Guidepup's VoiceOver preferences make the mouse pointer follow the
-// VoiceOver cursor, where Apple's default ignores it. The pointer then hovers
-// whatever the cursor reaches, and a list that takes focus on hover (the
-// combo box and time picker) takes it while VoiceOver types. Until the pinned
-// Aloud starts VoiceOver with Apple's default itself (IRS-Public/aloud#70),
-// the Guidepup it is given adds the setting to every start.
-export const DEFAULT_POINTER = Object.freeze({
-  SCRConfigurationCursorTrackingMToVO: 0,
-});
-
-export function withDefaultPointer(guidepup) {
-  const { voiceOver } = guidepup;
-  const reader = new Proxy(voiceOver, {
-    get(target, property) {
-      if (property === "start")
-        return (options = {}) =>
-          target.start({
-            ...options,
-            settings: { ...options.settings, ...DEFAULT_POINTER },
-          });
-      const value = Reflect.get(target, property, target);
-      return typeof value === "function" ? value.bind(target) : value;
-    },
-  });
-  return { ...guidepup, voiceOver: reader };
-}
-
 // NVDA is Aloud's driver, which was ported from this file and carries its
 // refinements: it starts NVDA through Guidepup with two attempts, refusing to
 // replace an existing session; types text and a lone punctuation character;
@@ -298,11 +271,7 @@ async function safariDriver(aloud, cleanup) {
   appleScript(
     'tell application "Safari" to set bounds of front window to {0, 0, 1280, 900}',
   );
-  const reader = await voiceover.startVoiceOver({
-    guidepup: withDefaultPointer(
-      await aloud.dependencies.webDependency("@guidepup/guidepup"),
-    ),
-  });
+  const reader = await voiceover.startVoiceOver();
   // Stops Guidepup's reader and then any VoiceOver process this test started.
   cleanup.push(() => voiceover.stopVoiceOver(reader));
   // VoiceOver's cursor normally follows keyboard focus into the web content.

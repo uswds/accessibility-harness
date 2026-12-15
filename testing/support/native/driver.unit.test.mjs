@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   assertHostedReader,
   captureLog,
-  DEFAULT_POINTER,
   desktopNeedsRecovery,
   isTypedCharacter,
   namesSentinel,
   startNvdaReader,
-  withDefaultPointer,
   startReader,
 } from "#support/native/driver.mjs";
 
@@ -215,55 +213,5 @@ describe("NVDA startup ownership", () => {
     ).rejects.toBe(pending);
     expect(cleanup.map((operation) => operation())).toEqual(["browser.close"]);
     expect(desktopNeedsRecovery()).toBe(true);
-  });
-});
-
-describe("VoiceOver pointer setting", () => {
-  // Guidepup's reader keeps private state, so every call must reach the
-  // reader itself, not a proxy standing in for it.
-  class FakeVoiceOver {
-    #started = false;
-    calls = [];
-    async start(options) {
-      this.#started = true;
-      this.calls.push(options);
-    }
-    get started() {
-      return this.#started;
-    }
-    async press(key) {
-      if (!this.#started) throw new Error("not started");
-      return [key];
-    }
-  }
-
-  test("adds Apple's default pointer to every start and keeps other settings", async () => {
-    const voiceOver = new FakeVoiceOver();
-    const guidepup = { voiceOver, MacOSApplications: { Safari: "Safari" } };
-    const wrapped = withDefaultPointer(guidepup);
-    expect(wrapped.MacOSApplications).toBe(guidepup.MacOSApplications);
-    await wrapped.voiceOver.start({
-      capture: true,
-      settings: { SCRShouldOutputVOInstructions: false },
-    });
-    expect(voiceOver.calls).toEqual([
-      {
-        capture: true,
-        settings: {
-          SCRShouldOutputVOInstructions: false,
-          ...DEFAULT_POINTER,
-        },
-      },
-    ]);
-    await wrapped.voiceOver.start();
-    expect(voiceOver.calls[1]).toEqual({ settings: DEFAULT_POINTER });
-  });
-
-  test("passes every other call and property to the reader itself", async () => {
-    const voiceOver = new FakeVoiceOver();
-    const { voiceOver: reader } = withDefaultPointer({ voiceOver });
-    await reader.start();
-    expect(reader.started).toBe(true);
-    await expect(reader.press("Tab")).resolves.toEqual(["Tab"]);
   });
 });
