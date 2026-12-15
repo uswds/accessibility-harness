@@ -143,27 +143,18 @@ describe("error variant", () => {
   );
 });
 
-describe("disabled variant", () => {
-  test(
-    "[FI-C01] The instructions keep a nonsensory choose from folder action",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("disabled");
-      await expectNonsensoryInstructions(page, [single]);
-    },
-  );
-});
-
-describe("aria-disabled variant", () => {
-  test(
-    "[FI-C01] The instructions keep a nonsensory choose from folder action",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("aria-disabled");
-      await expectNonsensoryInstructions(page, [single]);
-    },
-  );
-});
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[FI-C01] The instructions keep a nonsensory choose from folder action",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openFileInput }) => {
+        await openFileInput(variant);
+        await expectNonsensoryInstructions(page, [single]);
+      },
+    );
+  });
+}
 
 describe("test pattern", () => {
   test(

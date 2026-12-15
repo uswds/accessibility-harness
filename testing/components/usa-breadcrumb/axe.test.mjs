@@ -16,25 +16,17 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[BC-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of ["default", "truncate"]) {
+  describe(`${variant} variant`, () => {
+    test("[BC-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-A01] Axe reports no violations at 1280px and 320px", async ({

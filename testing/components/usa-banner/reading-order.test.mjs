@@ -92,59 +92,25 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[BN-O01] The button and the guidance read in the order they are shown", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectOpenBannerReadsInOrder(page, "default-spanish");
-  });
+for (const shownVariant of ["default-spanish", "mil", "mil-spanish"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BN-O01] The button and the guidance read in the order they are shown", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectOpenBannerReadsInOrder(page, shownVariant);
+    });
 
-  test("[BN-O02] The closed guidance and the header text stay out of the reading order", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectClosedBannerReadsOnce(page, "default-spanish");
+    test("[BN-O02] The closed guidance and the header text stay out of the reading order", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectClosedBannerReadsOnce(page, shownVariant);
+    });
   });
-});
-
-describe("mil variant", () => {
-  test("[BN-O01] The button and the guidance read in the order they are shown", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectOpenBannerReadsInOrder(page, "mil");
-  });
-
-  test("[BN-O02] The closed guidance and the header text stay out of the reading order", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectClosedBannerReadsOnce(page, "mil");
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-O01] The button and the guidance read in the order they are shown", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectOpenBannerReadsInOrder(page, "mil-spanish");
-  });
-
-  test("[BN-O02] The closed guidance and the header text stay out of the reading order", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectClosedBannerReadsOnce(page, "mil-spanish");
-  });
-});
+}
 
 describe("consumer web component example", () => {
   test("[BN-O01] The button and the guidance read in the order they are shown", async ({

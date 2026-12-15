@@ -16,24 +16,15 @@ async function expectEachFocusedLinkBelowStickyHeader(page, variant) {
   );
 }
 
-describe("error variant", () => {
-  test("[AL-V08] Each focused link stays visible below the sticky header", async ({
-    page,
-    openAlert,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openAlert("error", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "error");
+for (const shownVariant of ["error", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-V08] Each focused link stays visible below the sticky header", async ({
+      page,
+      openAlert,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openAlert(shownVariant, { layout: "sticky" });
+      await expectEachFocusedLinkBelowStickyHeader(page, shownVariant);
+    });
   });
-});
-
-describe("slim variant", () => {
-  test("[AL-V08] Each focused link stays visible below the sticky header", async ({
-    page,
-    openAlert,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openAlert("slim", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "slim");
-  });
-});
+}

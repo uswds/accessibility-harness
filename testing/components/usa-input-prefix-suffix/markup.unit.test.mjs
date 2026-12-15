@@ -8,15 +8,17 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("prefix variant", () => {
-  test("[PS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("prefix"));
-  });
+for (const variant of ["prefix", "suffix"]) {
+  describe(`${variant} variant`, () => {
+    test("[PS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[PS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "prefix");
+    test("[PS-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
 describe("disabled prefix variant", () => {
   test("[PS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
@@ -35,16 +37,6 @@ describe("aria-disabled prefix variant", () => {
 
   test("[PS-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "prefix-aria-disabled");
-  });
-});
-
-describe("suffix variant", () => {
-  test("[PS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("suffix"));
-  });
-
-  test("[PS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "suffix");
   });
 });
 

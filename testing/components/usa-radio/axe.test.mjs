@@ -41,12 +41,14 @@ describe("tile variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
-    await openRadio("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled", "unselected"]) {
+  describe(`${variant} variant`, () => {
+    test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
+      await openRadio(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
@@ -55,23 +57,9 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
-    await openRadio("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
     await openRadio("aria-disabled-tile");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("unselected variant", () => {
-  test("[RB-A01] Axe reports no violations", async ({ page, openRadio }) => {
-    await openRadio("unselected");
     await expectNoAxeViolations(page);
   });
 });

@@ -42,34 +42,12 @@ async function expectEachTapActivatesOnce(page, variant) {
   ).toEqual(layout.map((_, index) => index));
 }
 
-describe("default variant", () => {
-  test("[CL-T01] A single-finger tap activates each title link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of ["default", "fancy-date", "media", "only-headers"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CL-T01] A single-finger tap activates each title link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("fancy-date variant", () => {
-  test("[CL-T01] A single-finger tap activates each title link once", async () => {
-    await withDevicePage("fancy-date", (page) =>
-      expectEachTapActivatesOnce(page, "fancy-date"),
-    );
-  });
-});
-
-describe("media variant", () => {
-  test("[CL-T01] A single-finger tap activates each title link once", async () => {
-    await withDevicePage("media", (page) =>
-      expectEachTapActivatesOnce(page, "media"),
-    );
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-T01] A single-finger tap activates each title link once", async () => {
-    await withDevicePage("only-headers", (page) =>
-      expectEachTapActivatesOnce(page, "only-headers"),
-    );
-  });
-});
+}

@@ -122,17 +122,19 @@ async function expectFooterFitsBothOrientations(page, variant) {
   await expectFooterFits(page, textBlockCounts[variant]);
 }
 
-describe("default variant", () => {
-  test("[FT-T02] A single-finger tap activates each link once", async () => {
-    await withDevicePage("default", expectTapsOperateFooter);
-  });
+for (const shownVariant of ["default", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[FT-T02] A single-finger tap activates each link once", async () => {
+      await withDevicePage(shownVariant, expectTapsOperateFooter);
+    });
 
-  test("[FT-T03] The footer fits the device in portrait and landscape", async () => {
-    await withDevicePage("default", (page) =>
-      expectFooterFitsBothOrientations(page, "default"),
-    );
+    test("[FT-T03] The footer fits the device in portrait and landscape", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectFooterFitsBothOrientations(page, shownVariant),
+      );
+    });
   });
-});
+}
 
 describe("big variant", () => {
   test("[FT-T02] Single taps open and close each section and activate each link once", async () => {
@@ -142,18 +144,6 @@ describe("big variant", () => {
   test("[FT-T03] The footer fits the device in portrait and landscape", async () => {
     await withDevicePage("big", (page) =>
       expectFooterFitsBothOrientations(page, "big"),
-    );
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-T02] A single-finger tap activates each link once", async () => {
-    await withDevicePage("slim", expectTapsOperateFooter);
-  });
-
-  test("[FT-T03] The footer fits the device in portrait and landscape", async () => {
-    await withDevicePage("slim", (page) =>
-      expectFooterFitsBothOrientations(page, "slim"),
     );
   });
 });

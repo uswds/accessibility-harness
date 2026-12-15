@@ -62,134 +62,70 @@ async function expectForcedColorCheckedImage(page) {
   ).toBe("none");
 }
 
-describe("default variant", () => {
-  /**
-   * Scenario: emulate forced colors, then check and uncheck the first option.
-   * Expected: in both states every edge of the control boundary paints pixels
-   * that contrast with the background.
-   */
-  test(
-    "[CB-V04] Forced colors paint a control boundary that contrasts with the background",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorBoundary(page);
-    },
-  );
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    /**
+     * Scenario: emulate forced colors, then check and uncheck the first option.
+     * Expected: in both states every edge of the control boundary paints pixels
+     * that contrast with the background.
+     */
+    test(
+      "[CB-V04] Forced colors paint a control boundary that contrasts with the background",
+      { tags: ["WEBKIT-FORCED-COLORS"] },
+      async ({ page, openCheckbox }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await openCheckbox(variant);
+        await expectForcedColorBoundary(page);
+      },
+    );
 
-  /**
-   * Scenario: emulate forced colors, then uncheck the checked first option by
-   * clicking its label.
-   * Expected: the checked indicator paints a visible checkmark, and unchecking
-   * removes the image.
-   */
-  test(
-    "[CB-V04] Forced colors paint the checked image",
-    { tags: ["CB-GLYPH-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorCheckedImage(page);
-    },
-  );
+    /**
+     * Scenario: emulate forced colors, then uncheck the checked first option by
+     * clicking its label.
+     * Expected: the checked indicator paints a visible checkmark, and unchecking
+     * removes the image.
+     */
+    test(
+      "[CB-V04] Forced colors paint the checked image",
+      { tags: ["CB-GLYPH-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
+      async ({ page, openCheckbox }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await openCheckbox(variant);
+        await expectForcedColorCheckedImage(page);
+      },
+    );
 
-  /**
-   * Scenario: emulate forced colors and Tab to the checked first option.
-   * Expected: keyboard focus paints visible ring pixels around the control.
-   */
-  test(
-    "[CB-V07] Forced colors paint a keyboard focus ring on the checked control",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorsApplied(page);
-      expect(await firstInput(page).isChecked()).toBe(true);
-      await expectTabPaintsFocusRing(page);
-    },
-  );
+    /**
+     * Scenario: emulate forced colors and Tab to the checked first option.
+     * Expected: keyboard focus paints visible ring pixels around the control.
+     */
+    test(
+      "[CB-V07] Forced colors paint a keyboard focus ring on the checked control",
+      { tags: ["WEBKIT-FORCED-COLORS"] },
+      async ({ page, openCheckbox }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await openCheckbox(variant);
+        await expectForcedColorsApplied(page);
+        expect(await firstInput(page).isChecked()).toBe(true);
+        await expectTabPaintsFocusRing(page);
+      },
+    );
 
-  /**
-   * Scenario: emulate forced colors, uncheck the first option, then Tab to it.
-   * Expected: keyboard focus paints visible ring pixels around the control.
-   */
-  test(
-    "[CB-V07] Forced colors paint a keyboard focus ring on the unchecked control",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorsApplied(page);
-      await firstLabel(page).click();
-      expect(await firstInput(page).isChecked()).toBe(false);
-      await expectTabPaintsFocusRing(page);
-    },
-  );
-});
-
-describe("tile variant", () => {
-  /**
-   * Scenario: emulate forced colors, then check and uncheck the first option.
-   * Expected: in both states every edge of the control boundary paints pixels
-   * that contrast with the background.
-   */
-  test(
-    "[CB-V04] Forced colors paint a control boundary that contrasts with the background",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("tile");
-      await expectForcedColorBoundary(page);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors, then uncheck the checked first option by
-   * clicking its label.
-   * Expected: the checked indicator paints a visible checkmark, and unchecking
-   * removes the image.
-   */
-  test(
-    "[CB-V04] Forced colors paint the checked image",
-    { tags: ["CB-GLYPH-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("tile");
-      await expectForcedColorCheckedImage(page);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and Tab to the checked first option.
-   * Expected: keyboard focus paints visible ring pixels around the control.
-   */
-  test(
-    "[CB-V07] Forced colors paint a keyboard focus ring on the checked control",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("tile");
-      await expectForcedColorsApplied(page);
-      expect(await firstInput(page).isChecked()).toBe(true);
-      await expectTabPaintsFocusRing(page);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors, uncheck the first option, then Tab to it.
-   * Expected: keyboard focus paints visible ring pixels around the control.
-   */
-  test(
-    "[CB-V07] Forced colors paint a keyboard focus ring on the unchecked control",
-    { tags: ["WEBKIT-FORCED-COLORS"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("tile");
-      await expectForcedColorsApplied(page);
-      await firstLabel(page).click();
-      expect(await firstInput(page).isChecked()).toBe(false);
-      await expectTabPaintsFocusRing(page);
-    },
-  );
-});
+    /**
+     * Scenario: emulate forced colors, uncheck the first option, then Tab to it.
+     * Expected: keyboard focus paints visible ring pixels around the control.
+     */
+    test(
+      "[CB-V07] Forced colors paint a keyboard focus ring on the unchecked control",
+      { tags: ["WEBKIT-FORCED-COLORS"] },
+      async ({ page, openCheckbox }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await openCheckbox(variant);
+        await expectForcedColorsApplied(page);
+        await firstLabel(page).click();
+        expect(await firstInput(page).isChecked()).toBe(false);
+        await expectTabPaintsFocusRing(page);
+      },
+    );
+  });
+}

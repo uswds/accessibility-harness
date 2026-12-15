@@ -34,56 +34,22 @@ async function expectTextSpacingKeepsFooterReadable(page, variant) {
   await expectFooterReflows(page, variant);
 }
 
-describe("default variant", () => {
-  test("[FT-R01] Footer content wraps inside the viewport at 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectFooterReflows(page, "default");
-  });
+for (const shownVariant of ["default", "big", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[FT-R01] Footer content wraps inside the viewport at 320px", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectFooterReflows(page, shownVariant);
+    });
 
-  test("[FT-R02] Text spacing keeps footer text readable at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectTextSpacingKeepsFooterReadable(page, "default");
+    test("[FT-R02] Text spacing keeps footer text readable at 1280px and 320px", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectTextSpacingKeepsFooterReadable(page, shownVariant);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[FT-R01] Footer content wraps inside the viewport at 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await expectFooterReflows(page, "big");
-  });
-
-  test("[FT-R02] Text spacing keeps footer text readable at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await expectTextSpacingKeepsFooterReadable(page, "big");
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-R01] Footer content wraps inside the viewport at 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectFooterReflows(page, "slim");
-  });
-
-  test("[FT-R02] Text spacing keeps footer text readable at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectTextSpacingKeepsFooterReadable(page, "slim");
-  });
-});
+}

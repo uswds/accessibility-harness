@@ -76,26 +76,15 @@ async function expectLabelsFitAtDoubleTextSize(variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[BG-Z03] Labels fit at 200% text-only zoom", async () => {
-    await expectLabelsFitAtDoubleTextSize("default");
+for (const shownVariant of [
+  "default",
+  "segmented",
+  "text-wrapping",
+  "nested",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BG-Z03] Labels fit at 200% text-only zoom", async () => {
+      await expectLabelsFitAtDoubleTextSize(shownVariant);
+    });
   });
-});
-
-describe("segmented variant", () => {
-  test("[BG-Z03] Labels fit at 200% text-only zoom", async () => {
-    await expectLabelsFitAtDoubleTextSize("segmented");
-  });
-});
-
-describe("text-wrapping variant", () => {
-  test("[BG-Z03] Labels fit at 200% text-only zoom", async () => {
-    await expectLabelsFitAtDoubleTextSize("text-wrapping");
-  });
-});
-
-describe("nested variant", () => {
-  test("[BG-Z03] Labels fit at 200% text-only zoom", async () => {
-    await expectLabelsFitAtDoubleTextSize("nested");
-  });
-});
+}

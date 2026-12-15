@@ -152,47 +152,21 @@ async function expectSubmenuMoveOffCancels({ page, touches, touch }) {
   await expectExpandedMatchesSubmenu(page, button, true);
 }
 
-describe("default variant", () => {
-  test("[HD-T01] Touching the menu button opens the menu only on release", async () => {
-    await withTouchPage("default", expectMenuOpensOnRelease);
-  });
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-T01] Touching the menu button opens the menu only on release", async () => {
+      await withTouchPage(shownVariant, expectMenuOpensOnRelease);
+    });
 
-  test("[HD-T01] Moving off the menu button before release cancels it", async () => {
-    await withTouchPage("default", expectMenuMoveOffCancels);
-  });
+    test("[HD-T01] Moving off the menu button before release cancels it", async () => {
+      await withTouchPage(shownVariant, expectMenuMoveOffCancels);
+    });
 
-  test("[HD-T01] Moving off a submenu button before release cancels it", async () => {
-    await withTouchPage("default", expectSubmenuMoveOffCancels);
+    test("[HD-T01] Moving off a submenu button before release cancels it", async () => {
+      await withTouchPage(shownVariant, expectSubmenuMoveOffCancels);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-T01] Touching the menu button opens the menu only on release", async () => {
-    await withTouchPage("megamenu", expectMenuOpensOnRelease);
-  });
-
-  test("[HD-T01] Moving off the menu button before release cancels it", async () => {
-    await withTouchPage("megamenu", expectMenuMoveOffCancels);
-  });
-
-  test("[HD-T01] Moving off a submenu button before release cancels it", async () => {
-    await withTouchPage("megamenu", expectSubmenuMoveOffCancels);
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-T01] Touching the menu button opens the menu only on release", async () => {
-    await withTouchPage("extended", expectMenuOpensOnRelease);
-  });
-
-  test("[HD-T01] Moving off the menu button before release cancels it", async () => {
-    await withTouchPage("extended", expectMenuMoveOffCancels);
-  });
-
-  test("[HD-T01] Moving off a submenu button before release cancels it", async () => {
-    await withTouchPage("extended", expectSubmenuMoveOffCancels);
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-T01] Touching the menu button opens the menu only on release", async () => {

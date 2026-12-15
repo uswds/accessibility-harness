@@ -212,97 +212,35 @@ const expectShippedUsable = (variant, factor, reflow = false) =>
     expectUsable(zoomed, factor, variant, text, reflow),
   );
 
-describe("default variant", () => {
-  /**
-   * Scenario: at 125%, 150%, 175% and 200% zoom, open the dialog with Enter,
-   * wheel to the heading and description, Tab through every control and
-   * close it with Enter.
-   * Expected: each text block and control fits across the overlay and comes
-   * into view, and closing returns focus to the opener.
-   */
-  test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await expectShippedUsable("default", factor);
-  });
+for (const shownVariant of [
+  "default",
+  "large",
+  "forced-action",
+  "nested-form",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    /**
+     * Scenario: at 125%, 150%, 175% and 200% zoom, open the dialog with Enter,
+     * wheel to the heading and description, Tab through every control and
+     * close it with Enter.
+     * Expected: each text block and control fits across the overlay and comes
+     * into view, and closing returns focus to the opener.
+     */
+    test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
+      for (const factor of resizeFactors)
+        await expectShippedUsable(shownVariant, factor);
+    });
 
-  /**
-   * Scenario: the same walk at 400% zoom, a 320px wide viewport.
-   * Expected: the overlay and dialog have no horizontal overflow, and every
-   * text block and control fits across the overlay.
-   */
-  test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
-    await expectShippedUsable("default", 4, true);
+    /**
+     * Scenario: the same walk at 400% zoom, a 320px wide viewport.
+     * Expected: the overlay and dialog have no horizontal overflow, and every
+     * text block and control fits across the overlay.
+     */
+    test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
+      await expectShippedUsable(shownVariant, 4, true);
+    });
   });
-});
-
-describe("large variant", () => {
-  /**
-   * Scenario: at 125%, 150%, 175% and 200% zoom, open the dialog with Enter,
-   * wheel to the heading and description, Tab through every control and
-   * close it with Enter.
-   * Expected: each text block and control fits across the overlay and comes
-   * into view, and closing returns focus to the opener.
-   */
-  test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await expectShippedUsable("large", factor);
-  });
-
-  /**
-   * Scenario: the same walk at 400% zoom, a 320px wide viewport.
-   * Expected: the overlay and dialog have no horizontal overflow, and every
-   * text block and control fits across the overlay.
-   */
-  test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
-    await expectShippedUsable("large", 4, true);
-  });
-});
-
-describe("forced-action variant", () => {
-  /**
-   * Scenario: at 125%, 150%, 175% and 200% zoom, open the dialog with Enter,
-   * wheel to the heading and description, Tab through every control and
-   * close it with Enter.
-   * Expected: each text block and control fits across the overlay and comes
-   * into view, and closing returns focus to the opener.
-   */
-  test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await expectShippedUsable("forced-action", factor);
-  });
-
-  /**
-   * Scenario: the same walk at 400% zoom, a 320px wide viewport.
-   * Expected: the overlay and dialog have no horizontal overflow, and every
-   * text block and control fits across the overlay.
-   */
-  test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
-    await expectShippedUsable("forced-action", 4, true);
-  });
-});
-
-describe("nested-form variant", () => {
-  /**
-   * Scenario: at 125%, 150%, 175% and 200% zoom, open the dialog with Enter,
-   * wheel to the heading and description, Tab through every control and
-   * close it with Enter.
-   * Expected: each text block and control fits across the overlay and comes
-   * into view, and closing returns focus to the opener.
-   */
-  test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await expectShippedUsable("nested-form", factor);
-  });
-
-  /**
-   * Scenario: the same walk at 400% zoom, a 320px wide viewport.
-   * Expected: the overlay and dialog have no horizontal overflow, and every
-   * text block and control fits across the overlay.
-   */
-  test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
-    await expectShippedUsable("nested-form", 4, true);
-  });
-});
+}
 
 const expectLongContent = (factor, reflow) =>
   withZoomedModal("long-content", factor, (zoomed) =>

@@ -67,25 +67,17 @@ describe("default variant", () => {
   });
 });
 
-describe("error variant", () => {
-  test("[TI-P01] Both fields are at least 24px and uncovered", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("error");
-    await expectFieldTargetsMeetMinimumSize(page, [input, textarea]);
+for (const variant of ["error", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[TI-P01] Both fields are at least 24px and uncovered", async ({
+      page,
+      openTextInput,
+    }) => {
+      await openTextInput(variant);
+      await expectFieldTargetsMeetMinimumSize(page, [input, textarea]);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TI-P01] Both fields are at least 24px and uncovered", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("aria-disabled");
-    await expectFieldTargetsMeetMinimumSize(page, [input, textarea]);
-  });
-});
+}
 
 describe("showcase variant", () => {
   test("[TI-P01] Every field not disabled is at least 24px and uncovered", async ({

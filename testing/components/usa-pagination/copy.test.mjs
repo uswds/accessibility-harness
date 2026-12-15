@@ -44,38 +44,18 @@ async function expectLabelsDescribePurpose(page, variant, landmark) {
   }
 }
 
-describe("default variant", () => {
-  test(
-    "[PG-C01] The navigation, arrow and page labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openPagination }) => {
-      await openPagination("default");
-      await expectLabelsDescribePurpose(page, "default", "Pagination");
-    },
-  );
-});
-
-describe("unbounded variant", () => {
-  test(
-    "[PG-C01] The navigation, arrow and page labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openPagination }) => {
-      await openPagination("unbounded");
-      await expectLabelsDescribePurpose(page, "unbounded", "Pagination");
-    },
-  );
-});
-
-describe("buttons variant", () => {
-  test(
-    "[PG-C01] The navigation, arrow and page labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openPagination }) => {
-      await openPagination("buttons");
-      await expectLabelsDescribePurpose(page, "buttons", "Pagination");
-    },
-  );
-});
+for (const shownVariant of ["default", "unbounded", "buttons"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[PG-C01] The navigation, arrow and page labels describe their purpose",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openPagination }) => {
+        await openPagination(shownVariant);
+        await expectLabelsDescribePurpose(page, shownVariant, "Pagination");
+      },
+    );
+  });
+}
 
 describe("spanish variant", () => {
   test(

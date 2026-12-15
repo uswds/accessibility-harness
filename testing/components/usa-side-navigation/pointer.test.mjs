@@ -61,31 +61,33 @@ async function expectNamesContainLabels(page) {
   await expectLabelsInNames(page, { fields: [], buttons: page.locator(links) });
 }
 
-describe("default variant", () => {
-  test("[SN-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectLinksLargeEnough(page, "default");
-  });
+for (const shownVariant of ["default", "three-levels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[SN-P02] A link activates only when the mouse is released on it", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectPressCancels(page, "default");
-  });
+    test("[SN-P02] A link activates only when the mouse is released on it", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectPressCancels(page, shownVariant);
+    });
 
-  test("[SN-P03] Accessible names contain the visible labels", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectNamesContainLabels(page);
+    test("[SN-P03] Accessible names contain the visible labels", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
+}
 
 describe("one-level variant", () => {
   test("[SN-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
@@ -112,31 +114,5 @@ describe("two-levels variant", () => {
   }) => {
     await openSideNavigation("two-levels");
     await expectPressCancels(page, "two-levels");
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectLinksLargeEnough(page, "three-levels");
-  });
-
-  test("[SN-P02] A link activates only when the mouse is released on it", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectPressCancels(page, "three-levels");
-  });
-
-  test("[SN-P03] Accessible names contain the visible labels", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectNamesContainLabels(page);
   });
 });

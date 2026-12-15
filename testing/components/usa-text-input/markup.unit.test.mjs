@@ -8,75 +8,35 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "disabled",
+  "aria-disabled",
+  "error",
+  "showcase",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
-describe("disabled variant", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("disabled"));
-  });
+for (const variant of ["success", "width-2xs"]) {
+  describe(`${variant} configuration`, () => {
+    test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
+    test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("aria-disabled"));
-  });
-
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
-  });
-});
-
-describe("error variant", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("error"));
-  });
-
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "error");
-  });
-});
-
-describe("showcase variant", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("showcase"));
-  });
-
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "showcase");
-  });
-});
-
-describe("success configuration", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("success"));
-  });
-
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "success");
-  });
-});
-
-describe("width-2xs configuration", () => {
-  test("[TI-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("width-2xs"));
-  });
-
-  test("[TI-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "width-2xs");
-  });
-});
+}
 
 describe("consumer review example", () => {
   test("[TI-M01-consumer] The composed page has valid structure and unique IDs", async () => {

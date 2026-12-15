@@ -111,110 +111,50 @@ describe("default-spanish variant", () => {
   });
 });
 
-describe("multiple-logos variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectLinksLargeEnough(page, "multiple-logos");
-  });
+for (const shownVariant of [
+  "multiple-logos",
+  "no-logos-spanish",
+  "taxpayer-disclaimer-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[ID-P02] A link activates only when the mouse is released on it", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectPressCancels(page, "multiple-logos");
+    test("[ID-P02] A link activates only when the mouse is released on it", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectPressCancels(page, shownVariant);
+    });
   });
-});
+}
 
-describe("multiple-logos-spanish variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectLinksLargeEnough(page, "multiple-logos-spanish");
-  });
+for (const shownVariant of [
+  "multiple-logos-spanish",
+  "no-logos",
+  "taxpayer-disclaimer",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[ID-P03] Accessible names contain the visible labels", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectNamesContainLabels(page);
+    test("[ID-P03] Accessible names contain the visible labels", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
-
-describe("no-logos variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectLinksLargeEnough(page, "no-logos");
-  });
-
-  test("[ID-P03] Accessible names contain the visible labels", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("no-logos-spanish variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos-spanish");
-    await expectLinksLargeEnough(page, "no-logos-spanish");
-  });
-
-  test("[ID-P02] A link activates only when the mouse is released on it", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos-spanish");
-    await expectPressCancels(page, "no-logos-spanish");
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectLinksLargeEnough(page, "taxpayer-disclaimer");
-  });
-
-  test("[ID-P03] Accessible names contain the visible labels", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("taxpayer-disclaimer-spanish variant", () => {
-  test("[ID-P01] Links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectLinksLargeEnough(page, "taxpayer-disclaimer-spanish");
-  });
-
-  test("[ID-P02] A link activates only when the mouse is released on it", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectPressCancels(page, "taxpayer-disclaimer-spanish");
-  });
-});
+}

@@ -24,43 +24,26 @@ async function expectTextSpacingFits(page, variant) {
   await expectEachTooltipFits(page, variant);
 }
 
-describe("default variant", () => {
-  test("[TT-R01] Each tooltip fits beside its trigger at 320px", async ({
-    page,
-    openTooltip,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openTooltip("default");
-    await expectTooltipsFitNarrow(page, "default");
-  });
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-R01] Each tooltip fits beside its trigger at 320px", async ({
+      page,
+      openTooltip,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openTooltip(shownVariant);
+      await expectTooltipsFitNarrow(page, shownVariant);
+    });
 
-  test("[TT-R02] Text spacing keeps each tooltip readable beside its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTextSpacingFits(page, "default");
+    test("[TT-R02] Text spacing keeps each tooltip readable beside its trigger", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-R01] Each tooltip fits beside its trigger at 320px", async ({
-    page,
-    openTooltip,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openTooltip("utility");
-    await expectTooltipsFitNarrow(page, "utility");
-  });
-
-  test("[TT-R02] Text spacing keeps each tooltip readable beside its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTextSpacingFits(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   /**

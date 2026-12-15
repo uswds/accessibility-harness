@@ -85,22 +85,14 @@ describe("default variant", () => {
   });
 });
 
-describe("preset configuration", () => {
-  test("[CX-T01] Rotation keeps the chosen value and the combo box stays usable", async () => {
-    await withDevicePage("preset", expectRotationKeepsValue);
-  });
+for (const shownVariant of ["preset", "placeholder"]) {
+  describe(`${shownVariant} configuration`, () => {
+    test("[CX-T01] Rotation keeps the chosen value and the combo box stays usable", async () => {
+      await withDevicePage(shownVariant, expectRotationKeepsValue);
+    });
 
-  test("[CX-T02] Single-finger taps open the list, choose an option and clear it", async () => {
-    await withDevicePage("preset", expectSingleContactTaps);
+    test("[CX-T02] Single-finger taps open the list, choose an option and clear it", async () => {
+      await withDevicePage(shownVariant, expectSingleContactTaps);
+    });
   });
-});
-
-describe("placeholder configuration", () => {
-  test("[CX-T01] Rotation keeps the chosen value and the combo box stays usable", async () => {
-    await withDevicePage("placeholder", expectRotationKeepsValue);
-  });
-
-  test("[CX-T02] Single-finger taps open the list, choose an option and clear it", async () => {
-    await withDevicePage("placeholder", expectSingleContactTaps);
-  });
-});
+}

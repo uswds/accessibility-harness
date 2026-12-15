@@ -89,33 +89,25 @@ async function expectErrorFitsAndCorrects(page) {
   await expectRadioLabelsFit(page);
 }
 
-describe("default variant", () => {
-  test("[RB-Z01] Labels fit and keyboard selection works from 125% to 200% zoom", async () => {
-    await forEachZoom(
-      "default",
-      resizeFactors,
-      expectKeyboardSelectionKeepsLabelsFit,
-    );
-  });
+for (const shownVariant of ["default", "tile"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[RB-Z01] Labels fit and keyboard selection works from 125% to 200% zoom", async () => {
+      await forEachZoom(
+        shownVariant,
+        resizeFactors,
+        expectKeyboardSelectionKeepsLabelsFit,
+      );
+    });
 
-  test("[RB-Z02] Labels fit and keyboard selection works at 400% zoom", async () => {
-    await forEachZoom("default", [4], expectKeyboardSelectionKeepsLabelsFit);
+    test("[RB-Z02] Labels fit and keyboard selection works at 400% zoom", async () => {
+      await forEachZoom(
+        shownVariant,
+        [4],
+        expectKeyboardSelectionKeepsLabelsFit,
+      );
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-Z01] Labels fit and keyboard selection works from 125% to 200% zoom", async () => {
-    await forEachZoom(
-      "tile",
-      resizeFactors,
-      expectKeyboardSelectionKeepsLabelsFit,
-    );
-  });
-
-  test("[RB-Z02] Labels fit and keyboard selection works at 400% zoom", async () => {
-    await forEachZoom("tile", [4], expectKeyboardSelectionKeepsLabelsFit);
-  });
-});
+}
 
 describe("consumer validation example", () => {
   test("[RB-Z01] Legend, labels, hint and error fit and the error is correctable at 200% zoom", async () => {

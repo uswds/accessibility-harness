@@ -174,89 +174,49 @@ async function showHintAndError(page) {
   await showError(page, "radio");
 }
 
-describe("default variant", () => {
-  test("[RB-V01] Keyboard focus paints a ring on each enabled radio", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await expectFocusRingOnEachEnabledOption(page);
-  });
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test("[RB-V01] Keyboard focus paints a ring on each enabled radio", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectFocusRingOnEachEnabledOption(page);
+    });
 
-  test("[RB-V02] The legend, enabled labels and descriptions have at least 4.5:1 contrast", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await expectTextContrastForEachSelection(page);
-  });
+    test("[RB-V02] The legend, enabled labels and descriptions have at least 4.5:1 contrast", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectTextContrastForEachSelection(page);
+    });
 
-  test("[RB-V03] Radio boundaries and the selected dot have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await expectIndicatorContrastForEachSelection(page);
-  });
+    test("[RB-V03] Radio boundaries and the selected dot have at least 3:1 contrast with adjacent colors", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectIndicatorContrastForEachSelection(page);
+    });
 
-  test("[RB-V04] Each selected radio shows a distinct circular dot", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await expectDistinctDotForEachSelection(page);
-  });
+    test("[RB-V04] Each selected radio shows a distinct circular dot", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectDistinctDotForEachSelection(page);
+    });
 
-  test("[RB-V10] A disabled radio differs from an enabled radio in lightness", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await expectDisabledRadioDiffersInLightness(page);
+    test("[RB-V10] A disabled radio differs from an enabled radio in lightness", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectDisabledRadioDiffersInLightness(page);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-V01] Keyboard focus paints a ring on each enabled radio", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("tile");
-    await expectFocusRingOnEachEnabledOption(page);
-  });
-
-  test("[RB-V02] The legend, enabled labels and descriptions have at least 4.5:1 contrast", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("tile");
-    await expectTextContrastForEachSelection(page);
-  });
-
-  test("[RB-V03] Radio boundaries and the selected dot have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("tile");
-    await expectIndicatorContrastForEachSelection(page);
-  });
-
-  test("[RB-V04] Each selected radio shows a distinct circular dot", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("tile");
-    await expectDistinctDotForEachSelection(page);
-  });
-
-  test("[RB-V10] A disabled radio differs from an enabled radio in lightness", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("tile");
-    await expectDisabledRadioDiffersInLightness(page);
-  });
-});
+}
 
 describe("disabled variant", () => {
   test("[RB-V04-disabled] A disabled selected radio shows a distinct circular dot", async ({

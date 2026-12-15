@@ -35,38 +35,24 @@ async function expectLegendThenChoicesInReadingOrder(page, { groups }) {
   }
 }
 
-describe("default variant", () => {
-  test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("default");
-    await removeAuthorStyles(page);
-    await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
+for (const variant of [
+  "default",
+  "tile",
+  "disabled",
+  "aria-disabled",
+  "indeterminate",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await removeAuthorStyles(page);
+      await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("tile");
-    await removeAuthorStyles(page);
-    await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
-  });
-});
-
-describe("disabled variant", () => {
-  test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("disabled");
-    await removeAuthorStyles(page);
-    await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
-  });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
@@ -79,34 +65,12 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("aria-disabled");
-    await removeAuthorStyles(page);
-    await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
     page,
     openCheckbox,
   }) => {
     await openCheckbox("aria-disabled-tile");
-    await removeAuthorStyles(page);
-    await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
-  });
-});
-
-describe("indeterminate variant", () => {
-  test("[CB-O01] Every legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("indeterminate");
     await removeAuthorStyles(page);
     await expectLegendThenChoicesInReadingOrder(page, { groups: 1 });
   });

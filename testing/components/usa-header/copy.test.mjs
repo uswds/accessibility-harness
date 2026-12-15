@@ -51,38 +51,18 @@ async function expectLabelsDescribePurpose(page) {
   expect(normalizeSpace(await menuButton(page).textContent())).toBe("Menu");
 }
 
-describe("default variant", () => {
-  test(
-    "[HD-C01] Navigation, menu and search labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openHeader }) => {
-      await openHeader("default");
-      await expectLabelsDescribePurpose(page);
-    },
-  );
-});
-
-describe("megamenu variant", () => {
-  test(
-    "[HD-C01] Navigation, menu and search labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openHeader }) => {
-      await openHeader("megamenu");
-      await expectLabelsDescribePurpose(page);
-    },
-  );
-});
-
-describe("extended variant", () => {
-  test(
-    "[HD-C01] Navigation, menu and search labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openHeader }) => {
-      await openHeader("extended");
-      await expectLabelsDescribePurpose(page);
-    },
-  );
-});
+for (const variant of ["default", "megamenu", "extended"]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[HD-C01] Navigation, menu and search labels describe their purpose",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openHeader }) => {
+        await openHeader(variant);
+        await expectLabelsDescribePurpose(page);
+      },
+    );
+  });
+}
 
 describe("extended megamenu variant", () => {
   test(

@@ -29,181 +29,35 @@ async function expectTextSpacingFits(page) {
   await expectButtonsFit(page);
 }
 
-describe("default variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("default");
-    await expectLongLabelsFit(page);
-  });
+for (const variant of [
+  "default",
+  "secondary",
+  "accent-cool",
+  "accent-warm",
+  "base",
+  "outline",
+  "outline-inverse",
+  "big",
+  "unstyled",
+  "icon",
+  "links",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
+      await page.setViewportSize(narrowViewport);
+      await openButton(variant);
+      await expectLongLabelsFit(page);
+    });
 
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectTextSpacingFits(page);
+    test("[BT-R02] Text spacing keeps labels readable", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectTextSpacingFits(page);
+    });
   });
-});
-
-describe("secondary variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("secondary");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("accent-cool variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("accent-cool");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-cool");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("accent-warm variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("accent-warm");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-warm");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("base variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("base");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("outline variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("outline");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("outline-inverse variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("outline-inverse");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("big variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("big");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("unstyled");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("icon variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("icon");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("links variant", () => {
-  test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("links");
-    await expectLongLabelsFit(page);
-  });
-
-  test("[BT-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectTextSpacingFits(page);
-  });
-});
+}
 
 describe("consumer links outline-inverse example", () => {
   test("[BT-R01] Long labels fit at 320px", async ({ page, openButton }) => {

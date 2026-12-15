@@ -39,72 +39,22 @@ async function expectItemsShownInReadingOrder(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectItemsShownInReadingOrder(page, "default");
+for (const shownVariant of [
+  "default",
+  "unbounded",
+  "buttons",
+  "spanish",
+  "spanish-unbounded",
+  "test",
+  "test-elements",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectItemsShownInReadingOrder(page, shownVariant);
+    });
   });
-});
-
-describe("unbounded variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectItemsShownInReadingOrder(page, "unbounded");
-  });
-});
-
-describe("buttons variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectItemsShownInReadingOrder(page, "buttons");
-  });
-});
-
-describe("spanish variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectItemsShownInReadingOrder(page, "spanish");
-  });
-});
-
-describe("spanish-unbounded variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectItemsShownInReadingOrder(page, "spanish-unbounded");
-  });
-});
-
-describe("test variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectItemsShownInReadingOrder(page, "test");
-  });
-});
-
-describe("test-elements variant", () => {
-  test("[PG-O01] Items are shown in reading order at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectItemsShownInReadingOrder(page, "test-elements");
-  });
-});
+}

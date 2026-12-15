@@ -36,19 +36,17 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[CX-A01] Axe reports no violations", async ({ page, openComboBox }) => {
-    await openComboBox("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "multiple"]) {
+  describe(`${variant} variant`, () => {
+    test("[CX-A01] Axe reports no violations", async ({
+      page,
+      openComboBox,
+    }) => {
+      await openComboBox(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("multiple variant", () => {
-  test("[CX-A01] Axe reports no violations", async ({ page, openComboBox }) => {
-    await openComboBox("multiple");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer validation example", () => {
   test("[CX-A01] Axe reports no violations with the error shown", async ({

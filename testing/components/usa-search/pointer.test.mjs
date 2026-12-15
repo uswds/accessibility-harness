@@ -57,91 +57,50 @@ async function expectVisibleTextInNames(page) {
   ).toBe(1);
 }
 
-describe("default variant", () => {
-  test("[SR-P01] A mouse press submits nothing until release on the button", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectReleaseDecides(page, false);
-  });
+for (const variant of ["default", "big"]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-P01] A mouse press submits nothing until release on the button", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectReleaseDecides(page, false);
+    });
 
-  test("[SR-P01] A mouse release away from the button cancels the submission", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectReleaseDecides(page, true);
-  });
+    test("[SR-P01] A mouse release away from the button cancels the submission", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectReleaseDecides(page, true);
+    });
 
-  test("[SR-P02] The field and the button are at least 24px or spaced apart", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectTargetsMeetMinimum(page);
-  });
+    test("[SR-P02] The field and the button are at least 24px or spaced apart", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectTargetsMeetMinimum(page);
+    });
 
-  test("[SR-P02-narrow] The field and the button are at least 24px or spaced apart at 320px", async ({
-    page,
-    openSearch,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openSearch("default");
-    await expectTargetsMeetMinimum(page);
-  });
+    test("[SR-P02-narrow] The field and the button are at least 24px or spaced apart at 320px", async ({
+      page,
+      openSearch,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openSearch(variant);
+      await expectTargetsMeetMinimum(page);
+    });
 
-  test("[SR-P03] The button and field names contain the button's visible text", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectVisibleTextInNames(page);
+    test("[SR-P03] The button and field names contain the button's visible text", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectVisibleTextInNames(page);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-P01] A mouse press submits nothing until release on the button", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectReleaseDecides(page, false);
-  });
-
-  test("[SR-P01] A mouse release away from the button cancels the submission", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectReleaseDecides(page, true);
-  });
-
-  test("[SR-P02] The field and the button are at least 24px or spaced apart", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectTargetsMeetMinimum(page);
-  });
-
-  test("[SR-P02-narrow] The field and the button are at least 24px or spaced apart at 320px", async ({
-    page,
-    openSearch,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openSearch("big");
-    await expectTargetsMeetMinimum(page);
-  });
-
-  test("[SR-P03] The button and field names contain the button's visible text", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectVisibleTextInNames(page);
-  });
-});
+}
 
 describe("small variant", () => {
   test("[SR-P01] A mouse press submits nothing until release on the button", async ({
@@ -178,22 +137,14 @@ describe("small variant", () => {
   });
 });
 
-describe("lang-es variant", () => {
-  test("[SR-P03] The button and field names contain the button's visible text", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("lang-es");
-    await expectVisibleTextInNames(page);
+for (const variant of ["lang-es", "big-lang-es"]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-P03] The button and field names contain the button's visible text", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectVisibleTextInNames(page);
+    });
   });
-});
-
-describe("big-lang-es variant", () => {
-  test("[SR-P03] The button and field names contain the button's visible text", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big-lang-es");
-    await expectVisibleTextInNames(page);
-  });
-});
+}

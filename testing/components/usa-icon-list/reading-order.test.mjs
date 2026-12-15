@@ -51,61 +51,37 @@ async function expectTitlesAboveParagraphs(page) {
     });
 }
 
-describe("default variant", () => {
-  test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await expectOrderAtBothWidths(page, openIconList, "default", 3);
+for (const shownVariant of ["default", "custom-size"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await expectOrderAtBothWidths(page, openIconList, shownVariant, 3);
+    });
   });
-});
+}
 
-describe("custom-rich variant", () => {
-  test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await expectOrderAtBothWidths(page, openIconList, "custom-rich", 3);
-  });
+for (const shownVariant of ["custom-rich", "rich"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await expectOrderAtBothWidths(page, openIconList, shownVariant, 3);
+    });
 
-  test("[IL-O02] Each title is shown above its paragraph at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("custom-rich");
-    await expectTitlesAboveParagraphs(page);
-    await page.setViewportSize(narrowViewport);
-    await expectTitlesAboveParagraphs(page);
+    test("[IL-O02] Each title is shown above its paragraph at 1280px and 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await openIconList(shownVariant);
+      await expectTitlesAboveParagraphs(page);
+      await page.setViewportSize(narrowViewport);
+      await expectTitlesAboveParagraphs(page);
+    });
   });
-});
-
-describe("custom-size variant", () => {
-  test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await expectOrderAtBothWidths(page, openIconList, "custom-size", 3);
-  });
-});
-
-describe("rich variant", () => {
-  test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await expectOrderAtBothWidths(page, openIconList, "rich", 3);
-  });
-
-  test("[IL-O02] Each title is shown above its paragraph at 1280px and 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("rich");
-    await expectTitlesAboveParagraphs(page);
-    await page.setViewportSize(narrowViewport);
-    await expectTitlesAboveParagraphs(page);
-  });
-});
+}
 
 describe("simple variant", () => {
   test("[IL-O01] Items read in the order they are shown at 1280px and 320px", async ({

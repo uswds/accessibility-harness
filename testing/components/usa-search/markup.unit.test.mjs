@@ -17,62 +17,21 @@ const { expectValidMarkup, expectValidResponse } = createMarkupChecks({
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "big",
+  "small",
+  "lang-es",
+  "big-lang-es",
+  "small-lang-es",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("big"));
-  });
-
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "big");
-  });
-});
-
-describe("small variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("small"));
-  });
-
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "small");
-  });
-});
-
-describe("lang-es variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("lang-es"));
-  });
-
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "lang-es");
-  });
-});
-
-describe("big-lang-es variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("big-lang-es"));
-  });
-
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "big-lang-es");
-  });
-});
-
-describe("small-lang-es variant", () => {
-  test("[SR-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("small-lang-es"));
-  });
-
-  test("[SR-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "small-lang-es");
-  });
-});
+}

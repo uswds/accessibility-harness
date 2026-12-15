@@ -17,12 +17,14 @@ describe("mailing address variant", () => {
   });
 });
 
-describe("name variant", () => {
-  test("[FM-A01] Axe reports no violations", async ({ page, openForm }) => {
-    await openForm("name");
-    await expectNoAxeViolations(page);
+for (const variant of ["name", "error"]) {
+  describe(`${variant} variant`, () => {
+    test("[FM-A01] Axe reports no violations", async ({ page, openForm }) => {
+      await openForm(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
 describe("reset password variant", () => {
   test("[FM-A01] Axe reports no violations", async ({ page, openForm }) => {
@@ -107,13 +109,6 @@ describe("disabled variant", () => {
   test("[FM-A01] Axe reports no violations", async ({ page, openForm }) => {
     await openForm("disabled");
     await expectNoAxeViolations(page, { exclude: inactiveMask });
-  });
-});
-
-describe("error variant", () => {
-  test("[FM-A01] Axe reports no violations", async ({ page, openForm }) => {
-    await openForm("error");
-    await expectNoAxeViolations(page);
   });
 });
 

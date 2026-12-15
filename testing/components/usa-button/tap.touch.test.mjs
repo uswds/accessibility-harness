@@ -75,23 +75,13 @@ async function expectDisabledTapsDoNothing(page) {
   expect(await records.submissions(page)).toEqual([]);
 }
 
-describe("default variant", () => {
-  test("[BT-T01] A single-finger tap activates each enabled button once", async () => {
-    await withDevicePage("default", expectEachTapActivatesOnce);
+for (const variant of ["default", "big", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-T01] A single-finger tap activates each enabled button once", async () => {
+      await withDevicePage(variant, expectEachTapActivatesOnce);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[BT-T01] A single-finger tap activates each enabled button once", async () => {
-    await withDevicePage("big", expectEachTapActivatesOnce);
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-T01] A single-finger tap activates each enabled button once", async () => {
-    await withDevicePage("unstyled", expectEachTapActivatesOnce);
-  });
-});
+}
 
 describe("links variant", () => {
   test("[BT-T01] A single-finger tap activates each enabled link once", async () => {

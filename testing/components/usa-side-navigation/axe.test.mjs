@@ -15,42 +15,14 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[SN-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of ["default", "one-level", "two-levels", "three-levels"]) {
+  describe(`${variant} variant`, () => {
+    test("[SN-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("one-level variant", () => {
-  test("[SN-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("one-level");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("two-levels variant", () => {
-  test("[SN-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("two-levels");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}

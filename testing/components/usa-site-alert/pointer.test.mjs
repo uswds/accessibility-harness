@@ -96,200 +96,72 @@ async function expectNamesContainLabels(page) {
   await expectLabelsInNames(page, { fields: [], buttons: page.locator(links) });
 }
 
-describe("default variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectLinksLargeEnough(page, "default");
-  });
+for (const shownVariant of ["default", "emergency-list"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectLinksLargeEnoughOrInline(page, "default");
-  });
+    test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLinksLargeEnoughOrInline(page, shownVariant);
+    });
 
-  test("[SA-P03] A link activates only when the mouse is released on it", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectPressCancels(page, "default");
-  });
+    test("[SA-P03] A link activates only when the mouse is released on it", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectPressCancels(page, shownVariant);
+    });
 
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectNamesContainLabels(page);
+    test("[SA-P04] Accessible names contain the visible labels", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
+}
 
-describe("info variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectLinksLargeEnough(page, "info");
-  });
+for (const shownVariant of [
+  "info",
+  "emergency",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectLinksLargeEnoughOrInline(page, "info");
-  });
+    test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLinksLargeEnoughOrInline(page, shownVariant);
+    });
 
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectNamesContainLabels(page);
+    test("[SA-P04] Accessible names contain the visible labels", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
-
-describe("emergency variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectLinksLargeEnough(page, "emergency");
-  });
-
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectLinksLargeEnoughOrInline(page, "emergency");
-  });
-
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectLinksLargeEnough(page, "emergency-list");
-  });
-
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectLinksLargeEnoughOrInline(page, "emergency-list");
-  });
-
-  test("[SA-P03] A link activates only when the mouse is released on it", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectPressCancels(page, "emergency-list");
-  });
-
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectLinksLargeEnough(page, "emergency-no-header");
-  });
-
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectLinksLargeEnoughOrInline(page, "emergency-no-header");
-  });
-
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectLinksLargeEnough(page, "emergency-no-icon");
-  });
-
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectLinksLargeEnoughOrInline(page, "emergency-no-icon");
-  });
-
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-P01] Links are at least 24px or spaced apart at 1280px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectLinksLargeEnough(page, "emergency-slim");
-  });
-
-  test("[SA-P02] Links are at least 24px, spaced apart or inline in a sentence at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectLinksLargeEnoughOrInline(page, "emergency-slim");
-  });
-
-  test("[SA-P04] Accessible names contain the visible labels", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectNamesContainLabels(page);
-  });
-});
+}

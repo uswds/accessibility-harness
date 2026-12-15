@@ -8,115 +8,29 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "secondary",
+  "accent-cool",
+  "accent-warm",
+  "base",
+  "outline",
+  "outline-inverse",
+  "big",
+  "unstyled",
+  "icon",
+  "links",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("secondary variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("secondary"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "secondary");
-  });
-});
-
-describe("accent-cool variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("accent-cool"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "accent-cool");
-  });
-});
-
-describe("accent-warm variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("accent-warm"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "accent-warm");
-  });
-});
-
-describe("base variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("base"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "base");
-  });
-});
-
-describe("outline variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("outline"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "outline");
-  });
-});
-
-describe("outline-inverse variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("outline-inverse"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "outline-inverse");
-  });
-});
-
-describe("big variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("big"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "big");
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("unstyled"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "unstyled");
-  });
-});
-
-describe("icon variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("icon"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "icon");
-  });
-});
-
-describe("links variant", () => {
-  test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("links"));
-  });
-
-  test("[BT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "links");
-  });
-});
+}
 
 describe("consumer links outline-inverse example", () => {
   test("[BT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {

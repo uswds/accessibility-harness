@@ -101,22 +101,14 @@ async function expectMoveOutsideCancels({ page, point, touches, touch }) {
   expect(await clicks(page), "Links activated after moving off").toEqual([]);
 }
 
-describe("error variant", () => {
-  test("[AL-T02] Touch down does nothing and release inside activates the alert's link once", async () => {
-    await withTouchPage("error", expectReleaseInsideActivates);
-  });
+for (const shownVariant of ["error", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-T02] Touch down does nothing and release inside activates the alert's link once", async () => {
+      await withTouchPage(shownVariant, expectReleaseInsideActivates);
+    });
 
-  test("[AL-T02] Moving outside before release cancels the alert's link", async () => {
-    await withTouchPage("error", expectMoveOutsideCancels);
+    test("[AL-T02] Moving outside before release cancels the alert's link", async () => {
+      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+    });
   });
-});
-
-describe("test variant", () => {
-  test("[AL-T02] Touch down does nothing and release inside activates the alert's link once", async () => {
-    await withTouchPage("test", expectReleaseInsideActivates);
-  });
-
-  test("[AL-T02] Moving outside before release cancels the alert's link", async () => {
-    await withTouchPage("test", expectMoveOutsideCancels);
-  });
-});
+}

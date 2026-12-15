@@ -35,34 +35,12 @@ async function expectTapActivatesOnce(page, variant) {
   expect(await clicks(page), "Links activated by the tap").toEqual([storyLink]);
 }
 
-describe("default variant", () => {
-  test("[AL-T01] A single-finger tap activates the alert's link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of ["default", "error", "slim", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-T01] A single-finger tap activates the alert's link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("error variant", () => {
-  test("[AL-T01] A single-finger tap activates the alert's link once", async () => {
-    await withDevicePage("error", (page) =>
-      expectTapActivatesOnce(page, "error"),
-    );
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-T01] A single-finger tap activates the alert's link once", async () => {
-    await withDevicePage("slim", (page) =>
-      expectTapActivatesOnce(page, "slim"),
-    );
-  });
-});
-
-describe("test variant", () => {
-  test("[AL-T01] A single-finger tap activates the alert's link once", async () => {
-    await withDevicePage("test", (page) =>
-      expectTapActivatesOnce(page, "test"),
-    );
-  });
-});
+}

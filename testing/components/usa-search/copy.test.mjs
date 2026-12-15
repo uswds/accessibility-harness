@@ -27,27 +27,18 @@ async function expectWordEverywhere(page, variant) {
   ).toBe(label);
 }
 
-describe("default variant", () => {
-  test(
-    "[SR-C01] The label, button text and icon alt text read Search",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSearch }) => {
-      await openSearch("default");
-      await expectWordEverywhere(page, "default");
-    },
-  );
-});
-
-describe("big variant", () => {
-  test(
-    "[SR-C01] The label, button text and icon alt text read Search",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSearch }) => {
-      await openSearch("big");
-      await expectWordEverywhere(page, "big");
-    },
-  );
-});
+for (const shownVariant of ["default", "big"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[SR-C01] The label, button text and icon alt text read Search",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openSearch }) => {
+        await openSearch(shownVariant);
+        await expectWordEverywhere(page, shownVariant);
+      },
+    );
+  });
+}
 
 describe("small variant", () => {
   test(
@@ -60,27 +51,18 @@ describe("small variant", () => {
   );
 });
 
-describe("lang-es variant", () => {
-  test(
-    "[SR-C01] The label, button text and icon alt text read Buscar",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSearch }) => {
-      await openSearch("lang-es");
-      await expectWordEverywhere(page, "lang-es");
-    },
-  );
-});
-
-describe("big-lang-es variant", () => {
-  test(
-    "[SR-C01] The label, button text and icon alt text read Buscar",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSearch }) => {
-      await openSearch("big-lang-es");
-      await expectWordEverywhere(page, "big-lang-es");
-    },
-  );
-});
+for (const shownVariant of ["lang-es", "big-lang-es"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[SR-C01] The label, button text and icon alt text read Buscar",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openSearch }) => {
+        await openSearch(shownVariant);
+        await expectWordEverywhere(page, shownVariant);
+      },
+    );
+  });
+}
 
 describe("small-lang-es variant", () => {
   test(

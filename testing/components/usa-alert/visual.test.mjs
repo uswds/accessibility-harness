@@ -232,47 +232,49 @@ describe("info variant", () => {
   });
 });
 
-describe("no-header variant", () => {
-  test("[AL-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectFocusPaintedOnEveryLink(page, "no-header");
-  });
+for (const shownVariant of ["no-header", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectFocusPaintedOnEveryLink(page, shownVariant);
+    });
 
-  /**
-   * The ring measures 2.88:1.
-   * Scenario: at 1280px and at 320px, Tab to the alert's link and sample the
-   * pixels around the 4px #2491ff focus ring.
-   * Expected: the ring contrasts at least 3:1 with the pale cyan info
-   * background #e7f6f8 around the alert's link.
-   */
-  test(
-    "[AL-V02] Focus rings have at least 3:1 contrast with their surroundings",
-    { tags: ["AL-LINK-FOCUS-CONTRAST"] },
-    async ({ page, openAlert }) => {
-      await openAlert("no-header");
-      await expectFocusRingContrastOnEveryLink(page, "no-header");
-    },
-  );
+    /**
+     * The ring measures 2.88:1.
+     * Scenario: at 1280px and at 320px, Tab to the alert's link and sample the
+     * pixels around the 4px #2491ff focus ring.
+     * Expected: the ring contrasts at least 3:1 with the pale cyan info
+     * background #e7f6f8 around the alert's link.
+     */
+    test(
+      "[AL-V02] Focus rings have at least 3:1 contrast with their surroundings",
+      { tags: ["AL-LINK-FOCUS-CONTRAST"] },
+      async ({ page, openAlert }) => {
+        await openAlert(shownVariant);
+        await expectFocusRingContrastOnEveryLink(page, shownVariant);
+      },
+    );
 
-  test("[AL-V03] Text has at least 4.5:1 contrast, or 3:1 for the large heading, and links stay readable hovered", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectTextContrastIdleAndHovered(page, "no-header");
-  });
+    test("[AL-V03] Text has at least 4.5:1 contrast, or 3:1 for the large heading, and links stay readable hovered", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectTextContrastIdleAndHovered(page, shownVariant);
+    });
 
-  test("[AL-V05] The type icon has at least 3:1 contrast with the alert background", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectIconContrast(page, "no-header");
+    test("[AL-V05] The type icon has at least 3:1 contrast with the alert background", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectIconContrast(page, shownVariant);
+    });
   });
-});
+}
 
 describe("no-icon variant", () => {
   test("[AL-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
@@ -305,48 +307,6 @@ describe("no-icon variant", () => {
   }) => {
     await openAlert("no-icon");
     await expectTextContrastIdleAndHovered(page, "no-icon");
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectFocusPaintedOnEveryLink(page, "slim");
-  });
-
-  /**
-   * The ring measures 2.88:1.
-   * Scenario: at 1280px and at 320px, Tab to the alert's link and sample the
-   * pixels around the 4px #2491ff focus ring.
-   * Expected: the ring contrasts at least 3:1 with the pale cyan info
-   * background #e7f6f8 around the alert's link.
-   */
-  test(
-    "[AL-V02] Focus rings have at least 3:1 contrast with their surroundings",
-    { tags: ["AL-LINK-FOCUS-CONTRAST"] },
-    async ({ page, openAlert }) => {
-      await openAlert("slim");
-      await expectFocusRingContrastOnEveryLink(page, "slim");
-    },
-  );
-
-  test("[AL-V03] Text has at least 4.5:1 contrast, or 3:1 for the large heading, and links stay readable hovered", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectTextContrastIdleAndHovered(page, "slim");
-  });
-
-  test("[AL-V05] The type icon has at least 3:1 contrast with the alert background", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectIconContrast(page, "slim");
   });
 });
 

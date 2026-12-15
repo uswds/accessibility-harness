@@ -26,46 +26,15 @@ async function expectLinksNameDestination(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test(
-    "[CD-C01] Each card link names what it does and where it leads",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCard }) => {
-      await openCard("default");
-      await expectLinksNameDestination(page, "default");
-    },
-  );
-});
-
-describe("flag variant", () => {
-  test(
-    "[CD-C01] Each card link names what it does and where it leads",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCard }) => {
-      await openCard("flag");
-      await expectLinksNameDestination(page, "flag");
-    },
-  );
-});
-
-describe("media variant", () => {
-  test(
-    "[CD-C01] Each card link names what it does and where it leads",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCard }) => {
-      await openCard("media");
-      await expectLinksNameDestination(page, "media");
-    },
-  );
-});
-
-describe("test variant", () => {
-  test(
-    "[CD-C01] Each card link names what it does and where it leads",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCard }) => {
-      await openCard("test");
-      await expectLinksNameDestination(page, "test");
-    },
-  );
-});
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[CD-C01] Each card link names what it does and where it leads",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openCard }) => {
+        await openCard(shownVariant);
+        await expectLinksNameDestination(page, shownVariant);
+      },
+    );
+  });
+}

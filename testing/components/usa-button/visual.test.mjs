@@ -122,47 +122,49 @@ describe("default variant", () => {
   });
 });
 
-describe("secondary variant", () => {
-  test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectFocusRingOnEachFocusableButton(page);
-  });
+for (const variant of ["secondary", "base", "big", "icon", "links"]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectFocusRingOnEachFocusableButton(page);
+    });
 
-  test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectTextContrastInEachState(page);
-  });
+    test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectTextContrastInEachState(page);
+    });
 
-  test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectFocusRingContrastOnEachButton(page);
-  });
+    test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectFocusRingContrastOnEachButton(page);
+    });
 
-  test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectUnstyledUnderlinedInEachState(page);
-  });
+    test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectUnstyledUnderlinedInEachState(page);
+    });
 
-  test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectDisabledButtonsDifferInLightness(page);
+    test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectDisabledButtonsDifferInLightness(page);
+    });
   });
-});
+}
 
 describe("accent-cool variant", () => {
   test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
@@ -260,48 +262,6 @@ describe("accent-warm variant", () => {
       await expectDisabledButtonsDifferInLightness(page);
     },
   );
-});
-
-describe("base variant", () => {
-  test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectFocusRingOnEachFocusableButton(page);
-  });
-
-  test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectTextContrastInEachState(page);
-  });
-
-  test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectFocusRingContrastOnEachButton(page);
-  });
-
-  test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectUnstyledUnderlinedInEachState(page);
-  });
-
-  test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectDisabledButtonsDifferInLightness(page);
-  });
 });
 
 describe("outline variant", () => {
@@ -411,48 +371,6 @@ describe("outline-inverse variant", () => {
   );
 });
 
-describe("big variant", () => {
-  test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectFocusRingOnEachFocusableButton(page);
-  });
-
-  test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectTextContrastInEachState(page);
-  });
-
-  test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectFocusRingContrastOnEachButton(page);
-  });
-
-  test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectUnstyledUnderlinedInEachState(page);
-  });
-
-  test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("big");
-    await expectDisabledButtonsDifferInLightness(page);
-  });
-});
-
 describe("unstyled variant", () => {
   test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
     page,
@@ -500,90 +418,6 @@ describe("unstyled variant", () => {
       await expectDisabledButtonsDifferInLightness(page);
     },
   );
-});
-
-describe("icon variant", () => {
-  test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectFocusRingOnEachFocusableButton(page);
-  });
-
-  test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectTextContrastInEachState(page);
-  });
-
-  test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectFocusRingContrastOnEachButton(page);
-  });
-
-  test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectUnstyledUnderlinedInEachState(page);
-  });
-
-  test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectDisabledButtonsDifferInLightness(page);
-  });
-});
-
-describe("links variant", () => {
-  test("[BT-V01] Keyboard focus paints a visible ring on each focusable button", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectFocusRingOnEachFocusableButton(page);
-  });
-
-  test("[BT-V02] Enabled labels have at least 4.5:1 contrast in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectTextContrastInEachState(page);
-  });
-
-  test("[BT-V04] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectFocusRingContrastOnEachButton(page);
-  });
-
-  test("[BT-V05] Unstyled buttons stay underlined in each state", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectUnstyledUnderlinedInEachState(page);
-  });
-
-  test("[BT-V06] Disabled buttons differ from enabled ones in lightness", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("links");
-    await expectDisabledButtonsDifferInLightness(page);
-  });
 });
 
 describe("consumer links outline-inverse example", () => {

@@ -52,34 +52,24 @@ async function expectEachTapActivatesOnce(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[ID-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of [
+  "default",
+  "no-logos-spanish",
+  "taxpayer-disclaimer",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-T01] A single-finger tap activates each link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
+}
 
 describe("multiple-logos variant", () => {
   test("[ID-T01] A single-finger tap activates each logo and link once", async () => {
     await withDevicePage("multiple-logos", (page) =>
       expectEachTapActivatesOnce(page, "multiple-logos"),
-    );
-  });
-});
-
-describe("no-logos-spanish variant", () => {
-  test("[ID-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("no-logos-spanish", (page) =>
-      expectEachTapActivatesOnce(page, "no-logos-spanish"),
-    );
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("taxpayer-disclaimer", (page) =>
-      expectEachTapActivatesOnce(page, "taxpayer-disclaimer"),
     );
   });
 });

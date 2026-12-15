@@ -120,25 +120,17 @@ async function expectMoveOutsideCancels({
   expect(await activations(page)).toEqual(nothingActivated);
 }
 
-describe("default variant", () => {
-  test("[BT-T02] Touch down does nothing and release inside activates once", async () => {
-    await withTouchPage("default", expectReleaseInsideActivates);
-  });
+for (const shownVariant of ["default", "unstyled"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BT-T02] Touch down does nothing and release inside activates once", async () => {
+      await withTouchPage(shownVariant, expectReleaseInsideActivates);
+    });
 
-  test("[BT-T02] Moving outside before release cancels the press", async () => {
-    await withTouchPage("default", expectMoveOutsideCancels);
+    test("[BT-T02] Moving outside before release cancels the press", async () => {
+      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-T02] Touch down does nothing and release inside activates once", async () => {
-    await withTouchPage("unstyled", expectReleaseInsideActivates);
-  });
-
-  test("[BT-T02] Moving outside before release cancels the press", async () => {
-    await withTouchPage("unstyled", expectMoveOutsideCancels);
-  });
-});
+}
 
 describe("links variant", () => {
   test("[BT-T02] Touch down does nothing and release inside follows the link once", async () => {

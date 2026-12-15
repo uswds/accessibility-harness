@@ -100,32 +100,14 @@ async function expectOutsideTapCloses(page) {
   ).toEqual(linkNames.map(() => 0));
 }
 
-describe("three-or-more variant", () => {
-  test("[LN-T01] A tap opens the list and a tap on a link activates it", async () => {
-    await withDevicePage("three-or-more", expectTapsOpenAndChoose);
-  });
+for (const variant of ["three-or-more", "unstyled", "in-header"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-T01] A tap opens the list and a tap on a link activates it", async () => {
+      await withDevicePage(variant, expectTapsOpenAndChoose);
+    });
 
-  test("[LN-T02] A tap outside the open list closes it", async () => {
-    await withDevicePage("three-or-more", expectOutsideTapCloses);
+    test("[LN-T02] A tap outside the open list closes it", async () => {
+      await withDevicePage(variant, expectOutsideTapCloses);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-T01] A tap opens the list and a tap on a link activates it", async () => {
-    await withDevicePage("unstyled", expectTapsOpenAndChoose);
-  });
-
-  test("[LN-T02] A tap outside the open list closes it", async () => {
-    await withDevicePage("unstyled", expectOutsideTapCloses);
-  });
-});
-
-describe("in-header variant", () => {
-  test("[LN-T01] A tap opens the list and a tap on a link activates it", async () => {
-    await withDevicePage("in-header", expectTapsOpenAndChoose);
-  });
-
-  test("[LN-T02] A tap outside the open list closes it", async () => {
-    await withDevicePage("in-header", expectOutsideTapCloses);
-  });
-});
+}

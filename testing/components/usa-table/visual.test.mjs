@@ -263,35 +263,22 @@ async function expectLinksVisibleMovingWith(page, key, from, to) {
   await expectFocusedPart(page, to.slice(1));
 }
 
-describe("default variant", () => {
-  test("[TB-V02] Captions, headers and cells have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("default");
-    await expectTableTextContrast(page);
+for (const variant of [
+  "default",
+  "borderless",
+  "striped",
+  "scrollable-compact-striped",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[TB-V02] Captions, headers and cells have at least 4.5:1 contrast", async ({
+      page,
+      openTable,
+    }) => {
+      await openTable(variant);
+      await expectTableTextContrast(page);
+    });
   });
-});
-
-describe("borderless variant", () => {
-  test("[TB-V02] Captions, headers and cells have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("borderless");
-    await expectTableTextContrast(page);
-  });
-});
-
-describe("striped variant", () => {
-  test("[TB-V02] Captions, headers and cells have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("striped");
-    await expectTableTextContrast(page);
-  });
-});
+}
 
 describe("sortable variant", () => {
   test("[TB-V01] Keyboard focus paints a ring on each scroll container and sort button", async ({
@@ -381,55 +368,22 @@ describe("scrollable variant", () => {
   });
 });
 
-describe("scrollable-compact-striped variant", () => {
-  test("[TB-V02] Captions, headers and cells have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("scrollable-compact-striped");
-    await expectTableTextContrast(page);
+for (const variant of [
+  "stacked",
+  "stacked-borderless",
+  "stacked-header",
+  "stacked-header-borderless",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[TB-V02] Headers, cells and column labels have at least 4.5:1 contrast", async ({
+      page,
+      openTable,
+    }) => {
+      await openTable(variant);
+      await expectTableTextContrast(page, { stacked: true });
+    });
   });
-});
-
-describe("stacked variant", () => {
-  test("[TB-V02] Headers, cells and column labels have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked");
-    await expectTableTextContrast(page, { stacked: true });
-  });
-});
-
-describe("stacked-borderless variant", () => {
-  test("[TB-V02] Headers, cells and column labels have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked-borderless");
-    await expectTableTextContrast(page, { stacked: true });
-  });
-});
-
-describe("stacked-header variant", () => {
-  test("[TB-V02] Headers, cells and column labels have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked-header");
-    await expectTableTextContrast(page, { stacked: true });
-  });
-});
-
-describe("stacked-header-borderless variant", () => {
-  test("[TB-V02] Headers, cells and column labels have at least 4.5:1 contrast", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked-header-borderless");
-    await expectTableTextContrast(page, { stacked: true });
-  });
-});
+}
 
 describe("consumer sticky links example", () => {
   test("[TB-V07] Tab keeps each focused row link visible below the sticky header", async ({

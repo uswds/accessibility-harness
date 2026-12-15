@@ -2,19 +2,17 @@ import { describe } from "vitest";
 import { test } from "#components/usa-tooltip/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 
-describe("default variant", () => {
-  test("[TT-A01] Axe reports no violations", async ({ page, openTooltip }) => {
-    await openTooltip("default");
-    await expectNoAxeViolations(page);
+for (const variant of ["default", "utility"]) {
+  describe(`${variant} variant`, () => {
+    test("[TT-A01] Axe reports no violations", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-A01] Axe reports no violations", async ({ page, openTooltip }) => {
-    await openTooltip("utility");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-A01] Axe reports no violations", async ({ page, openTooltip }) => {

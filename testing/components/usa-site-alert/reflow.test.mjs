@@ -32,128 +32,30 @@ async function expectTextSpacingKeepsMessageReadable(page, variant) {
   await expectLongMessageReflows(page, variant);
 }
 
-describe("default variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectLongMessageReflows(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLongMessageReflows(page, shownVariant);
+    });
 
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectTextSpacingKeepsMessageReadable(page, "default");
+    test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectTextSpacingKeepsMessageReadable(page, shownVariant);
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectLongMessageReflows(page, "info");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectTextSpacingKeepsMessageReadable(page, "info");
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectLongMessageReflows(page, "emergency");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectTextSpacingKeepsMessageReadable(page, "emergency");
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectLongMessageReflows(page, "emergency-list");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectTextSpacingKeepsMessageReadable(page, "emergency-list");
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectLongMessageReflows(page, "emergency-no-header");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectTextSpacingKeepsMessageReadable(page, "emergency-no-header");
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectLongMessageReflows(page, "emergency-no-icon");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectTextSpacingKeepsMessageReadable(page, "emergency-no-icon");
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-R01] A long message wraps inside the viewport at 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectLongMessageReflows(page, "emergency-slim");
-  });
-
-  test("[SA-R02] Text spacing keeps the message readable at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectTextSpacingKeepsMessageReadable(page, "emergency-slim");
-  });
-});
+}

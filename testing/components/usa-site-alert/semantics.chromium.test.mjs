@@ -20,72 +20,22 @@ async function expectOnlyMessageText(page, variant) {
   ).toEqual([]);
 }
 
-describe("default variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectOnlyMessageText(page, "default");
+for (const shownVariant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectOnlyMessageText(page, shownVariant);
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectOnlyMessageText(page, "info");
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectOnlyMessageText(page, "emergency");
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectOnlyMessageText(page, "emergency-list");
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectOnlyMessageText(page, "emergency-no-header");
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectOnlyMessageText(page, "emergency-no-icon");
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-S02] The accessibility tree holds the message text and nothing from the icon", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectOnlyMessageText(page, "emergency-slim");
-  });
-});
+}

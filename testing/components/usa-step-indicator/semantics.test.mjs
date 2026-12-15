@@ -111,33 +111,41 @@ async function expectStepHeading(page, variant) {
   ).toBe(`- heading "${expectedHeading(variant)}" [level=4]`);
 }
 
-describe("default variant", () => {
-  test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await expectSegmentList(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "center-counters",
+  "center",
+  "counters-sm",
+  "counters",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectSegmentList(page, shownVariant);
+    });
 
-  test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await inBothLayouts(page, () =>
-      expectOnlyCurrentStepMarked(page, "default"),
-    );
-  });
+    test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await inBothLayouts(page, () =>
+        expectOnlyCurrentStepMarked(page, shownVariant),
+      );
+    });
 
-  test("[SI-S04] The level-4 heading names the current step and its position", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await inBothLayouts(page, () => expectStepHeading(page, "default"));
+    test("[SI-S04] The level-4 heading names the current step and its position", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await inBothLayouts(page, () => expectStepHeading(page, shownVariant));
+    });
   });
-});
+}
 
 describe("center-counters-sm variant", () => {
   test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
@@ -166,34 +174,6 @@ describe("center-counters-sm variant", () => {
     await inBothLayouts(page, () =>
       expectStepHeading(page, "center-counters-sm"),
     );
-  });
-});
-
-describe("center-counters variant", () => {
-  test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectSegmentList(page, "center-counters");
-  });
-
-  test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await inBothLayouts(page, () =>
-      expectOnlyCurrentStepMarked(page, "center-counters"),
-    );
-  });
-
-  test("[SI-S04] The level-4 heading names the current step and its position", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await inBothLayouts(page, () => expectStepHeading(page, "center-counters"));
   });
 });
 
@@ -226,90 +206,6 @@ describe("center-no-labels variant", () => {
     await inBothLayouts(page, () =>
       expectStepHeading(page, "center-no-labels"),
     );
-  });
-});
-
-describe("center variant", () => {
-  test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectSegmentList(page, "center");
-  });
-
-  test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await inBothLayouts(page, () =>
-      expectOnlyCurrentStepMarked(page, "center"),
-    );
-  });
-
-  test("[SI-S04] The level-4 heading names the current step and its position", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await inBothLayouts(page, () => expectStepHeading(page, "center"));
-  });
-});
-
-describe("counters-sm variant", () => {
-  test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectSegmentList(page, "counters-sm");
-  });
-
-  test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await inBothLayouts(page, () =>
-      expectOnlyCurrentStepMarked(page, "counters-sm"),
-    );
-  });
-
-  test("[SI-S04] The level-4 heading names the current step and its position", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await inBothLayouts(page, () => expectStepHeading(page, "counters-sm"));
-  });
-});
-
-describe("counters variant", () => {
-  test("[SI-S01] The segments form an ordered list of steps with their completion status", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectSegmentList(page, "counters");
-  });
-
-  test("[SI-S02] Only the current step is marked current at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await inBothLayouts(page, () =>
-      expectOnlyCurrentStepMarked(page, "counters"),
-    );
-  });
-
-  test("[SI-S04] The level-4 heading names the current step and its position", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await inBothLayouts(page, () => expectStepHeading(page, "counters"));
   });
 });
 

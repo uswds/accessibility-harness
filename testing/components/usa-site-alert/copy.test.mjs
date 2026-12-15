@@ -38,79 +38,23 @@ async function expectShippedCopy(page, variant) {
     ).toBeNull();
 }
 
-describe("default variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("default");
-      await expectShippedCopy(page, "default");
-    },
-  );
-});
-
-describe("info variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("info");
-      await expectShippedCopy(page, "info");
-    },
-  );
-});
-
-describe("emergency variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency");
-      await expectShippedCopy(page, "emergency");
-    },
-  );
-});
-
-describe("emergency-list variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-list");
-      await expectShippedCopy(page, "emergency-list");
-    },
-  );
-});
-
-describe("emergency-no-header variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-no-header");
-      await expectShippedCopy(page, "emergency-no-header");
-    },
-  );
-});
-
-describe("emergency-no-icon variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-no-icon");
-      await expectShippedCopy(page, "emergency-no-icon");
-    },
-  );
-});
-
-describe("emergency-slim variant", () => {
-  test(
-    "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-slim");
-      await expectShippedCopy(page, "emergency-slim");
-    },
-  );
-});
+for (const shownVariant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[SA-C01] The region name, heading, message and link labels carry the shipped wording",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openSiteAlert }) => {
+        await openSiteAlert(shownVariant);
+        await expectShippedCopy(page, shownVariant);
+      },
+    );
+  });
+}

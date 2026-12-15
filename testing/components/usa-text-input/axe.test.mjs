@@ -4,79 +4,43 @@ import { expectNoAxeViolations } from "#support/axe.mjs";
 import { expectFocus } from "#support/focus.mjs";
 import { fillFields } from "#components/usa-text-input/fields.mjs";
 
-describe("default variant", () => {
-  test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("default");
-    await fillFields(page);
-    await expectNoAxeViolations(page);
+for (const variant of ["default", "error"]) {
+  describe(`${variant} variant`, () => {
+    test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
+      page,
+      openTextInput,
+    }) => {
+      await openTextInput(variant);
+      await fillFields(page);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
-describe("disabled variant", () => {
-  test("[TI-A01] Axe reports no violations", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled", "showcase"]) {
+  describe(`${variant} variant`, () => {
+    test("[TI-A01] Axe reports no violations", async ({
+      page,
+      openTextInput,
+    }) => {
+      await openTextInput(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
-describe("aria-disabled variant", () => {
-  test("[TI-A01] Axe reports no violations", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("aria-disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["success", "width-2xs"]) {
+  describe(`${variant} configuration`, () => {
+    test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
+      page,
+      openTextInput,
+    }) => {
+      await openTextInput(variant);
+      await fillFields(page);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("error variant", () => {
-  test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("error");
-    await fillFields(page);
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("showcase variant", () => {
-  test("[TI-A01] Axe reports no violations", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("showcase");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("success configuration", () => {
-  test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("success");
-    await fillFields(page);
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("width-2xs configuration", () => {
-  test("[TI-A01] Axe reports no violations with text typed in both fields", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("width-2xs");
-    await fillFields(page);
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer sticky header example", () => {
   test("[TI-A01] Axe reports no violations", async ({

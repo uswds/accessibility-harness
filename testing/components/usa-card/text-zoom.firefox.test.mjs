@@ -82,26 +82,10 @@ async function expectCardsFitAtDoubleTextSize(variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[CD-Z03] Cards fit at 200% text-only zoom", async () => {
-    await expectCardsFitAtDoubleTextSize("default");
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-Z03] Cards fit at 200% text-only zoom", async () => {
+      await expectCardsFitAtDoubleTextSize(shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-Z03] Cards fit at 200% text-only zoom", async () => {
-    await expectCardsFitAtDoubleTextSize("flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-Z03] Cards fit at 200% text-only zoom", async () => {
-    await expectCardsFitAtDoubleTextSize("media");
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-Z03] Cards fit at 200% text-only zoom", async () => {
-    await expectCardsFitAtDoubleTextSize("test");
-  });
-});
+}

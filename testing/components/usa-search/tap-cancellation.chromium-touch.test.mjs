@@ -72,22 +72,16 @@ describe("default variant", () => {
   });
 });
 
-describe("big variant", () => {
-  test("[SR-T02] A touch press submits nothing until release on the button", async () => {
-    await withDevicePage("big", (page) => expectReleaseDecides(page, false));
-  });
+for (const variant of ["big", "small"]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-T02] A touch press submits nothing until release on the button", async () => {
+      await withDevicePage(variant, (page) =>
+        expectReleaseDecides(page, false),
+      );
+    });
 
-  test("[SR-T02] Moving off the button before release cancels the submission", async () => {
-    await withDevicePage("big", (page) => expectReleaseDecides(page, true));
+    test("[SR-T02] Moving off the button before release cancels the submission", async () => {
+      await withDevicePage(variant, (page) => expectReleaseDecides(page, true));
+    });
   });
-});
-
-describe("small variant", () => {
-  test("[SR-T02] A touch press submits nothing until release on the button", async () => {
-    await withDevicePage("small", (page) => expectReleaseDecides(page, false));
-  });
-
-  test("[SR-T02] Moving off the button before release cancels the submission", async () => {
-    await withDevicePage("small", (page) => expectReleaseDecides(page, true));
-  });
-});
+}

@@ -25,46 +25,15 @@ async function expectFocusedBelowStickyHeader(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[CL-V08] The first line of each focused title link stays visible below the sticky header", async ({
-    page,
-    openCollection,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCollection("default", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page, "default");
+for (const shownVariant of ["default", "fancy-date", "media", "only-headers"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CL-V08] The first line of each focused title link stays visible below the sticky header", async ({
+      page,
+      openCollection,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openCollection(shownVariant, { layout: "sticky" });
+      await expectFocusedBelowStickyHeader(page, shownVariant);
+    });
   });
-});
-
-describe("fancy-date variant", () => {
-  test("[CL-V08] The first line of each focused title link stays visible below the sticky header", async ({
-    page,
-    openCollection,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCollection("fancy-date", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page, "fancy-date");
-  });
-});
-
-describe("media variant", () => {
-  test("[CL-V08] The first line of each focused title link stays visible below the sticky header", async ({
-    page,
-    openCollection,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCollection("media", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page, "media");
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-V08] The first line of each focused title link stays visible below the sticky header", async ({
-    page,
-    openCollection,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCollection("only-headers", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page, "only-headers");
-  });
-});
+}

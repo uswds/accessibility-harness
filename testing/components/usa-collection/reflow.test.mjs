@@ -40,74 +40,22 @@ async function expectTextSpacingKeepsTextReadable(page, variant) {
   await expectLongTitlesReflow(page, variant);
 }
 
-describe("default variant", () => {
-  test("[CL-R01] Long titles wrap inside the viewport at 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectLongTitlesReflow(page, "default");
-  });
+for (const shownVariant of ["default", "fancy-date", "media", "only-headers"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CL-R01] Long titles wrap inside the viewport at 320px", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectLongTitlesReflow(page, shownVariant);
+    });
 
-  test("[CL-R02] Text spacing keeps every title and item text readable at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectTextSpacingKeepsTextReadable(page, "default");
+    test("[CL-R02] Text spacing keeps every title and item text readable at 1280px and 320px", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectTextSpacingKeepsTextReadable(page, shownVariant);
+    });
   });
-});
-
-describe("fancy-date variant", () => {
-  test("[CL-R01] Long titles wrap inside the viewport at 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("fancy-date");
-    await expectLongTitlesReflow(page, "fancy-date");
-  });
-
-  test("[CL-R02] Text spacing keeps every title and item text readable at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("fancy-date");
-    await expectTextSpacingKeepsTextReadable(page, "fancy-date");
-  });
-});
-
-describe("media variant", () => {
-  test("[CL-R01] Long titles wrap inside the viewport at 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("media");
-    await expectLongTitlesReflow(page, "media");
-  });
-
-  test("[CL-R02] Text spacing keeps every title and item text readable at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("media");
-    await expectTextSpacingKeepsTextReadable(page, "media");
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-R01] Long titles wrap inside the viewport at 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectLongTitlesReflow(page, "only-headers");
-  });
-
-  test("[CL-R02] Text spacing keeps every title and item text readable at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectTextSpacingKeepsTextReadable(page, "only-headers");
-  });
-});
+}

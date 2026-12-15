@@ -8,35 +8,23 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "tile",
+  "disabled",
+  "aria-disabled",
+  "indeterminate",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("tile"));
-  });
-
-  test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "tile");
-  });
-});
-
-describe("disabled variant", () => {
-  test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("disabled"));
-  });
-
-  test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
-  });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
@@ -48,16 +36,6 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("aria-disabled"));
-  });
-
-  test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
     await expectValidMarkup(await rawMarkupFor("aria-disabled-tile"));
@@ -65,16 +43,6 @@ describe("aria-disabled tile variant", () => {
 
   test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "aria-disabled-tile");
-  });
-});
-
-describe("indeterminate variant", () => {
-  test("[CB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("indeterminate"));
-  });
-
-  test("[CB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "indeterminate");
   });
 });
 

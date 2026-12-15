@@ -51,59 +51,25 @@ async function openNarrow(page, openModal, name, { spacing, style } = {}) {
   await waitForPaint(page);
 }
 
-describe("default variant", () => {
-  test("[MD-R01] The dialog fits at 320px and still closes by keyboard", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "default");
-    await expectReflowed(page, blockCounts.shipped);
-  });
+for (const variant of ["default", "large", "forced-action"]) {
+  describe(`${variant} variant`, () => {
+    test("[MD-R01] The dialog fits at 320px and still closes by keyboard", async ({
+      page,
+      openModal,
+    }) => {
+      await openNarrow(page, openModal, variant);
+      await expectReflowed(page, blockCounts.shipped);
+    });
 
-  test("[MD-R02] Text spacing keeps the dialog readable and closable by keyboard at 320px", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "default", { spacing: true });
-    await expectReflowed(page, blockCounts.shipped);
+    test("[MD-R02] Text spacing keeps the dialog readable and closable by keyboard at 320px", async ({
+      page,
+      openModal,
+    }) => {
+      await openNarrow(page, openModal, variant, { spacing: true });
+      await expectReflowed(page, blockCounts.shipped);
+    });
   });
-});
-
-describe("large variant", () => {
-  test("[MD-R01] The dialog fits at 320px and still closes by keyboard", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "large");
-    await expectReflowed(page, blockCounts.shipped);
-  });
-
-  test("[MD-R02] Text spacing keeps the dialog readable and closable by keyboard at 320px", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "large", { spacing: true });
-    await expectReflowed(page, blockCounts.shipped);
-  });
-});
-
-describe("forced-action variant", () => {
-  test("[MD-R01] The dialog fits at 320px and still closes by keyboard", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "forced-action");
-    await expectReflowed(page, blockCounts.shipped);
-  });
-
-  test("[MD-R02] Text spacing keeps the dialog readable and closable by keyboard at 320px", async ({
-    page,
-    openModal,
-  }) => {
-    await openNarrow(page, openModal, "forced-action", { spacing: true });
-    await expectReflowed(page, blockCounts.shipped);
-  });
-});
+}
 
 describe("nested-form variant", () => {
   test("[MD-R01] The labels, hint, fields and actions fit at 320px and the dialog still closes by keyboard", async ({

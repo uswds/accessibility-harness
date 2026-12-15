@@ -63,45 +63,17 @@ describe("specific variant", () => {
   });
 });
 
-describe("wildcard variant", () => {
-  test("[FI-A01] Axe reports no violations", async ({
-    page,
-    openFileInput,
-  }) => {
-    await openFileInput("wildcard");
-    await expectNoAxeViolations(page);
+for (const variant of ["wildcard", "error", "disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[FI-A01] Axe reports no violations", async ({
+      page,
+      openFileInput,
+    }) => {
+      await openFileInput(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("error variant", () => {
-  test("[FI-A01] Axe reports no violations", async ({
-    page,
-    openFileInput,
-  }) => {
-    await openFileInput("error");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("disabled variant", () => {
-  test("[FI-A01] Axe reports no violations", async ({
-    page,
-    openFileInput,
-  }) => {
-    await openFileInput("disabled");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[FI-A01] Axe reports no violations", async ({
-    page,
-    openFileInput,
-  }) => {
-    await openFileInput("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[FI-A01] Axe reports no violations after one input rejects a file", async ({

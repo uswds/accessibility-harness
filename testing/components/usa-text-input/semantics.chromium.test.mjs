@@ -44,22 +44,14 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[TI-S07] The engine tree marks both fields disabled", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("disabled");
-    await expectEngineDisabled(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[TI-S07] The engine tree marks both fields disabled", async ({
+      page,
+      openTextInput,
+    }) => {
+      await openTextInput(variant);
+      await expectEngineDisabled(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TI-S07] The engine tree marks both fields disabled", async ({
-    page,
-    openTextInput,
-  }) => {
-    await openTextInput("aria-disabled");
-    await expectEngineDisabled(page);
-  });
-});
+}

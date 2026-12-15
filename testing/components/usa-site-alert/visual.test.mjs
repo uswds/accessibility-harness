@@ -229,70 +229,76 @@ describe("info variant", () => {
   );
 });
 
-describe("emergency variant", () => {
-  test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectFocusPaintedOnEveryLink(page, "emergency");
+for (const shownVariant of [
+  "emergency",
+  "emergency-no-header",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectFocusPaintedOnEveryLink(page, shownVariant);
+    });
+
+    /**
+     * Scenario: at 1280px and at 320px, Tab through every link and sample the
+     * colors on both sides of each focus ring.
+     * Expected: each ring has at least 3:1 contrast with the dark orange fill
+     * of the site alert around and under the link.
+     */
+    test(
+      "[SA-V02] Focus rings have at least 3:1 contrast with their surroundings",
+      { tags: ["SA-LINK-FOCUS-CONTRAST"] },
+      async ({ page, openSiteAlert }) => {
+        await openSiteAlert(shownVariant);
+        await expectFocusRingContrastOnEveryLink(page, shownVariant);
+      },
+    );
+
+    test("[SA-V03] Heading, message and link text has at least 4.5:1 contrast idle and hovered", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectMessageTextContrast(page, shownVariant);
+    });
+
+    test("[SA-V04] Links are underlined idle and hovered", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectLinksUnderlined(page, shownVariant);
+    });
+
+    test("[SA-V05] The status icon has at least 3:1 contrast at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectIconContrast(page);
+    });
+
+    /**
+     * Scenario: with forced colors emulated, hide the emergency icon and compare
+     * the pixels.
+     * Expected: forced colors apply and the icon stays painted with at least
+     * 3:1 contrast against the alert behind it.
+     */
+    test(
+      "[SA-V06] Forced colors keep the status icon visible",
+      { tags: ["SA-ICON-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
+      async ({ page, openSiteAlert }) => {
+        await page.emulateMedia({ forcedColors: "active" });
+        await openSiteAlert(shownVariant);
+        await expectForcedColorsIconVisible(page);
+      },
+    );
   });
-
-  /**
-   * Scenario: at 1280px and at 320px, Tab through every link and sample the
-   * colors on both sides of each focus ring.
-   * Expected: each ring has at least 3:1 contrast with the dark orange fill
-   * of the site alert around and under the link.
-   */
-  test(
-    "[SA-V02] Focus rings have at least 3:1 contrast with their surroundings",
-    { tags: ["SA-LINK-FOCUS-CONTRAST"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency");
-      await expectFocusRingContrastOnEveryLink(page, "emergency");
-    },
-  );
-
-  test("[SA-V03] Heading, message and link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectMessageTextContrast(page, "emergency");
-  });
-
-  test("[SA-V04] Links are underlined idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectLinksUnderlined(page, "emergency");
-  });
-
-  test("[SA-V05] The status icon has at least 3:1 contrast at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectIconContrast(page);
-  });
-
-  /**
-   * Scenario: with forced colors emulated, hide the emergency icon and compare
-   * the pixels.
-   * Expected: forced colors apply and the icon stays painted with at least
-   * 3:1 contrast against the alert behind it.
-   */
-  test(
-    "[SA-V06] Forced colors keep the status icon visible",
-    { tags: ["SA-ICON-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openSiteAlert }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openSiteAlert("emergency");
-      await expectForcedColorsIconVisible(page);
-    },
-  );
-});
+}
 
 describe("emergency-list variant", () => {
   test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
@@ -375,71 +381,6 @@ describe("emergency-list variant", () => {
   );
 });
 
-describe("emergency-no-header variant", () => {
-  test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectFocusPaintedOnEveryLink(page, "emergency-no-header");
-  });
-
-  /**
-   * Scenario: at 1280px and at 320px, Tab through every link and sample the
-   * colors on both sides of each focus ring.
-   * Expected: each ring has at least 3:1 contrast with the dark orange fill
-   * of the site alert around and under the link.
-   */
-  test(
-    "[SA-V02] Focus rings have at least 3:1 contrast with their surroundings",
-    { tags: ["SA-LINK-FOCUS-CONTRAST"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-no-header");
-      await expectFocusRingContrastOnEveryLink(page, "emergency-no-header");
-    },
-  );
-
-  test("[SA-V03] Heading, message and link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectMessageTextContrast(page, "emergency-no-header");
-  });
-
-  test("[SA-V04] Links are underlined idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectLinksUnderlined(page, "emergency-no-header");
-  });
-
-  test("[SA-V05] The status icon has at least 3:1 contrast at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectIconContrast(page);
-  });
-
-  /**
-   * Scenario: with forced colors emulated, hide the emergency icon and compare
-   * the pixels.
-   * Expected: forced colors apply and the icon stays painted with at least
-   * 3:1 contrast against the alert behind it.
-   */
-  test(
-    "[SA-V06] Forced colors keep the status icon visible",
-    { tags: ["SA-ICON-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openSiteAlert }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openSiteAlert("emergency-no-header");
-      await expectForcedColorsIconVisible(page);
-    },
-  );
-});
-
 describe("emergency-no-icon variant", () => {
   test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
     page,
@@ -479,69 +420,4 @@ describe("emergency-no-icon variant", () => {
     await openSiteAlert("emergency-no-icon");
     await expectLinksUnderlined(page, "emergency-no-icon");
   });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-V01] Keyboard focus paints a ring on every link at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectFocusPaintedOnEveryLink(page, "emergency-slim");
-  });
-
-  /**
-   * Scenario: at 1280px and at 320px, Tab through every link and sample the
-   * colors on both sides of each focus ring.
-   * Expected: each ring has at least 3:1 contrast with the dark orange fill
-   * of the site alert around and under the link.
-   */
-  test(
-    "[SA-V02] Focus rings have at least 3:1 contrast with their surroundings",
-    { tags: ["SA-LINK-FOCUS-CONTRAST"] },
-    async ({ page, openSiteAlert }) => {
-      await openSiteAlert("emergency-slim");
-      await expectFocusRingContrastOnEveryLink(page, "emergency-slim");
-    },
-  );
-
-  test("[SA-V03] Heading, message and link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectMessageTextContrast(page, "emergency-slim");
-  });
-
-  test("[SA-V04] Links are underlined idle and hovered", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectLinksUnderlined(page, "emergency-slim");
-  });
-
-  test("[SA-V05] The status icon has at least 3:1 contrast at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectIconContrast(page);
-  });
-
-  /**
-   * Scenario: with forced colors emulated, hide the emergency icon and compare
-   * the pixels.
-   * Expected: forced colors apply and the icon stays painted with at least
-   * 3:1 contrast against the alert behind it.
-   */
-  test(
-    "[SA-V06] Forced colors keep the status icon visible",
-    { tags: ["SA-ICON-FORCED-COLORS", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openSiteAlert }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openSiteAlert("emergency-slim");
-      await expectForcedColorsIconVisible(page);
-    },
-  );
 });

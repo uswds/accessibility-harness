@@ -124,22 +124,14 @@ async function expectMoveOutsideCancels({
   expect(await page.locator('input[type="radio"]:checked').count()).toBe(1);
 }
 
-describe("default variant", () => {
-  test("[RB-T03] Press leaves the radio unselected and release inside selects it exclusively", async () => {
-    await withTouchPage("default", expectReleaseInsideSelects);
-  });
+for (const shownVariant of ["default", "tile"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[RB-T03] Press leaves the radio unselected and release inside selects it exclusively", async () => {
+      await withTouchPage(shownVariant, expectReleaseInsideSelects);
+    });
 
-  test("[RB-T03] Moving off the label before release cancels selection", async () => {
-    await withTouchPage("default", expectMoveOutsideCancels);
+    test("[RB-T03] Moving off the label before release cancels selection", async () => {
+      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-T03] Press leaves the radio unselected and release inside selects it exclusively", async () => {
-    await withTouchPage("tile", expectReleaseInsideSelects);
-  });
-
-  test("[RB-T03] Moving off the label before release cancels selection", async () => {
-    await withTouchPage("tile", expectMoveOutsideCancels);
-  });
-});
+}

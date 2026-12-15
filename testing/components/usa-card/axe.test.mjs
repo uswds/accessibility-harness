@@ -15,42 +15,14 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[CD-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of ["default", "flag", "media", "test"]) {
+  describe(`${variant} variant`, () => {
+    test("[CD-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}

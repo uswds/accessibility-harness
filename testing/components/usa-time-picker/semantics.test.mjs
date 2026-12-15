@@ -182,38 +182,22 @@ describe("limits configuration", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[TP-S01] Input and icon buttons expose names and roles", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("disabled");
-    await expectNamesAndRoles(page, labels);
-  });
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[TP-S01] Input and icon buttons expose names and roles", async ({
+      page,
+      openTimePicker,
+    }) => {
+      await openTimePicker(variant);
+      await expectNamesAndRoles(page, labels);
+    });
 
-  test("[TP-S05] Input and buttons are exposed as disabled", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("disabled");
-    await expectUnavailable(page, "disabled");
+    test("[TP-S05] Input and buttons are exposed as disabled", async ({
+      page,
+      openTimePicker,
+    }) => {
+      await openTimePicker(variant);
+      await expectUnavailable(page, variant);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TP-S01] Input and icon buttons expose names and roles", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("aria-disabled");
-    await expectNamesAndRoles(page, labels);
-  });
-
-  test("[TP-S05] Input and buttons are exposed as disabled", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("aria-disabled");
-    await expectUnavailable(page, "aria-disabled");
-  });
-});
+}

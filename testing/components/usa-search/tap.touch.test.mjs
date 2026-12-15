@@ -56,20 +56,10 @@ async function expectTapsFocusAndSubmit(page) {
   ]);
 }
 
-describe("default variant", () => {
-  test("[SR-T01] A tap focuses the field and a tap on the button submits the query once", async () => {
-    await withDevicePage("default", expectTapsFocusAndSubmit);
+for (const variant of ["default", "big", "small"]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-T01] A tap focuses the field and a tap on the button submits the query once", async () => {
+      await withDevicePage(variant, expectTapsFocusAndSubmit);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-T01] A tap focuses the field and a tap on the button submits the query once", async () => {
-    await withDevicePage("big", expectTapsFocusAndSubmit);
-  });
-});
-
-describe("small variant", () => {
-  test("[SR-T01] A tap focuses the field and a tap on the button submits the query once", async () => {
-    await withDevicePage("small", expectTapsFocusAndSubmit);
-  });
-});
+}

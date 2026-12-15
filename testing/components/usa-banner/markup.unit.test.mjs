@@ -84,101 +84,31 @@ function lockNameProblems(html) {
   }
 }
 
-describe("default variant", () => {
-  test("[BN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "default-spanish", "mil", "mil-spanish"]) {
+  describe(`${variant} variant`, () => {
+    test("[BN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[BN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
-  });
+    test("[BN-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
 
-  test("[BN-M02] The button controls the one guidance that directly follows its header", async () => {
-    expect(
-      guidanceReferenceProblems(await rawMarkupFor("default")),
-      "Guidance reference problems",
-    ).toEqual([]);
-  });
+    test("[BN-M02] The button controls the one guidance that directly follows its header", async () => {
+      expect(
+        guidanceReferenceProblems(await rawMarkupFor(variant)),
+        "Guidance reference problems",
+      ).toEqual([]);
+    });
 
-  test("[BN-M03] The lock icon takes its name from its own desc", async () => {
-    expect(
-      lockNameProblems(await rawMarkupFor("default")),
-      "Lock name problems",
-    ).toEqual([]);
+    test("[BN-M03] The lock icon takes its name from its own desc", async () => {
+      expect(
+        lockNameProblems(await rawMarkupFor(variant)),
+        "Lock name problems",
+      ).toEqual([]);
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  test("[BN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default-spanish"));
-  });
-
-  test("[BN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default-spanish");
-  });
-
-  test("[BN-M02] The button controls the one guidance that directly follows its header", async () => {
-    expect(
-      guidanceReferenceProblems(await rawMarkupFor("default-spanish")),
-      "Guidance reference problems",
-    ).toEqual([]);
-  });
-
-  test("[BN-M03] The lock icon takes its name from its own desc", async () => {
-    expect(
-      lockNameProblems(await rawMarkupFor("default-spanish")),
-      "Lock name problems",
-    ).toEqual([]);
-  });
-});
-
-describe("mil variant", () => {
-  test("[BN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("mil"));
-  });
-
-  test("[BN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "mil");
-  });
-
-  test("[BN-M02] The button controls the one guidance that directly follows its header", async () => {
-    expect(
-      guidanceReferenceProblems(await rawMarkupFor("mil")),
-      "Guidance reference problems",
-    ).toEqual([]);
-  });
-
-  test("[BN-M03] The lock icon takes its name from its own desc", async () => {
-    expect(
-      lockNameProblems(await rawMarkupFor("mil")),
-      "Lock name problems",
-    ).toEqual([]);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("mil-spanish"));
-  });
-
-  test("[BN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "mil-spanish");
-  });
-
-  test("[BN-M02] The button controls the one guidance that directly follows its header", async () => {
-    expect(
-      guidanceReferenceProblems(await rawMarkupFor("mil-spanish")),
-      "Guidance reference problems",
-    ).toEqual([]);
-  });
-
-  test("[BN-M03] The lock icon takes its name from its own desc", async () => {
-    expect(
-      lockNameProblems(await rawMarkupFor("mil-spanish")),
-      "Lock name problems",
-    ).toEqual([]);
-  });
-});
+}
 
 /** The .gov and .mil banners on one page, as a page of examples shows them. */
 describe("consumer two banners example", () => {

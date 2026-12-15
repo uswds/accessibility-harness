@@ -22,25 +22,17 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[MM-A01] Axe reports no violations", async ({
-    page,
-    openMemorableDate,
-  }) => {
-    await openMemorableDate("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[MM-A01] Axe reports no violations", async ({
+      page,
+      openMemorableDate,
+    }) => {
+      await openMemorableDate(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[MM-A01] Axe reports no violations", async ({
-    page,
-    openMemorableDate,
-  }) => {
-    await openMemorableDate("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer sticky header example", () => {
   test("[MM-A01] Axe reports no violations", async ({

@@ -33,156 +33,83 @@ async function withTouchPage(variant, run) {
 
 const isCheckedByValue = (page, value) =>
   page.locator(`input[value="${value}"]`).isChecked();
-describe("default variant", () => {
-  test("[CB-T01] Press leaves the checkbox unchecked and release inside toggles it", async () => {
-    await withTouchPage(
-      "default",
-      async ({ page, input, point, touches, touch }) => {
-        const id = await input.getAttribute("id");
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchStart", point);
-        await expect
-          .poll(() => touches.events())
-          .toEqual([
-            {
-              type: "touchstart",
-              trusted: true,
-              count: 1,
-              target: id,
-              ...point,
-            },
-          ]);
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchEnd");
-        await expect.poll(() => input.isChecked()).toBe(true);
-        await expect.poll(() => touches.count()).toBe(2);
-        expect((await touches.events())[1]).toMatchObject({
-          type: "touchend",
-          trusted: true,
-          count: 0,
-          target: id,
-        });
-        expect(await isCheckedByValue(page, "sojourner-truth")).toBe(true);
-        expect(await isCheckedByValue(page, "booker-t-washington")).toBe(false);
-      },
-    );
-  });
+for (const shownVariant of ["default", "tile"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CB-T01] Press leaves the checkbox unchecked and release inside toggles it", async () => {
+      await withTouchPage(
+        shownVariant,
+        async ({ page, input, point, touches, touch }) => {
+          const id = await input.getAttribute("id");
+          expect(await input.isChecked()).toBe(false);
+          await touch("touchStart", point);
+          await expect
+            .poll(() => touches.events())
+            .toEqual([
+              {
+                type: "touchstart",
+                trusted: true,
+                count: 1,
+                target: id,
+                ...point,
+              },
+            ]);
+          expect(await input.isChecked()).toBe(false);
+          await touch("touchEnd");
+          await expect.poll(() => input.isChecked()).toBe(true);
+          await expect.poll(() => touches.count()).toBe(2);
+          expect((await touches.events())[1]).toMatchObject({
+            type: "touchend",
+            trusted: true,
+            count: 0,
+            target: id,
+          });
+          expect(await isCheckedByValue(page, "sojourner-truth")).toBe(true);
+          expect(await isCheckedByValue(page, "booker-t-washington")).toBe(
+            false,
+          );
+        },
+      );
+    });
 
-  test("[CB-T02] Moving off the label before release cancels activation", async () => {
-    await withTouchPage(
-      "default",
-      async ({ page, input, point, touches, touch }) => {
-        const id = await input.getAttribute("id");
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchStart", point);
-        await expect.poll(() => touches.count()).toBe(1);
-        expect(await input.isChecked()).toBe(false);
-        const outside = await pointOutside(page, point, "label");
-        await touch("touchMove", outside);
-        await expect.poll(() => touches.count()).toBe(2);
-        const events = await touches.events();
-        expect(events[0]).toMatchObject({
-          type: "touchstart",
-          trusted: true,
-          count: 1,
-          target: id,
-        });
-        expect(events[1]).toMatchObject({
-          type: "touchmove",
-          trusted: true,
-          count: 1,
-          x: outside.x,
-          y: outside.y,
-        });
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchEnd");
-        await expect.poll(() => touches.count()).toBe(3);
-        expect((await touches.events())[2]).toMatchObject({
-          type: "touchend",
-          trusted: true,
-          count: 0,
-          target: id,
-        });
-        await nextFrames(page);
-        expect(await input.isChecked()).toBe(false);
-      },
-    );
+    test("[CB-T02] Moving off the label before release cancels activation", async () => {
+      await withTouchPage(
+        shownVariant,
+        async ({ page, input, point, touches, touch }) => {
+          const id = await input.getAttribute("id");
+          expect(await input.isChecked()).toBe(false);
+          await touch("touchStart", point);
+          await expect.poll(() => touches.count()).toBe(1);
+          expect(await input.isChecked()).toBe(false);
+          const outside = await pointOutside(page, point, "label");
+          await touch("touchMove", outside);
+          await expect.poll(() => touches.count()).toBe(2);
+          const events = await touches.events();
+          expect(events[0]).toMatchObject({
+            type: "touchstart",
+            trusted: true,
+            count: 1,
+            target: id,
+          });
+          expect(events[1]).toMatchObject({
+            type: "touchmove",
+            trusted: true,
+            count: 1,
+            x: outside.x,
+            y: outside.y,
+          });
+          expect(await input.isChecked()).toBe(false);
+          await touch("touchEnd");
+          await expect.poll(() => touches.count()).toBe(3);
+          expect((await touches.events())[2]).toMatchObject({
+            type: "touchend",
+            trusted: true,
+            count: 0,
+            target: id,
+          });
+          await nextFrames(page);
+          expect(await input.isChecked()).toBe(false);
+        },
+      );
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-T01] Press leaves the checkbox unchecked and release inside toggles it", async () => {
-    await withTouchPage(
-      "tile",
-      async ({ page, input, point, touches, touch }) => {
-        const id = await input.getAttribute("id");
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchStart", point);
-        await expect
-          .poll(() => touches.events())
-          .toEqual([
-            {
-              type: "touchstart",
-              trusted: true,
-              count: 1,
-              target: id,
-              ...point,
-            },
-          ]);
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchEnd");
-        await expect.poll(() => input.isChecked()).toBe(true);
-        await expect.poll(() => touches.count()).toBe(2);
-        expect((await touches.events())[1]).toMatchObject({
-          type: "touchend",
-          trusted: true,
-          count: 0,
-          target: id,
-        });
-        expect(await isCheckedByValue(page, "sojourner-truth")).toBe(true);
-        expect(await isCheckedByValue(page, "booker-t-washington")).toBe(false);
-      },
-    );
-  });
-
-  test("[CB-T02] Moving off the label before release cancels activation", async () => {
-    await withTouchPage(
-      "tile",
-      async ({ page, input, point, touches, touch }) => {
-        const id = await input.getAttribute("id");
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchStart", point);
-        await expect.poll(() => touches.count()).toBe(1);
-        expect(await input.isChecked()).toBe(false);
-        const outside = await pointOutside(page, point, "label");
-        await touch("touchMove", outside);
-        await expect.poll(() => touches.count()).toBe(2);
-        const events = await touches.events();
-        expect(events[0]).toMatchObject({
-          type: "touchstart",
-          trusted: true,
-          count: 1,
-          target: id,
-        });
-        expect(events[1]).toMatchObject({
-          type: "touchmove",
-          trusted: true,
-          count: 1,
-          x: outside.x,
-          y: outside.y,
-        });
-        expect(await input.isChecked()).toBe(false);
-        await touch("touchEnd");
-        await expect.poll(() => touches.count()).toBe(3);
-        expect((await touches.events())[2]).toMatchObject({
-          type: "touchend",
-          trusted: true,
-          count: 0,
-          target: id,
-        });
-        await nextFrames(page);
-        expect(await input.isChecked()).toBe(false);
-      },
-    );
-  });
-});
+}

@@ -146,131 +146,33 @@ async function expectOverflowNamesInOwnLanguage(page) {
   );
 }
 
-describe("default variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectNamedListTree(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "unbounded",
+  "buttons",
+  "spanish",
+  "spanish-unbounded",
+  "test",
+  "test-elements",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectNamedListTree(page, shownVariant);
+    });
 
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectCurrentPageExposed(page, "default");
+    test("[PG-S02] Only the current page carries aria-current", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectCurrentPageExposed(page, shownVariant);
+    });
   });
-});
-
-describe("unbounded variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectNamedListTree(page, "unbounded");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectCurrentPageExposed(page, "unbounded");
-  });
-});
-
-describe("buttons variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectNamedListTree(page, "buttons");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectCurrentPageExposed(page, "buttons");
-  });
-});
-
-describe("spanish variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectNamedListTree(page, "spanish");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectCurrentPageExposed(page, "spanish");
-  });
-});
-
-describe("spanish-unbounded variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectNamedListTree(page, "spanish-unbounded");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectCurrentPageExposed(page, "spanish-unbounded");
-  });
-});
-
-describe("test variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectNamedListTree(page, "test");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectCurrentPageExposed(page, "test");
-  });
-});
-
-describe("test-elements variant", () => {
-  test("[PG-S01] The navigation landmark holds the pages as a named list", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectNamedListTree(page, "test-elements");
-  });
-
-  test("[PG-S02] Only the current page carries aria-current", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectCurrentPageExposed(page, "test-elements");
-  });
-});
+}
 
 describe("consumer spanish wrapper example", () => {
   test("[PG-S01] The navigation landmark holds the pages as a named list", async ({

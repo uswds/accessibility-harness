@@ -33,32 +33,16 @@ async function expectSourceOrderWithoutCss(page, openModal, variant) {
   ]);
 }
 
-describe("default variant", () => {
-  test("[MD-O01] Heading, prose and actions stay visible real text in reading order without CSS", async ({
-    page,
-    openModal,
-  }) => {
-    await expectSourceOrderWithoutCss(page, openModal, "default");
+for (const shownVariant of ["default", "large", "forced-action"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[MD-O01] Heading, prose and actions stay visible real text in reading order without CSS", async ({
+      page,
+      openModal,
+    }) => {
+      await expectSourceOrderWithoutCss(page, openModal, shownVariant);
+    });
   });
-});
-
-describe("large variant", () => {
-  test("[MD-O01] Heading, prose and actions stay visible real text in reading order without CSS", async ({
-    page,
-    openModal,
-  }) => {
-    await expectSourceOrderWithoutCss(page, openModal, "large");
-  });
-});
-
-describe("forced-action variant", () => {
-  test("[MD-O01] Heading, prose and actions stay visible real text in reading order without CSS", async ({
-    page,
-    openModal,
-  }) => {
-    await expectSourceOrderWithoutCss(page, openModal, "forced-action");
-  });
-});
+}
 
 describe("nested-form variant", () => {
   test("[MD-O01] Heading, prose, form fields and actions stay visible real text in reading order without CSS", async ({

@@ -25,26 +25,14 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[SL-A01] Axe reports no violations", async ({ page, openSelect }) => {
-    await openSelect("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled", "multiple"]) {
+  describe(`${variant} variant`, () => {
+    test("[SL-A01] Axe reports no violations", async ({ page, openSelect }) => {
+      await openSelect(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[SL-A01] Axe reports no violations", async ({ page, openSelect }) => {
-    await openSelect("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("multiple variant", () => {
-  test("[SL-A01] Axe reports no violations", async ({ page, openSelect }) => {
-    await openSelect("multiple");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer sticky header example", () => {
   test("[SL-A02] Axe reports no violations", async ({ page, openSelect }) => {

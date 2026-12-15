@@ -250,42 +250,26 @@ describe("nested variant", () => {
   });
 });
 
-describe("disabled configuration", () => {
-  test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("disabled");
-    await expectDisabledStatesExposed(page, 1);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} configuration`, () => {
+    test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectDisabledStatesExposed(page, 1);
+    });
   });
-});
+}
 
-describe("aria-disabled configuration", () => {
-  test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("aria-disabled");
-    await expectDisabledStatesExposed(page, 1);
+for (const variant of ["segmented-disabled", "segmented-aria-disabled"]) {
+  describe(`${variant} configuration`, () => {
+    test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectDisabledStatesExposed(page, 27);
+    });
   });
-});
-
-describe("segmented-disabled configuration", () => {
-  test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented-disabled");
-    await expectDisabledStatesExposed(page, 27);
-  });
-});
-
-describe("segmented-aria-disabled configuration", () => {
-  test("[BG-S03] Only disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented-aria-disabled");
-    await expectDisabledStatesExposed(page, 27);
-  });
-});
+}

@@ -22,35 +22,15 @@ async function expectEachFocusedButtonBelowStickyHeader(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[BT-V07] Each focused button stays visible below the sticky header", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openButton("default", { layout: "sticky" });
-    await expectEachFocusedButtonBelowStickyHeader(page);
+for (const variant of ["default", "unstyled", "links"]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-V07] Each focused button stays visible below the sticky header", async ({
+      page,
+      openButton,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openButton(variant, { layout: "sticky" });
+      await expectEachFocusedButtonBelowStickyHeader(page);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-V07] Each focused button stays visible below the sticky header", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openButton("unstyled", { layout: "sticky" });
-    await expectEachFocusedButtonBelowStickyHeader(page);
-  });
-});
-
-describe("links variant", () => {
-  test("[BT-V07] Each focused button stays visible below the sticky header", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openButton("links", { layout: "sticky" });
-    await expectEachFocusedButtonBelowStickyHeader(page);
-  });
-});
+}

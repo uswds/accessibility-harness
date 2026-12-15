@@ -64,90 +64,24 @@ async function expectNamesDescribePurpose(page, variant) {
   ).toBe(words.usagovText);
 }
 
-describe("default variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("default");
-      await expectNamesDescribePurpose(page, "default");
-    },
-  );
-});
-
-describe("default-spanish variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("default-spanish");
-      await expectNamesDescribePurpose(page, "default-spanish");
-    },
-  );
-});
-
-describe("multiple-logos variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("multiple-logos");
-      await expectNamesDescribePurpose(page, "multiple-logos");
-    },
-  );
-});
-
-describe("multiple-logos-spanish variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("multiple-logos-spanish");
-      await expectNamesDescribePurpose(page, "multiple-logos-spanish");
-    },
-  );
-});
-
-describe("no-logos variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("no-logos");
-      await expectNamesDescribePurpose(page, "no-logos");
-    },
-  );
-});
-
-describe("no-logos-spanish variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("no-logos-spanish");
-      await expectNamesDescribePurpose(page, "no-logos-spanish");
-    },
-  );
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("taxpayer-disclaimer");
-      await expectNamesDescribePurpose(page, "taxpayer-disclaimer");
-    },
-  );
-});
-
-describe("taxpayer-disclaimer-spanish variant", () => {
-  test(
-    "[ID-C01] The region, navigation and link names describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("taxpayer-disclaimer-spanish");
-      await expectNamesDescribePurpose(page, "taxpayer-disclaimer-spanish");
-    },
-  );
-});
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "multiple-logos",
+  "multiple-logos-spanish",
+  "no-logos",
+  "no-logos-spanish",
+  "taxpayer-disclaimer",
+  "taxpayer-disclaimer-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[ID-C01] The region, navigation and link names describe their purpose",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openIdentifier }) => {
+        await openIdentifier(shownVariant);
+        await expectNamesDescribePurpose(page, shownVariant);
+      },
+    );
+  });
+}

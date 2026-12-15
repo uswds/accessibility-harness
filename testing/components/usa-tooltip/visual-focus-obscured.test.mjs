@@ -17,27 +17,18 @@ async function expectEachFocusedTriggerUncovered(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[TT-V05] Each focused trigger stays visible below the sticky header and its tooltip", async ({
-    page,
-    openTooltip,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openTooltip("default", { layout: "sticky" });
-    await expectEachFocusedTriggerUncovered(page, "default");
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-V05] Each focused trigger stays visible below the sticky header and its tooltip", async ({
+      page,
+      openTooltip,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openTooltip(shownVariant, { layout: "sticky" });
+      await expectEachFocusedTriggerUncovered(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-V05] Each focused trigger stays visible below the sticky header and its tooltip", async ({
-    page,
-    openTooltip,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openTooltip("utility", { layout: "sticky" });
-    await expectEachFocusedTriggerUncovered(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-V05] Each focused trigger stays visible below the sticky header and its tooltip", async ({

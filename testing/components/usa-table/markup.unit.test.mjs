@@ -114,61 +114,34 @@ async function expectHeaderStructure(variant) {
   ).toEqual([]);
 }
 
-describe("default variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const shownVariant of [
+  "default",
+  "borderless",
+  "striped",
+  "sticky-header",
+  "scrollable",
+  "scrollable-striped",
+  "scrollable-compact",
+  "scrollable-compact-striped",
+  "stacked",
+  "stacked-borderless",
+  "stacked-header",
+  "stacked-header-borderless",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(shownVariant));
+    });
 
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
-  });
+    test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, shownVariant);
+    });
 
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("default");
+    test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
+      await expectHeaderStructure(shownVariant);
+    });
   });
-});
-
-describe("borderless variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("borderless"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "borderless");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("borderless");
-  });
-});
-
-describe("striped variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("striped"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "striped");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("striped");
-  });
-});
-
-describe("sticky-header variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("sticky-header"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "sticky-header");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("sticky-header");
-  });
-});
+}
 
 describe("sortable variant", () => {
   test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
@@ -188,118 +161,6 @@ describe("sortable variant", () => {
       announcementRegionProblems(await rawMarkupFor("sortable")),
       "Announcement region problems",
     ).toEqual([]);
-  });
-});
-
-describe("scrollable variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("scrollable"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "scrollable");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("scrollable");
-  });
-});
-
-describe("scrollable-striped variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("scrollable-striped"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "scrollable-striped");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("scrollable-striped");
-  });
-});
-
-describe("scrollable-compact variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("scrollable-compact"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "scrollable-compact");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("scrollable-compact");
-  });
-});
-
-describe("scrollable-compact-striped variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("scrollable-compact-striped"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "scrollable-compact-striped");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("scrollable-compact-striped");
-  });
-});
-
-describe("stacked variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("stacked"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "stacked");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("stacked");
-  });
-});
-
-describe("stacked-borderless variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("stacked-borderless"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "stacked-borderless");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("stacked-borderless");
-  });
-});
-
-describe("stacked-header variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("stacked-header"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "stacked-header");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("stacked-header");
-  });
-});
-
-describe("stacked-header-borderless variant", () => {
-  test("[TB-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("stacked-header-borderless"));
-  });
-
-  test("[TB-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "stacked-header-borderless");
-  });
-
-  test("[TB-M02] Each table has a caption and every body cell has a column and row header", async () => {
-    await expectHeaderStructure("stacked-header-borderless");
   });
 });
 

@@ -71,35 +71,17 @@ async function expectReadingOrderMatchesLayout(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[HD-O01] Reading order matches the visual order", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectReadingOrderMatchesLayout(page, "default");
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-O01] Reading order matches the visual order", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectReadingOrderMatchesLayout(page, shownVariant);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-O01] Reading order matches the visual order", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("megamenu");
-    await expectReadingOrderMatchesLayout(page, "megamenu");
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-O01] Reading order matches the visual order", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectReadingOrderMatchesLayout(page, "extended");
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-O01] Reading order matches the visual order", async ({

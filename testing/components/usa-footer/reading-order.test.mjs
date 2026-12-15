@@ -49,32 +49,14 @@ async function expectReadingOrderMatchesLayout(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[FT-O01] Reading order matches the visual order at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectReadingOrderMatchesLayout(page);
+for (const variant of ["default", "big", "slim"]) {
+  describe(`${variant} variant`, () => {
+    test("[FT-O01] Reading order matches the visual order at 1280px and 320px", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(variant);
+      await expectReadingOrderMatchesLayout(page);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[FT-O01] Reading order matches the visual order at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await expectReadingOrderMatchesLayout(page);
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-O01] Reading order matches the visual order at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectReadingOrderMatchesLayout(page);
-  });
-});
+}

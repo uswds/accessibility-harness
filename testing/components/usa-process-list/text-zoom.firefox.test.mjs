@@ -62,17 +62,13 @@ async function expectStepsReadableAtDoubleTextSize(variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[PL-Z03] Steps and their numbers fit at 200% text-only zoom", async () => {
-    await expectStepsReadableAtDoubleTextSize("default");
+for (const shownVariant of ["default", "custom-sizing"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PL-Z03] Steps and their numbers fit at 200% text-only zoom", async () => {
+      await expectStepsReadableAtDoubleTextSize(shownVariant);
+    });
   });
-});
-
-describe("custom-sizing variant", () => {
-  test("[PL-Z03] Steps and their numbers fit at 200% text-only zoom", async () => {
-    await expectStepsReadableAtDoubleTextSize("custom-sizing");
-  });
-});
+}
 
 describe("no-text variant", () => {
   test("[PL-Z03] Step titles and their numbers fit at 200% text-only zoom", async () => {

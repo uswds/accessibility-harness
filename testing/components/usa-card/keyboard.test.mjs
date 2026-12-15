@@ -78,142 +78,39 @@ async function expectFocusKeepsContext(page, variant) {
   await expectNoContextChange(page, () => walkCards(page, variant));
 }
 
-describe("default variant", () => {
-  test("[CD-K01] Tab reaches the link in every card in order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-K01] Tab reaches the link in every card in order and then leaves", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[CD-K02] Shift+Tab reaches the link in every card in reverse order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[CD-K02] Shift+Tab reaches the link in every card in reverse order and then leaves", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[CD-K03] Enter activates each focused card link once", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectEnterActivates(page, "default");
-  });
+    test("[CD-K03] Enter activates each focused card link once", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectEnterActivates(page, shownVariant);
+    });
 
-  test("[CD-K04] Focusing each card link leaves the page context unchanged", async ({
-    page,
-    openCard,
-  }) => {
-    await observeWindowRequests(page);
-    await openCard("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[CD-K04] Focusing each card link leaves the page context unchanged", async ({
+      page,
+      openCard,
+    }) => {
+      await observeWindowRequests(page);
+      await openCard(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-K01] Tab reaches the link in every card in order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectTabOrder(page, "flag");
-  });
-
-  test("[CD-K02] Shift+Tab reaches the link in every card in reverse order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectReverseTabOrder(page, "flag");
-  });
-
-  test("[CD-K03] Enter activates each focused card link once", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectEnterActivates(page, "flag");
-  });
-
-  test("[CD-K04] Focusing each card link leaves the page context unchanged", async ({
-    page,
-    openCard,
-  }) => {
-    await observeWindowRequests(page);
-    await openCard("flag");
-    await expectFocusKeepsContext(page, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-K01] Tab reaches the link in every card in order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectTabOrder(page, "media");
-  });
-
-  test("[CD-K02] Shift+Tab reaches the link in every card in reverse order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectReverseTabOrder(page, "media");
-  });
-
-  test("[CD-K03] Enter activates each focused card link once", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectEnterActivates(page, "media");
-  });
-
-  test("[CD-K04] Focusing each card link leaves the page context unchanged", async ({
-    page,
-    openCard,
-  }) => {
-    await observeWindowRequests(page);
-    await openCard("media");
-    await expectFocusKeepsContext(page, "media");
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-K01] Tab reaches the link in every card in order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectTabOrder(page, "test");
-  });
-
-  test("[CD-K02] Shift+Tab reaches the link in every card in reverse order and then leaves", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectReverseTabOrder(page, "test");
-  });
-
-  test("[CD-K03] Enter activates each focused card link once", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectEnterActivates(page, "test");
-  });
-
-  test("[CD-K04] Focusing each card link leaves the page context unchanged", async ({
-    page,
-    openCard,
-  }) => {
-    await observeWindowRequests(page);
-    await openCard("test");
-    await expectFocusKeepsContext(page, "test");
-  });
-});
+}

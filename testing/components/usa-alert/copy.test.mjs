@@ -35,57 +35,21 @@ async function expectHeadingNamesType(page, variant) {
   ).toBe(typeWords[type]);
 }
 
-describe("emergency variant", () => {
-  test(
-    "[AL-C01] The heading names its alert type first",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openAlert }) => {
-      await openAlert("emergency");
-      await expectHeadingNamesType(page, "emergency");
-    },
-  );
-});
-
-describe("error variant", () => {
-  test(
-    "[AL-C01] The heading names its alert type first",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openAlert }) => {
-      await openAlert("error");
-      await expectHeadingNamesType(page, "error");
-    },
-  );
-});
-
-describe("info variant", () => {
-  test(
-    "[AL-C01] The heading names its alert type first",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openAlert }) => {
-      await openAlert("info");
-      await expectHeadingNamesType(page, "info");
-    },
-  );
-});
-
-describe("success variant", () => {
-  test(
-    "[AL-C01] The heading names its alert type first",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openAlert }) => {
-      await openAlert("success");
-      await expectHeadingNamesType(page, "success");
-    },
-  );
-});
-
-describe("warning variant", () => {
-  test(
-    "[AL-C01] The heading names its alert type first",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openAlert }) => {
-      await openAlert("warning");
-      await expectHeadingNamesType(page, "warning");
-    },
-  );
-});
+for (const shownVariant of [
+  "emergency",
+  "error",
+  "info",
+  "success",
+  "warning",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[AL-C01] The heading names its alert type first",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openAlert }) => {
+        await openAlert(shownVariant);
+        await expectHeadingNamesType(page, shownVariant);
+      },
+    );
+  });
+}

@@ -34,25 +34,17 @@ async function expectTextSpacingKeepsAccordionUsable(page) {
   await expectLongTitlesFitAndToggle(page);
 }
 
-describe("default variant", () => {
-  test("[AC-R02] Text spacing keeps titles, panels and toggling usable", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("default");
-    await expectTextSpacingKeepsAccordionUsable(page);
+for (const variant of ["default", "icon-end"]) {
+  describe(`${variant} variant`, () => {
+    test("[AC-R02] Text spacing keeps titles, panels and toggling usable", async ({
+      page,
+      openAccordion,
+    }) => {
+      await openAccordion(variant);
+      await expectTextSpacingKeepsAccordionUsable(page);
+    });
   });
-});
-
-describe("icon-end variant", () => {
-  test("[AC-R02] Text spacing keeps titles, panels and toggling usable", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("icon-end");
-    await expectTextSpacingKeepsAccordionUsable(page);
-  });
-});
+}
 
 describe("consumer long title example", () => {
   test("[AC-R01] Long titles wrap clear of the icon at 320px", async ({

@@ -15,72 +15,22 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}

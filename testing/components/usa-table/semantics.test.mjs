@@ -317,25 +317,17 @@ describe("scrollable variant", () => {
   );
 });
 
-describe("stacked variant", () => {
-  test("[TB-S07] Each stacked cell name starts with its column label", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked");
-    await expectStackedCellsLabeled(page, 8);
+for (const variant of ["stacked", "stacked-header"]) {
+  describe(`${variant} variant`, () => {
+    test("[TB-S07] Each stacked cell name starts with its column label", async ({
+      page,
+      openTable,
+    }) => {
+      await openTable(variant);
+      await expectStackedCellsLabeled(page, 8);
+    });
   });
-});
-
-describe("stacked-header variant", () => {
-  test("[TB-S07] Each stacked cell name starts with its column label", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked-header");
-    await expectStackedCellsLabeled(page, 8);
-  });
-});
+}
 
 describe("consumer stacked page example", () => {
   test("[TB-S07] Each stacked cell name starts with its column label at 320px", async ({

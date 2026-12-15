@@ -44,72 +44,22 @@ async function expectUsableAtEachZoom(
     });
 }
 
-describe("default variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("default", resizeFactors);
-  });
+for (const shownVariant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, resizeFactors);
+    });
 
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("default", [4]);
+    test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [4]);
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("info", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("info", [4]);
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("emergency", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("emergency", [4]);
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-list", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-list", [4]);
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-no-header", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-no-header", [4]);
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-no-icon", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-no-icon", [4]);
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-Z01] The message fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-slim", resizeFactors);
-  });
-
-  test("[SA-Z02] The message fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("emergency-slim", [4]);
-  });
-});
+}

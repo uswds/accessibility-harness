@@ -40,53 +40,23 @@ async function expectReflowAt320(page, variant) {
   await expectPanelLabelsFit(page, variant);
 }
 
-describe("default variant", () => {
-  test("[HD-R01] Text spacing keeps every label readable", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectTextSpacingFits(page, "default");
-  });
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-R01] Text spacing keeps every label readable", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
 
-  test("[HD-R02] The header fits at 320px", async ({ page, openHeader }) => {
-    await page.setViewportSize(narrowViewport);
-    await openHeader("default");
-    await expectReflowAt320(page, "default");
+    test("[HD-R02] The header fits at 320px", async ({ page, openHeader }) => {
+      await page.setViewportSize(narrowViewport);
+      await openHeader(shownVariant);
+      await expectReflowAt320(page, shownVariant);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-R01] Text spacing keeps every label readable", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("megamenu");
-    await expectTextSpacingFits(page, "megamenu");
-  });
-
-  test("[HD-R02] The header fits at 320px", async ({ page, openHeader }) => {
-    await page.setViewportSize(narrowViewport);
-    await openHeader("megamenu");
-    await expectReflowAt320(page, "megamenu");
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-R01] Text spacing keeps every label readable", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectTextSpacingFits(page, "extended");
-  });
-
-  test("[HD-R02] The header fits at 320px", async ({ page, openHeader }) => {
-    await page.setViewportSize(narrowViewport);
-    await openHeader("extended");
-    await expectReflowAt320(page, "extended");
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-R01] Text spacing keeps every label readable", async ({

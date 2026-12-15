@@ -12,35 +12,17 @@ const server = useFixtureServer(startFixtureServer);
 
 // Each shipped story is checked twice: the original Twig string before any DOM
 // parser can repair it, then the HTTP response the browser tests load.
-describe("default variant", () => {
-  test("[HD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "megamenu", "extended"]) {
+  describe(`${variant} variant`, () => {
+    test("[HD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[HD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[HD-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("megamenu"));
-  });
-
-  test("[HD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "megamenu");
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("extended"));
-  });
-
-  test("[HD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "extended");
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {

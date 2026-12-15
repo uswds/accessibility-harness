@@ -60,146 +60,49 @@ describe("default variant", () => {
   });
 });
 
-describe("center-counters-sm variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters-sm");
-    await expectFitsAtNarrowWidth(page, "center-counters-sm");
-  });
+for (const shownVariant of [
+  "center-counters-sm",
+  "center-counters",
+  "center",
+  "counters-sm",
+  "counters",
+  "short",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-R01] The segments and heading fit at 320px", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectFitsAtNarrowWidth(page, shownVariant);
+    });
 
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters-sm");
-    await expectTextSpacingFits(page, "center-counters-sm");
+    test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
   });
-});
+}
 
-describe("center-counters variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectFitsAtNarrowWidth(page, "center-counters");
-  });
+for (const shownVariant of ["center-no-labels", "no-labels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-R01] The segments and heading fit at 320px", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectFitsAtNarrowWidth(page, shownVariant);
+    });
 
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectTextSpacingFits(page, "center-counters");
+    test("[SI-R02] Text spacing keeps the heading readable", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
   });
-});
-
-describe("center-no-labels variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-no-labels");
-    await expectFitsAtNarrowWidth(page, "center-no-labels");
-  });
-
-  test("[SI-R02] Text spacing keeps the heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-no-labels");
-    await expectTextSpacingFits(page, "center-no-labels");
-  });
-});
-
-describe("center variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectFitsAtNarrowWidth(page, "center");
-  });
-
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectTextSpacingFits(page, "center");
-  });
-});
-
-describe("counters-sm variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectFitsAtNarrowWidth(page, "counters-sm");
-  });
-
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectTextSpacingFits(page, "counters-sm");
-  });
-});
-
-describe("counters variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectFitsAtNarrowWidth(page, "counters");
-  });
-
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectTextSpacingFits(page, "counters");
-  });
-});
-
-describe("no-labels variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("no-labels");
-    await expectFitsAtNarrowWidth(page, "no-labels");
-  });
-
-  test("[SI-R02] Text spacing keeps the heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("no-labels");
-    await expectTextSpacingFits(page, "no-labels");
-  });
-});
-
-describe("short variant", () => {
-  test("[SI-R01] The segments and heading fit at 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("short");
-    await expectFitsAtNarrowWidth(page, "short");
-  });
-
-  test("[SI-R02] Text spacing keeps the step labels and heading readable", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("short");
-    await expectTextSpacingFits(page, "short");
-  });
-});
+}

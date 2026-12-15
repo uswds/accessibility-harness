@@ -68,22 +68,14 @@ describe("default variant", () => {
   });
 });
 
-describe("big variant", () => {
-  test("[SR-Z01] The field and button fit and submit by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("big", resizeFactors);
-  });
+for (const shownVariant of ["big", "small"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SR-Z01] The field and button fit and submit by keyboard from 125% to 200% zoom", async () => {
+      await expectUsableAtZoom(shownVariant, resizeFactors);
+    });
 
-  test("[SR-Z02] The field and button fit and submit by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("big", [4]);
+    test("[SR-Z02] The field and button fit and submit by keyboard at 400% zoom", async () => {
+      await expectUsableAtZoom(shownVariant, [4]);
+    });
   });
-});
-
-describe("small variant", () => {
-  test("[SR-Z01] The field and button fit and submit by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("small", resizeFactors);
-  });
-
-  test("[SR-Z02] The field and button fit and submit by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("small", [4]);
-  });
-});
+}

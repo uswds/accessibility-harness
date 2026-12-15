@@ -27,25 +27,17 @@ const withRdfa = createMarkupChecks(
 // Each shipped story and the metadata template is checked twice: the
 // original Twig string before any DOM parser can repair it, then the HTTP
 // response the browser tests load.
-describe("default variant", () => {
-  test("[BC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "truncate"]) {
+  describe(`${variant} variant`, () => {
+    test("[BC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[BC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[BC-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("truncate"));
-  });
-
-  test("[BC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "truncate");
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {

@@ -23,16 +23,18 @@ async function expectLabelsInReadingOrder(page, expected) {
   ]);
 }
 
-describe("default variant", () => {
-  test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("default");
-    await removeAuthorStyles(page);
-    await expectLabelsInReadingOrder(page, labels);
+for (const variant of ["default", "disabled", "aria-disabled", "unselected"]) {
+  describe(`${variant} variant`, () => {
+    test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await removeAuthorStyles(page);
+      await expectLabelsInReadingOrder(page, labels);
+    });
   });
-});
+}
 
 describe("tile variant", () => {
   test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
@@ -42,17 +44,6 @@ describe("tile variant", () => {
     await openRadio("tile");
     await removeAuthorStyles(page);
     await expectLabelsInReadingOrder(page, tileLabels);
-  });
-});
-
-describe("disabled variant", () => {
-  test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("disabled");
-    await removeAuthorStyles(page);
-    await expectLabelsInReadingOrder(page, labels);
   });
 });
 
@@ -67,17 +58,6 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("aria-disabled");
-    await removeAuthorStyles(page);
-    await expectLabelsInReadingOrder(page, labels);
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
     page,
@@ -86,17 +66,6 @@ describe("aria-disabled tile variant", () => {
     await openRadio("aria-disabled-tile");
     await removeAuthorStyles(page);
     await expectLabelsInReadingOrder(page, tileLabels);
-  });
-});
-
-describe("unselected variant", () => {
-  test("[RB-O01] The legend precedes its labels and descriptions in reading order without author CSS", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("unselected");
-    await removeAuthorStyles(page);
-    await expectLabelsInReadingOrder(page, labels);
   });
 });
 

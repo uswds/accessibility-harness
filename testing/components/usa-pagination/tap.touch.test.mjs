@@ -42,34 +42,17 @@ async function expectEachTapActivatesOnce(page, variant) {
   expect(await clicks(page)).toEqual(shown.map(({ label }) => label));
 }
 
-describe("default variant", () => {
-  test("[PG-T01] A single-finger tap activates each page once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of [
+  "default",
+  "unbounded",
+  "buttons",
+  "test-elements",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-T01] A single-finger tap activates each page once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("unbounded variant", () => {
-  test("[PG-T01] A single-finger tap activates each page once", async () => {
-    await withDevicePage("unbounded", (page) =>
-      expectEachTapActivatesOnce(page, "unbounded"),
-    );
-  });
-});
-
-describe("buttons variant", () => {
-  test("[PG-T01] A single-finger tap activates each page once", async () => {
-    await withDevicePage("buttons", (page) =>
-      expectEachTapActivatesOnce(page, "buttons"),
-    );
-  });
-});
-
-describe("test-elements variant", () => {
-  test("[PG-T01] A single-finger tap activates each page once", async () => {
-    await withDevicePage("test-elements", (page) =>
-      expectEachTapActivatesOnce(page, "test-elements"),
-    );
-  });
-});
+}

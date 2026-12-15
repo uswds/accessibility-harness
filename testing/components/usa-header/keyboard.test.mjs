@@ -227,65 +227,67 @@ async function expectSearchSubmitsOnlyOnRequest(page) {
   ]);
 }
 
-describe("default variant", () => {
-  test("[HD-K01] Enter and Space open and close each submenu and Tab reaches every link", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectKeysOperateEachSubmenu(page, "default");
-  });
+for (const shownVariant of ["default", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-K01] Enter and Space open and close each submenu and Tab reaches every link", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectKeysOperateEachSubmenu(page, shownVariant);
+    });
 
-  test("[HD-K02] Escape closes a submenu and returns focus to its button", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectEscapeClosesAndReturnsFocus(page, "default");
-  });
+    test("[HD-K02] Escape closes a submenu and returns focus to its button", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectEscapeClosesAndReturnsFocus(page, shownVariant);
+    });
 
-  test("[HD-K03] Tab and Shift+Tab leave the header with a submenu open", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectTabLeavesHeaderBothWays(page, "default");
-  });
+    test("[HD-K03] Tab and Shift+Tab leave the header with a submenu open", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectTabLeavesHeaderBothWays(page, shownVariant);
+    });
 
-  test("[HD-K04] Tab order follows the header layout", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectTabOrderFollowsLayout(page, "default");
-  });
+    test("[HD-K04] Tab order follows the header layout", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectTabOrderFollowsLayout(page, shownVariant);
+    });
 
-  test("[HD-K05] Only one submenu stays open and clicking outside closes it", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectOneSubmenuAtATime(page);
-  });
+    test("[HD-K05] Only one submenu stays open and clicking outside closes it", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectOneSubmenuAtATime(page);
+    });
 
-  test("[HD-K06] Focusing a control opens nothing", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("default");
-    await expectFocusChangesNothing(page);
-  });
+    test("[HD-K06] Focusing a control opens nothing", async ({
+      page,
+      openHeader,
+    }) => {
+      await observeWindowRequests(page);
+      await openHeader(shownVariant);
+      await expectFocusChangesNothing(page);
+    });
 
-  test("[HD-K07] Typing in search does not submit and the Search button does", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("default");
-    await expectSearchSubmitsOnlyOnRequest(page);
+    test("[HD-K07] Typing in search does not submit and the Search button does", async ({
+      page,
+      openHeader,
+    }) => {
+      await observeWindowRequests(page);
+      await openHeader(shownVariant);
+      await expectSearchSubmitsOnlyOnRequest(page);
+    });
   });
-});
+}
 
 describe("megamenu variant", () => {
   test("[HD-K01] Enter and Space open and close each submenu and Tab reaches every link", async ({
@@ -326,66 +328,6 @@ describe("megamenu variant", () => {
   }) => {
     await openHeader("megamenu");
     await expectOneSubmenuAtATime(page);
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-K01] Enter and Space open and close each submenu and Tab reaches every link", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectKeysOperateEachSubmenu(page, "extended");
-  });
-
-  test("[HD-K02] Escape closes a submenu and returns focus to its button", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectEscapeClosesAndReturnsFocus(page, "extended");
-  });
-
-  test("[HD-K03] Tab and Shift+Tab leave the header with a submenu open", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectTabLeavesHeaderBothWays(page, "extended");
-  });
-
-  test("[HD-K04] Tab order follows the header layout", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectTabOrderFollowsLayout(page, "extended");
-  });
-
-  test("[HD-K05] Only one submenu stays open and clicking outside closes it", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectOneSubmenuAtATime(page);
-  });
-
-  test("[HD-K06] Focusing a control opens nothing", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("extended");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[HD-K07] Typing in search does not submit and the Search button does", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("extended");
-    await expectSearchSubmitsOnlyOnRequest(page);
   });
 });
 

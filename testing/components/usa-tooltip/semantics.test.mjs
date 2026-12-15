@@ -102,41 +102,25 @@ async function expectExposureFollowsVisibility(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[TT-S01] Each trigger keeps its name and points to a tooltip holding its text", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTriggersNamedAndDescribed(page, "default");
-  });
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-S01] Each trigger keeps its name and points to a tooltip holding its text", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTriggersNamedAndDescribed(page, shownVariant);
+    });
 
-  test("[TT-S02] Each tooltip is hidden from assistive technology exactly while not shown", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectExposureFollowsVisibility(page, "default");
+    test("[TT-S02] Each tooltip is hidden from assistive technology exactly while not shown", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectExposureFollowsVisibility(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-S01] Each trigger keeps its name and points to a tooltip holding its text", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTriggersNamedAndDescribed(page, "utility");
-  });
-
-  test("[TT-S02] Each tooltip is hidden from assistive technology exactly while not shown", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectExposureFollowsVisibility(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-S01] Each trigger keeps its name and points to a tooltip holding its text", async ({

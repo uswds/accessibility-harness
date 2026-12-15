@@ -128,45 +128,22 @@ async function expectMoveOffCancels({
   await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
 }
 
-describe("default variant", () => {
-  test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("default", expectReleaseOpens);
-  });
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "mil",
+  "mil-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BN-T02] A touch press opens nothing until release on the button", async () => {
+      await withTouchPage(shownVariant, expectReleaseOpens);
+    });
 
-  test("[BN-T02] Moving off the button before release cancels it", async () => {
-    await withTouchPage("default", expectMoveOffCancels);
+    test("[BN-T02] Moving off the button before release cancels it", async () => {
+      await withTouchPage(shownVariant, expectMoveOffCancels);
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("default-spanish", expectReleaseOpens);
-  });
-
-  test("[BN-T02] Moving off the button before release cancels it", async () => {
-    await withTouchPage("default-spanish", expectMoveOffCancels);
-  });
-});
-
-describe("mil variant", () => {
-  test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("mil", expectReleaseOpens);
-  });
-
-  test("[BN-T02] Moving off the button before release cancels it", async () => {
-    await withTouchPage("mil", expectMoveOffCancels);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("mil-spanish", expectReleaseOpens);
-  });
-
-  test("[BN-T02] Moving off the button before release cancels it", async () => {
-    await withTouchPage("mil-spanish", expectMoveOffCancels);
-  });
-});
+}
 
 describe("consumer web component example", () => {
   test("[BN-T02] A touch press opens nothing until release on the button", async () => {

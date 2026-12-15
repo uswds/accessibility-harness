@@ -32,45 +32,17 @@ async function expectTreeIgnoresIcons(page, count) {
   }
 }
 
-describe("default variant", () => {
-  test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("default");
-    await expectTreeIgnoresIcons(page, 3);
+for (const variant of ["default", "custom-rich", "custom-size", "rich"]) {
+  describe(`${variant} variant`, () => {
+    test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({
+      page,
+      openIconList,
+    }) => {
+      await openIconList(variant);
+      await expectTreeIgnoresIcons(page, 3);
+    });
   });
-});
-
-describe("custom-rich variant", () => {
-  test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("custom-rich");
-    await expectTreeIgnoresIcons(page, 3);
-  });
-});
-
-describe("custom-size variant", () => {
-  test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("custom-size");
-    await expectTreeIgnoresIcons(page, 3);
-  });
-});
-
-describe("rich variant", () => {
-  test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({
-    page,
-    openIconList,
-  }) => {
-    await openIconList("rich");
-    await expectTreeIgnoresIcons(page, 3);
-  });
-});
+}
 
 describe("simple variant", () => {
   test("[IL-S03] The accessibility tree ignores every icon and exposes each item's text", async ({

@@ -39,58 +39,20 @@ async function expectEachTapActivatesOnce(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of [
+  "default",
+  "info",
+  "emergency",
+  "emergency-list",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-T01] A single-finger tap activates each link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("info", (page) =>
-      expectEachTapActivatesOnce(page, "info"),
-    );
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("emergency", (page) =>
-      expectEachTapActivatesOnce(page, "emergency"),
-    );
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("emergency-list", (page) =>
-      expectEachTapActivatesOnce(page, "emergency-list"),
-    );
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("emergency-no-header", (page) =>
-      expectEachTapActivatesOnce(page, "emergency-no-header"),
-    );
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("emergency-no-icon", (page) =>
-      expectEachTapActivatesOnce(page, "emergency-no-icon"),
-    );
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("emergency-slim", (page) =>
-      expectEachTapActivatesOnce(page, "emergency-slim"),
-    );
-  });
-});
+}

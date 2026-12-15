@@ -84,107 +84,41 @@ async function expectVisitedLinkContrast(page, variant) {
   });
 }
 
-describe("default variant", () => {
-  test("[CD-V01] Keyboard focus paints a ring on every card link at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectFocusPaintedOnEveryCard(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-V01] Keyboard focus paints a ring on every card link at 1280px and 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectFocusPaintedOnEveryCard(page, shownVariant);
+    });
 
-  test("[CD-V02] Focus rings have at least 3:1 contrast with their surroundings", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectFocusRingContrastOnEveryCard(page, "default");
-  });
+    test("[CD-V02] Focus rings have at least 3:1 contrast with their surroundings", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectFocusRingContrastOnEveryCard(page, shownVariant);
+    });
 
-  test("[CD-V03] Card text has at least 4.5:1 contrast and link text idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardTextContrast(page, "default");
-  });
+    test("[CD-V03] Card text has at least 4.5:1 contrast and link text idle and hovered", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardTextContrast(page, shownVariant);
+    });
 
-  test("[CD-V03-visited] Visited card link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectVisitedLinkContrast(page, "default");
+    test("[CD-V03-visited] Visited card link text has at least 4.5:1 contrast idle and hovered", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectVisitedLinkContrast(page, shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-V01] Keyboard focus paints a ring on every card link at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectFocusPaintedOnEveryCard(page, "flag");
-  });
-
-  test("[CD-V02] Focus rings have at least 3:1 contrast with their surroundings", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectFocusRingContrastOnEveryCard(page, "flag");
-  });
-
-  test("[CD-V03] Card text has at least 4.5:1 contrast and link text idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardTextContrast(page, "flag");
-  });
-
-  test("[CD-V03-visited] Visited card link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectVisitedLinkContrast(page, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-V01] Keyboard focus paints a ring on every card link at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectFocusPaintedOnEveryCard(page, "media");
-  });
-
-  test("[CD-V02] Focus rings have at least 3:1 contrast with their surroundings", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectFocusRingContrastOnEveryCard(page, "media");
-  });
-
-  test("[CD-V03] Card text has at least 4.5:1 contrast and link text idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardTextContrast(page, "media");
-  });
-
-  test("[CD-V03-visited] Visited card link text has at least 4.5:1 contrast idle and hovered", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectVisitedLinkContrast(page, "media");
-  });
-});
+}
 
 describe("test variant", () => {
   test("[CD-V01] Keyboard focus paints a ring on every card link at 1280px and 320px", async ({

@@ -69,62 +69,26 @@ async function expectUsableAtEachZoom(variant, factors) {
   }
 }
 
-describe("default variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("default", resizeFactors);
-  });
+for (const shownVariant of ["default", "big", "links"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BT-Z01] Labels fit and keyboard use works from 125% to 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, resizeFactors);
+    });
 
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("default", [4]);
+    test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [4]);
+    });
   });
-});
+}
 
-describe("big variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("big", resizeFactors);
-  });
+for (const shownVariant of ["icon", "unstyled", "outline-inverse"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BT-Z01] Labels fit and keyboard use works at 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [2]);
+    });
 
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("big", [4]);
+    test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [4]);
+    });
   });
-});
-
-describe("icon variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works at 200% zoom", async () => {
-    await expectUsableAtEachZoom("icon", [2]);
-  });
-
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("icon", [4]);
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works at 200% zoom", async () => {
-    await expectUsableAtEachZoom("unstyled", [2]);
-  });
-
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("unstyled", [4]);
-  });
-});
-
-describe("links variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("links", resizeFactors);
-  });
-
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("links", [4]);
-  });
-});
-
-describe("outline-inverse variant", () => {
-  test("[BT-Z01] Labels fit and keyboard use works at 200% zoom", async () => {
-    await expectUsableAtEachZoom("outline-inverse", [2]);
-  });
-
-  test("[BT-Z02] Labels fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("outline-inverse", [4]);
-  });
-});
+}

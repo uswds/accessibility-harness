@@ -126,23 +126,33 @@ async function expectMoveOutsideCancels({
 const firstButton = `button${enabledSelector}`;
 const firstLink = `a${enabledSelector}`;
 
-describe("default variant", () => {
-  test("[BG-T02] Touch down does nothing and release inside activates once", async () => {
-    await withTouchPage("default", firstButton, expectReleaseInsideActivates);
-  });
+for (const shownVariant of ["default", "nested"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BG-T02] Touch down does nothing and release inside activates once", async () => {
+      await withTouchPage(
+        shownVariant,
+        firstButton,
+        expectReleaseInsideActivates,
+      );
+    });
 
-  test("[BG-T02] Moving outside before release cancels the press", async () => {
-    await withTouchPage("default", firstButton, expectMoveOutsideCancels);
-  });
+    test("[BG-T02] Moving outside before release cancels the press", async () => {
+      await withTouchPage(shownVariant, firstButton, expectMoveOutsideCancels);
+    });
 
-  test("[BG-T02] Touch down does nothing and release inside follows the link once", async () => {
-    await withTouchPage("default", firstLink, expectReleaseInsideActivates);
-  });
+    test("[BG-T02] Touch down does nothing and release inside follows the link once", async () => {
+      await withTouchPage(
+        shownVariant,
+        firstLink,
+        expectReleaseInsideActivates,
+      );
+    });
 
-  test("[BG-T02] Moving outside before release cancels the link", async () => {
-    await withTouchPage("default", firstLink, expectMoveOutsideCancels);
+    test("[BG-T02] Moving outside before release cancels the link", async () => {
+      await withTouchPage(shownVariant, firstLink, expectMoveOutsideCancels);
+    });
   });
-});
+}
 
 describe("segmented variant", () => {
   test("[BG-T02] Touch down does nothing and release inside activates once", async () => {
@@ -177,23 +187,5 @@ describe("text-wrapping variant", () => {
 
   test("[BG-T02] Moving outside before release cancels the link", async () => {
     await withTouchPage("text-wrapping", firstLink, expectMoveOutsideCancels);
-  });
-});
-
-describe("nested variant", () => {
-  test("[BG-T02] Touch down does nothing and release inside activates once", async () => {
-    await withTouchPage("nested", firstButton, expectReleaseInsideActivates);
-  });
-
-  test("[BG-T02] Moving outside before release cancels the press", async () => {
-    await withTouchPage("nested", firstButton, expectMoveOutsideCancels);
-  });
-
-  test("[BG-T02] Touch down does nothing and release inside follows the link once", async () => {
-    await withTouchPage("nested", firstLink, expectReleaseInsideActivates);
-  });
-
-  test("[BG-T02] Moving outside before release cancels the link", async () => {
-    await withTouchPage("nested", firstLink, expectMoveOutsideCancels);
   });
 });

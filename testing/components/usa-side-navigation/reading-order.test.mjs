@@ -41,58 +41,34 @@ async function expectLevelsIndentedInBothLayouts(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectLinksShownInReadingOrder(page, "default");
+for (const shownVariant of ["default", "one-level"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectLinksShownInReadingOrder(page, shownVariant);
+    });
   });
-});
+}
 
-describe("one-level variant", () => {
-  test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("one-level");
-    await expectLinksShownInReadingOrder(page, "one-level");
-  });
-});
+for (const shownVariant of ["two-levels", "three-levels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectLinksShownInReadingOrder(page, shownVariant);
+    });
 
-describe("two-levels variant", () => {
-  test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("two-levels");
-    await expectLinksShownInReadingOrder(page, "two-levels");
+    test("[SN-O02] Each nested level is indented further than its parent at 1280px and 320px", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectLevelsIndentedInBothLayouts(page, shownVariant);
+    });
   });
-
-  test("[SN-O02] Each nested level is indented further than its parent at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("two-levels");
-    await expectLevelsIndentedInBothLayouts(page, "two-levels");
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-O01] Links are shown one per line in reading order at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectLinksShownInReadingOrder(page, "three-levels");
-  });
-
-  test("[SN-O02] Each nested level is indented further than its parent at 1280px and 320px", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectLevelsIndentedInBothLayouts(page, "three-levels");
-  });
-});
+}

@@ -47,32 +47,34 @@ async function expectTargetsMeetMinimumSize(page) {
   });
 }
 
-describe("default variant", () => {
-  test("[BG-P02] Mouse activation happens on release and moving off cancels it", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await expectMouseActivatesEachOnRelease(page, groupControls);
-  });
+for (const variant of ["default", "text-wrapping", "nested"]) {
+  describe(`${variant} variant`, () => {
+    test("[BG-P02] Mouse activation happens on release and moving off cancels it", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectMouseActivatesEachOnRelease(page, groupControls);
+    });
 
-  test("[BG-P03] Every enabled control is at least 24px or spaced apart", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await expectTargetsMeetMinimumSize(page);
-  });
+    test("[BG-P03] Every enabled control is at least 24px or spaced apart", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectTargetsMeetMinimumSize(page);
+    });
 
-  test("[BG-P03] Stacked controls are at least 24px or spaced apart at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("default");
-    await expectTargetsMeetMinimumSize(page);
+    test("[BG-P03] Stacked controls are at least 24px or spaced apart at 320px", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openButtonGroup(variant);
+      await expectTargetsMeetMinimumSize(page);
+    });
   });
-});
+}
 
 describe("segmented variant", () => {
   test("[BG-P02] Mouse activation happens on release and moving off cancels it", async ({
@@ -101,69 +103,17 @@ describe("segmented variant", () => {
   });
 });
 
-describe("text-wrapping variant", () => {
-  test("[BG-P02] Mouse activation happens on release and moving off cancels it", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("text-wrapping");
-    await expectMouseActivatesEachOnRelease(page, groupControls);
+for (const variant of ["disabled", "segmented-disabled"]) {
+  describe(`${variant} configuration`, () => {
+    test("[BG-P01] Clicking an unavailable button sends no click to the page", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectClicksOnUnavailableIgnored(page);
+    });
   });
-
-  test("[BG-P03] Every enabled control is at least 24px or spaced apart", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("text-wrapping");
-    await expectTargetsMeetMinimumSize(page);
-  });
-
-  test("[BG-P03] Stacked controls are at least 24px or spaced apart at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("text-wrapping");
-    await expectTargetsMeetMinimumSize(page);
-  });
-});
-
-describe("nested variant", () => {
-  test("[BG-P02] Mouse activation happens on release and moving off cancels it", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("nested");
-    await expectMouseActivatesEachOnRelease(page, groupControls);
-  });
-
-  test("[BG-P03] Every enabled control is at least 24px or spaced apart", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("nested");
-    await expectTargetsMeetMinimumSize(page);
-  });
-
-  test("[BG-P03] Stacked controls are at least 24px or spaced apart at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("nested");
-    await expectTargetsMeetMinimumSize(page);
-  });
-});
-
-describe("disabled configuration", () => {
-  test("[BG-P01] Clicking an unavailable button sends no click to the page", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("disabled");
-    await expectClicksOnUnavailableIgnored(page);
-  });
-});
+}
 
 describe("aria-disabled configuration", () => {
   /**
@@ -185,16 +135,6 @@ describe("aria-disabled configuration", () => {
   }) => {
     await openButtonGroup("aria-disabled");
     await expectTargetsMeetMinimumSize(page);
-  });
-});
-
-describe("segmented-disabled configuration", () => {
-  test("[BG-P01] Clicking an unavailable button sends no click to the page", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented-disabled");
-    await expectClicksOnUnavailableIgnored(page);
   });
 });
 

@@ -72,152 +72,55 @@ async function expectNamesContainLabels(page) {
   });
 }
 
-describe("default variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectControlsLargeEnough(page, "default");
-  });
+for (const shownVariant of ["default", "buttons", "test-elements"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectControlsLargeEnough(page, shownVariant);
+    });
 
-  test("[PG-P02] A control activates only when the mouse is released on it", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectPressCancels(page, "default");
-  });
+    test("[PG-P02] A control activates only when the mouse is released on it", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectPressCancels(page, shownVariant);
+    });
 
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectNamesContainLabels(page);
+    test("[PG-P03] Accessible names contain the visible labels", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
+}
 
-describe("unbounded variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectControlsLargeEnough(page, "unbounded");
-  });
+for (const shownVariant of [
+  "unbounded",
+  "spanish",
+  "spanish-unbounded",
+  "test",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectControlsLargeEnough(page, shownVariant);
+    });
 
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectNamesContainLabels(page);
+    test("[PG-P03] Accessible names contain the visible labels", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
-
-describe("buttons variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectControlsLargeEnough(page, "buttons");
-  });
-
-  test("[PG-P02] A control activates only when the mouse is released on it", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectPressCancels(page, "buttons");
-  });
-
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("spanish variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectControlsLargeEnough(page, "spanish");
-  });
-
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("spanish-unbounded variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectControlsLargeEnough(page, "spanish-unbounded");
-  });
-
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("test variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectControlsLargeEnough(page, "test");
-  });
-
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("test-elements variant", () => {
-  test("[PG-P01] Arrows and pages are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectControlsLargeEnough(page, "test-elements");
-  });
-
-  test("[PG-P02] A control activates only when the mouse is released on it", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectPressCancels(page, "test-elements");
-  });
-
-  test("[PG-P03] Accessible names contain the visible labels", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectNamesContainLabels(page);
-  });
-});
+}

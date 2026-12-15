@@ -273,39 +273,41 @@ describe("tile variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[RB-S01] Each radio has its visible label as its accessible name", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("disabled");
-    await expectEachRadioNamedByItsLabel(page, labels);
-  });
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[RB-S01] Each radio has its visible label as its accessible name", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectEachRadioNamedByItsLabel(page, labels);
+    });
 
-  test("[RB-S02] The visible legend names the group and each label targets exactly one input", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("disabled");
-    await expectGroupLegendAndLabels(page);
-  });
+    test("[RB-S02] The visible legend names the group and each label targets exactly one input", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectGroupLegendAndLabels(page);
+    });
 
-  test("[RB-S03] Initial selected and disabled states are exposed without a mixed state", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("disabled");
-    await expectInitialStates(page, { checked: 1, disabled: [1, 2, 3, 4] });
-  });
+    test("[RB-S03] Initial selected and disabled states are exposed without a mixed state", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      await expectInitialStates(page, { checked: 1, disabled: [1, 2, 3, 4] });
+    });
 
-  test("[RB-S05] Every fieldset holds one complete radio group named by its legend", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("disabled");
-    expect(await setMembershipProblems(page)).toEqual([]);
+    test("[RB-S05] Every fieldset holds one complete radio group named by its legend", async ({
+      page,
+      openRadio,
+    }) => {
+      await openRadio(variant);
+      expect(await setMembershipProblems(page)).toEqual([]);
+    });
   });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[RB-S01] Each radio has its visible label as its accessible name", async ({
@@ -337,40 +339,6 @@ describe("disabled tile variant", () => {
     openRadio,
   }) => {
     await openRadio("disabled-tile");
-    expect(await setMembershipProblems(page)).toEqual([]);
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[RB-S01] Each radio has its visible label as its accessible name", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("aria-disabled");
-    await expectEachRadioNamedByItsLabel(page, labels);
-  });
-
-  test("[RB-S02] The visible legend names the group and each label targets exactly one input", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("aria-disabled");
-    await expectGroupLegendAndLabels(page);
-  });
-
-  test("[RB-S03] Initial selected and disabled states are exposed without a mixed state", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("aria-disabled");
-    await expectInitialStates(page, { checked: 1, disabled: [1, 2, 3, 4] });
-  });
-
-  test("[RB-S05] Every fieldset holds one complete radio group named by its legend", async ({
-    page,
-    openRadio,
-  }) => {
-    await openRadio("aria-disabled");
     expect(await setMembershipProblems(page)).toEqual([]);
   });
 });

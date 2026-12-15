@@ -8,55 +8,29 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
-describe("disabled variant", () => {
-  test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("disabled"));
-  });
+for (const variant of ["unit", "preposition"]) {
+  describe(`${variant} configuration`, () => {
+    test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
+    test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("aria-disabled"));
-  });
-
-  test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
-  });
-});
-
-describe("unit configuration", () => {
-  test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("unit"));
-  });
-
-  test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "unit");
-  });
-});
-
-describe("preposition configuration", () => {
-  test("[RS-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("preposition"));
-  });
-
-  test("[RS-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "preposition");
-  });
-});
+}
 
 describe("consumer review example", () => {
   test("[RS-M01-consumer] The composed page has valid structure and unique IDs", async () => {

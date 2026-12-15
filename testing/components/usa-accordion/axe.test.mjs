@@ -38,15 +38,17 @@ describe("default variant", () => {
   });
 });
 
-describe("bordered variant", () => {
-  test("[AC-A01] Axe reports no violations", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("bordered");
-    await expectNoAxeViolations(page);
+for (const variant of ["bordered", "icon-start", "icon-end"]) {
+  describe(`${variant} variant`, () => {
+    test("[AC-A01] Axe reports no violations", async ({
+      page,
+      openAccordion,
+    }) => {
+      await openAccordion(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
 describe("multiselectable variant", () => {
   test("[AC-A01] Axe reports no violations after the keyboard opens a panel", async ({
@@ -55,25 +57,5 @@ describe("multiselectable variant", () => {
   }) => {
     await openAccordion("multiselectable");
     await expectNoAxeViolationsAfterKeyboardToggle(page);
-  });
-});
-
-describe("icon-start variant", () => {
-  test("[AC-A01] Axe reports no violations", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("icon-start");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("icon-end variant", () => {
-  test("[AC-A01] Axe reports no violations", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("icon-end");
-    await expectNoAxeViolations(page);
   });
 });

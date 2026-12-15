@@ -49,85 +49,32 @@ async function expectUsableAtZoom(variant, factors) {
   }
 }
 
-describe("default variant", () => {
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 125%, 150%, 175% and 200%.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z01] The banner fits and works by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("default", resizeFactors);
-  });
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "mil",
+  "mil-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    /**
+     * Scenario: fresh-profile Chromium tab zoom at 125%, 150%, 175% and 200%.
+     * Expected: the banner fits without clipping or horizontal scrolling,
+     * closed and open, and the keyboard opens the guidance and moves on.
+     */
+    test("[BN-Z01] The banner fits and works by keyboard from 125% to 200% zoom", async () => {
+      await expectUsableAtZoom(shownVariant, resizeFactors);
+    });
 
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z02] The banner fits and works by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("default", [4]);
+    /**
+     * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
+     * Expected: the banner fits without clipping or horizontal scrolling,
+     * closed and open, and the keyboard opens the guidance and moves on.
+     */
+    test("[BN-Z02] The banner fits and works by keyboard at 400% zoom", async () => {
+      await expectUsableAtZoom(shownVariant, [4]);
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 125%, 150%, 175% and 200%.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z01] The banner fits and works by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("default-spanish", resizeFactors);
-  });
-
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z02] The banner fits and works by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("default-spanish", [4]);
-  });
-});
-
-describe("mil variant", () => {
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 125%, 150%, 175% and 200%.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z01] The banner fits and works by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("mil", resizeFactors);
-  });
-
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z02] The banner fits and works by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("mil", [4]);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 125%, 150%, 175% and 200%.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z01] The banner fits and works by keyboard from 125% to 200% zoom", async () => {
-    await expectUsableAtZoom("mil-spanish", resizeFactors);
-  });
-
-  /**
-   * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
-   * Expected: the banner fits without clipping or horizontal scrolling,
-   * closed and open, and the keyboard opens the guidance and moves on.
-   */
-  test("[BN-Z02] The banner fits and works by keyboard at 400% zoom", async () => {
-    await expectUsableAtZoom("mil-spanish", [4]);
-  });
-});
+}
 
 describe("consumer web component example", () => {
   /**

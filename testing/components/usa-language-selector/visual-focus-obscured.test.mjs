@@ -32,25 +32,17 @@ async function expectFocusedNeverCovered(page) {
   await expectInViewAndUncovered(button);
 }
 
-describe("three-or-more variant", () => {
-  test("[LN-V07] The open list never covers the focused control", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectFocusedNeverCovered(page);
+for (const variant of ["three-or-more", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-V07] The open list never covers the focused control", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(variant);
+      await expectFocusedNeverCovered(page);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-V07] The open list never covers the focused control", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectFocusedNeverCovered(page);
-  });
-});
+}
 
 describe("in-header variant", () => {
   test("[LN-V07] The open list never covers the focused control", async ({

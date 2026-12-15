@@ -89,164 +89,32 @@ async function expectHeadingShownAfterSegments(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await expectSegmentsShownInReadingOrder(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "center-counters-sm",
+  "center-counters",
+  "center-no-labels",
+  "center",
+  "counters-sm",
+  "counters",
+  "no-labels",
+  "short",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectSegmentsShownInReadingOrder(page, shownVariant);
+    });
 
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await expectHeadingShownAfterSegments(page);
+    test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(shownVariant);
+      await expectHeadingShownAfterSegments(page);
+    });
   });
-});
-
-describe("center-counters-sm variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters-sm");
-    await expectSegmentsShownInReadingOrder(page, "center-counters-sm");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters-sm");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("center-counters variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectSegmentsShownInReadingOrder(page, "center-counters");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("center-no-labels variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-no-labels");
-    await expectSegmentsShownInReadingOrder(page, "center-no-labels");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-no-labels");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("center variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectSegmentsShownInReadingOrder(page, "center");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("counters-sm variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectSegmentsShownInReadingOrder(page, "counters-sm");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("counters variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectSegmentsShownInReadingOrder(page, "counters");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("no-labels variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("no-labels");
-    await expectSegmentsShownInReadingOrder(page, "no-labels");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("no-labels");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
-
-describe("short variant", () => {
-  test("[SI-O01] Segments are shown left to right in reading order at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("short");
-    await expectSegmentsShownInReadingOrder(page, "short");
-  });
-
-  test("[SI-O02] The heading is shown below the segments with its numbers first", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("short");
-    await expectHeadingShownAfterSegments(page);
-  });
-});
+}

@@ -57,41 +57,25 @@ async function expectTrailReadInOrder(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[BC-O01] Crumbs are shown in reading order at 1280px and 480px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectCrumbsShownInReadingOrder(page, "default");
-  });
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BC-O01] Crumbs are shown in reading order at 1280px and 480px", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(shownVariant);
+      await expectCrumbsShownInReadingOrder(page, shownVariant);
+    });
 
-  test("[BC-O02] The trail is read from Home to the current page at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectTrailReadInOrder(page, "default");
+    test("[BC-O02] The trail is read from Home to the current page at 1280px and 320px", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(shownVariant);
+      await expectTrailReadInOrder(page, shownVariant);
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-O01] Crumbs are shown in reading order at 1280px and 480px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectCrumbsShownInReadingOrder(page, "truncate");
-  });
-
-  test("[BC-O02] The trail is read from Home to the current page at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectTrailReadInOrder(page, "truncate");
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-O01] Crumbs are shown in reading order at 1280px and 480px", async ({

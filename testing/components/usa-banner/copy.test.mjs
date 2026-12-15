@@ -74,85 +74,32 @@ async function expectGuidanceCopy(page, variant) {
   ).toBe(1);
 }
 
-describe("default variant", () => {
-  test(
-    "[BN-C01] The region label, header and button read the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await expectHeaderCopy(page, "default");
-    },
-  );
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "mil",
+  "mil-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[BN-C01] The region label, header and button read the shipped wording",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openBanner }) => {
+        await openBanner(shownVariant);
+        await expectHeaderCopy(page, shownVariant);
+      },
+    );
 
-  test(
-    "[BN-C02] The guidance names the domain and the lock in words",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default");
-      await expectGuidanceCopy(page, "default");
-    },
-  );
-});
-
-describe("default-spanish variant", () => {
-  test(
-    "[BN-C01] The region label, header and button read the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default-spanish");
-      await expectHeaderCopy(page, "default-spanish");
-    },
-  );
-
-  test(
-    "[BN-C02] The guidance names the domain and the lock in words",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("default-spanish");
-      await expectGuidanceCopy(page, "default-spanish");
-    },
-  );
-});
-
-describe("mil variant", () => {
-  test(
-    "[BN-C01] The region label, header and button read the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("mil");
-      await expectHeaderCopy(page, "mil");
-    },
-  );
-
-  test(
-    "[BN-C02] The guidance names the domain and the lock in words",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("mil");
-      await expectGuidanceCopy(page, "mil");
-    },
-  );
-});
-
-describe("mil-spanish variant", () => {
-  test(
-    "[BN-C01] The region label, header and button read the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("mil-spanish");
-      await expectHeaderCopy(page, "mil-spanish");
-    },
-  );
-
-  test(
-    "[BN-C02] The guidance names the domain and the lock in words",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBanner }) => {
-      await openBanner("mil-spanish");
-      await expectGuidanceCopy(page, "mil-spanish");
-    },
-  );
-});
+    test(
+      "[BN-C02] The guidance names the domain and the lock in words",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openBanner }) => {
+        await openBanner(shownVariant);
+        await expectGuidanceCopy(page, shownVariant);
+      },
+    );
+  });
+}
 
 describe("consumer web component example", () => {
   test(
