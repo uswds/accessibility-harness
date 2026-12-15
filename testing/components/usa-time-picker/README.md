@@ -27,7 +27,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-A01` axe reports no violations idle, with the list open and with a time chosen, in the preset, disabled, `aria-disabled` and limits examples and with the consumer validation error shown. |
 | `copy.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-C01` the shipped label, hint, preset time and button names identify the time and the actions. |
 | `errors.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-E01` the required state and the hint written into the template survive enhancement. `TP-E02` and `TP-E03` the consumer validation example identifies an empty submission and clears the error after a keyboard choice. `TP-E04` the booking review lets the user change the time before confirmation. |
-| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-K01` Tab and Shift+Tab leave collapsed and open lists without a new time. `TP-K02` Enter and Space commit the highlighted time. `TP-K03` typed hours, minutes and am or pm highlight the matching time, and a fully typed time commits from the input. `TP-K04` Escape, Tab and Shift+Tab abandon a query. `TP-K05` keyboard clear. `TP-K06` disabled inputs are skipped. `TP-K07` `aria-disabled` inputs change nothing and hide the clear button. `TP-K08` the limits bound the list and typed times outside them. `TP-K09` text editing keys. |
+| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-K01` Tab and Shift+Tab leave collapsed and open lists without a new time. `TP-K02` Enter and Space commit the highlighted time. `TP-K03` typed hours, minutes and am or pm highlight the matching time, and a fully typed time commits from the input. `TP-K04` Escape, Tab and Shift+Tab abandon a query. `TP-K05` keyboard clear. `TP-K06` disabled inputs are skipped. `TP-K07` `aria-disabled` inputs change nothing and hide the clear button. `TP-K08` the limits bound the list and typed times outside them. `TP-K09` text editing keys. `TP-K11` typing reaches the input while the mouse pointer rests on the open list. |
 | `keyboard-context.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-K10` focus, typing, choosing and clearing on the consumer booking form cause no submission, navigation or new window, with window and submission controls. |
 | `status.test.mjs` | `chromium`, `firefox`, `webkit` | `TP-L01` result counts update the existing status region without moving focus, with and without limits, with status region controls. |
 | `markup.unit.test.mjs` | `unit` | `TP-M01-template` and `TP-M01` the Twig markup, each rendered response and each composed consumer page have valid structure and unique IDs, with a control per validator rule. |
@@ -93,6 +93,7 @@ Observed in `packages/usa-time-picker/src/styles/_usa-time-picker.scss` and `pac
 | `CX-ARIA-DISABLED` | USWDS defect | every environment | `TP-K07`, `TP-N05` |
 | `CX-CLEAR-FOCUS-FORCED-COLORS` | USWDS defect | every environment | `TP-V05`, `TP-W01` |
 | `CX-HIGHLIGHT-REFERENCE-STALE` | USWDS defect | every environment | `TP-K08` |
+| `CX-HOVER-TAKES-FOCUS` | USWDS defect | every environment | `TP-K11` |
 | `CX-HINT-RELATION-MISSING` | USWDS defect | every environment | `TP-E01`, `TP-N07`, `TP-N09` |
 | `WEBKIT-FORCED-COLORS` | Absent feature | `webkit` | `TP-V01-disabled`, `TP-V05`, `TP-V05-icons` |
 

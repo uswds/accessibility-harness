@@ -2,6 +2,16 @@
 // Fields and rules: testing/support/known-issues.mjs.
 export const knownIssues = [
   {
+    name: "CX-HOVER-TAKES-FOCUS",
+    kind: "core-bug",
+    environments: "all",
+    issue: "https://github.com/uswds/uswds/issues/7106",
+    summary:
+      "A mouse pointer resting on an open list moves keyboard focus into it, so the rest of what the user types is lost.",
+    description:
+      "packages/usa-combo-box/src/index.js, handleMouseover calls highlightOption without skipFocus, so a mouseover on an option, including one from the list redrawing under a still pointer, moves DOM focus to it and later keys go to the option. packages/usa-time-picker/src/index.js uses enhanceComboBox and inherits it.",
+  },
+  {
     name: "CX-ARIA-DISABLED",
     kind: "core-bug",
     environments: "all",
