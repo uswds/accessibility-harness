@@ -11,10 +11,7 @@ import {
   shownItems,
   walkControls,
 } from "#components/usa-pagination/pagination.mjs";
-import {
-  expectActualZoom,
-  openZoomedPagination,
-} from "#components/usa-pagination/zoom.mjs";
+import { atEachZoom } from "#components/usa-pagination/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -27,30 +24,24 @@ const server = useFixtureServer(startFixtureServer);
  * without horizontal scrolling, and Tab reaches every control in order with
  * the items still fitting.
  */
-async function expectUsableAtEachZoom(
+function expectUsableAtEachZoom(
   variant,
   factors,
   { prepare = async () => {}, shortOnly = false } = {},
 ) {
   const navCount = shortOnly ? shortLists.count : undefined;
-  for (const factor of factors) {
-    const zoomed = await openZoomedPagination(server.url, { variant, factor });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      const fit = async () =>
-        shortOnly
-          ? expectShortListsFit(zoomed.page)
-          : expectListsFit(zoomed.page, {
-              count: (await shownItems(zoomed.page, variant)).length,
-            });
-      await fit();
-      await walkControls(zoomed.page, variant, undefined, { navCount });
-      await fit();
-    } finally {
-      await zoomed.close();
-    }
-  }
+  return atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await prepare(page);
+    const fit = async () =>
+      shortOnly
+        ? expectShortListsFit(page)
+        : expectListsFit(page, {
+            count: (await shownItems(page, variant)).length,
+          });
+    await fit();
+    await walkControls(page, variant, undefined, { navCount });
+    await fit();
+  });
 }
 
 describe("default variant", () => {

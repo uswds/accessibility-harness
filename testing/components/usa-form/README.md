@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The suite's known issues. |
 | `paint.mjs` | The control selectors, the focus ring moves for the show password button, submit button and link with an optional ring contrast check, the border and focus ring contrast of every field, and the forced colors check of the sign-in form. |
 | `speech.mjs` | The spoken-text parsers for a field's label, edit role, hint and required, masked and invalid states, for a button's name and role, and for a status message. |
-| `zoom.mjs` | The zoom driver: `openZoomedForm`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

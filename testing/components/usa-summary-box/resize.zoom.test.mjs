@@ -9,10 +9,7 @@ import {
   lengthenSummaryBox,
 } from "#components/usa-summary-box/fit.mjs";
 import { walkLinks } from "#components/usa-summary-box/summary-box.mjs";
-import {
-  expectActualZoom,
-  openZoomedSummaryBox,
-} from "#components/usa-summary-box/zoom.mjs";
+import { atEachZoom } from "#components/usa-summary-box/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -25,24 +22,14 @@ const server = useFixtureServer(startFixtureServer);
  * its item, and Tab reaches every link in order with the content still
  * fitting.
  */
-async function expectUsableAtEachZoom(factors, prepare = async () => {}) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedSummaryBox(server.url, {
-      variant: "default",
-      factor,
-    });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectSummaryBoxFits(zoomed.page);
-      await expectSummaryBoxMarkersBesideItems(zoomed.page, capturePageAtZoom);
-      await walkLinks(zoomed.page);
-      await expectSummaryBoxFits(zoomed.page);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant: "default", factors }, async ({ page }) => {
+    await prepare(page);
+    await expectSummaryBoxFits(page);
+    await expectSummaryBoxMarkersBesideItems(page, capturePageAtZoom);
+    await walkLinks(page);
+    await expectSummaryBoxFits(page);
+  });
 
 describe("default variant", () => {
   test("[SB-Z01] Content fits with bullets beside the items and keyboard use works from 125% to 200% zoom", async () => {

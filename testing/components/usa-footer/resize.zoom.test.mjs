@@ -13,10 +13,7 @@ import {
   mobileBreakpoint,
   walkFooter,
 } from "#components/usa-footer/footer.mjs";
-import {
-  expectActualZoom,
-  openZoomedFooter,
-} from "#components/usa-footer/zoom.mjs";
+import { atEachZoom } from "#components/usa-footer/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -28,30 +25,18 @@ const server = useFixtureServer(startFixtureServer);
  * horizontal scrolling, and Tab reaches every control in order, opening each
  * section with Enter, with the footer still fitting.
  */
-async function expectUsableAtEachZoom(
-  variant,
-  factors,
-  prepare = async () => {},
-) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedFooter(server.url, { variant, factor });
-    try {
-      const { width } = await expectActualZoom(zoomed, factor);
-      const { page } = zoomed;
-      await expectSectionsMatchWidth(page);
-      await prepare(page);
-      const collapsed = variant === "big" && width < mobileBreakpoint;
-      if (collapsed) {
-        await expectMobileBigFooterFits(page);
-        await closeSections(page);
-      } else await expectFooterFits(page, textBlockCounts[variant]);
-      await walkFooter(page, variant, undefined, { collapsed });
-      if (!collapsed) await expectFooterFits(page, textBlockCounts[variant]);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page, current }) => {
+    await expectSectionsMatchWidth(page);
+    await prepare(page);
+    const collapsed = variant === "big" && current.width < mobileBreakpoint;
+    if (collapsed) {
+      await expectMobileBigFooterFits(page);
+      await closeSections(page);
+    } else await expectFooterFits(page, textBlockCounts[variant]);
+    await walkFooter(page, variant, undefined, { collapsed });
+    if (!collapsed) await expectFooterFits(page, textBlockCounts[variant]);
+  });
 
 for (const shownVariant of ["default", "slim"]) {
   describe(`${shownVariant} variant`, () => {

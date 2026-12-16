@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The suite's known issues. |
 | `paint.mjs` | The painted value check for the focused month and the border and focus ring contrast of every field. |
 | `speech.mjs` | The spoken-text parser for each field's label, role, hint and unavailable state, and for the legend read before the month. |
-| `zoom.mjs` | The zoom driver: `openZoomedMemorableDate`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

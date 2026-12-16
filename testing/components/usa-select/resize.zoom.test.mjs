@@ -11,36 +11,19 @@ import {
   selectState,
   tabToSelect,
 } from "#components/usa-select/select.mjs";
-import {
-  expectActualZoom,
-  openZoomedSelect,
-} from "#components/usa-select/zoom.mjs";
+import { atEachZoom, expectActualZoom } from "#components/usa-select/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens `variant` in a fresh browser profile at `factor` actual tab zoom,
- * runs `check` with zoom confirmed before and after, and closes the profile.
- * A failure names the zoom it happened at.
+ * Runs `check` on `variant` in a fresh browser profile at each factor in
+ * turn, with zoom confirmed before and after.
  */
-async function withZoomedSelect(variant, factor, check) {
-  const zoomed = await openZoomedSelect(server.url, { variant, factor });
-  try {
-    await expectActualZoom(zoomed, factor);
+const forEachZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
     await check(zoomed.page);
     await expectActualZoom(zoomed, factor);
-  } catch (error) {
-    error.message = `At ${factor * 100}% zoom: ${error.message}`;
-    throw error;
-  } finally {
-    await zoomed.close();
-  }
-}
-
-/** Runs `withZoomedSelect` at each factor in turn. */
-async function forEachZoom(variant, factors, check) {
-  for (const factor of factors) await withZoomedSelect(variant, factor, check);
-}
+  });
 
 /** The label, the select and the text of each option shown fit. */
 async function expectSelectFits(page) {

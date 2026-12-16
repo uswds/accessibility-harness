@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The suite's known issues. |
 | `paint.mjs` | The border and focus ring contrast of each field, and the checks that the error and success states change the message, label weight or border width, not only color. |
 | `speech.mjs` | The spoken-text parser for each field's label, edit role, value, error and unavailable state, and for an inserted error. |
-| `zoom.mjs` | The zoom driver: `openZoomedTextInput`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

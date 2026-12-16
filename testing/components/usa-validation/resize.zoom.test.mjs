@@ -5,11 +5,7 @@ import { isFocused } from "#support/focus.mjs";
 import { nextFrames } from "#support/isolation.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectValidationFits } from "#components/usa-validation/fit.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedValidation,
-} from "#components/usa-validation/zoom.mjs";
+import { atEachZoom } from "#components/usa-validation/zoom.mjs";
 import {
   code,
   comment,
@@ -19,25 +15,6 @@ import {
 } from "#components/usa-validation/validation.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens `field`'s story in a fresh browser profile at `factor` tab zoom,
- * runs `run` and closes it. Failures name the zoom level.
- */
-async function withZoomedValidation(field, factor, run) {
-  const zoomed = await openZoomedValidation(server.url, {
-    variant: field.variant,
-    factor,
-  });
-  try {
-    await run(zoomed);
-  } catch (error) {
-    error.message = `${factor * 100}%: ${error.message}`;
-    throw error;
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /**
  * Scenario: at browser zoom, measure the example, Tab to the field, type the
@@ -65,16 +42,16 @@ async function expectUsableZoomed(page, field) {
 }
 
 /** Each factor gets a fresh browser profile zoomed to that factor. */
-async function expectUsableAtFactors(field, factors) {
-  for (const factor of factors)
-    await withZoomedValidation(field, factor, async (zoomed) => {
-      const current = await expectActualZoom(zoomed, factor);
+const expectUsableAtFactors = (field, factors) =>
+  atEachZoom(
+    server.url,
+    { variant: field.variant, factors },
+    async ({ page, current }, factor) => {
       if (factor === 4)
         expect(current.width, "Zoomed viewport width").toBe(320);
-      await expectUsableZoomed(zoomed.page, field);
-      await expectZoomUnchanged(zoomed, factor);
-    });
-}
+      await expectUsableZoomed(page, field);
+    },
+  );
 
 describe("default variant", () => {
   /**

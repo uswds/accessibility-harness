@@ -7,45 +7,19 @@ import {
   expectRadioLabelsFit,
   expectTextBlocksFit,
 } from "#components/usa-radio/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedRadio,
-} from "#components/usa-radio/zoom.mjs";
+import { atEachZoom, expectActualZoom } from "#components/usa-radio/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-/** Runs one row of a table and names the row in any failure. */
-async function forRow(label, check) {
-  try {
-    await check();
-  } catch (error) {
-    error.message = `${label}: ${error.message}`;
-    throw error;
-  }
-}
-
 /**
- * Opens a variant in a fresh browser profile at `factor` actual tab zoom, runs
- * `check` with zoom confirmed before and after, and closes the profile.
+ * Opens a variant in a fresh browser profile at each of `factors` in turn and
+ * runs `check` on the page with zoom confirmed before and after.
  */
-async function withZoomedRadio(variant, factor, check) {
-  const zoomed = await openZoomedRadio(server.url, { variant, factor });
-  try {
-    await expectActualZoom(zoomed, factor);
+const forEachZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
     await check(zoomed.page);
     await expectActualZoom(zoomed, factor);
-  } finally {
-    await zoomed.close();
-  }
-}
-
-/** Runs `withZoomedRadio` at each factor and names the factor on failure. */
-async function forEachZoom(variant, factors, check) {
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, () =>
-      withZoomedRadio(variant, factor, check),
-    );
-}
+  });
 
 /**
  * Expects the labels to fit, then Tabs into the group, selects the second

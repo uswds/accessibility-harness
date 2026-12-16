@@ -49,7 +49,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Number paint and contrast in pixels, step text contrast and the forced-colors check. |
 | `assertions.mjs` | `expectStepsReadable`: fit, circles clear of text and painted numbers in one assertion. |
 | `speech.mjs` | The native speech parsers: the example's speech, the step list announcement and step numbers before titles. |
-| `zoom.mjs` | The zoom driver: `openZoomedProcessList` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

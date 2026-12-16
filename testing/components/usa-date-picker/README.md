@@ -57,7 +57,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `grid.mjs` | The calendar grid check: named navigation, weekday headers and dates exposed through the accessibility tree. |
 | `reading-order.mjs` | The calendar's expected reading order without CSS and its check. |
 | `speech.mjs` | The date field speech check: one capture names the field's own label and no other, an edit role, the mm/dd/yyyy format hint and no unavailable state. |
-| `zoom.mjs` | The zoom driver: `openZoomedDatePicker`, `expectActualZoom` and the `dateButtons` locator. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

@@ -53,7 +53,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Sort icon and focus ring paint, and the forced-colors check shared by the visual and Windows tests. |
 | `fit.mjs` | Table, stacked table and sortable header fit checks, and scrolling inside a container. |
 | `speech.mjs` | The native speech parsers for the sort button, the sort announcement, the table role and a cell read with its column header. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

@@ -35,7 +35,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `browser.mjs` | The browser test with its `openLayoutGrid` fixture. |
 | `fixture.mjs` | The layout grid page server, its variants and integrations, and the CLI entry. |
 | `fit.mjs` | The text fit assertion and the text selectors for each page. |
-| `zoom.mjs` | The zoom driver: `openZoomedLayoutGrid` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

@@ -57,7 +57,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Pixel crops of boundaries, indicators and focus rings, and the boundary, symbol, shape and focus ring checks. |
 | `fit.mjs` | The label, text block and grid fit checks, the grid column count and the indicator overlap check, which runs `expectBeforeBoxClearOfText` from `#support/layout.mjs` on the example's labels. |
 | `speech.mjs` | The spoken-text parsers for checkbox state and browse speech. |
-| `zoom.mjs` | The zoom driver: `openZoomedCheckbox` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 | `themes.scss` | The inverse theme: the `checkbox-colors("green-80", "green-warm-10v")` mixin example. |
 

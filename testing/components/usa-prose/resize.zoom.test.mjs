@@ -9,29 +9,18 @@ import {
   expectTableReachable,
   expectTextReflows,
 } from "#components/usa-prose/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedProse,
-} from "#components/usa-prose/zoom.mjs";
+import { atEachZoom } from "#components/usa-prose/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens the example in a fresh browser profile at `factor` browser zoom,
- * checks the zoom took effect and closes it after `run`.
+ * Opens the example in a fresh browser profile at each of `factors`, checks
+ * the zoom took effect and runs `check` on the page.
  */
-async function withZoomedProse(factor, run) {
-  const zoomed = await openZoomedProse(server.url, {
-    variant: "default",
-    factor,
-  });
-  try {
-    await expectActualZoom(zoomed, factor);
-    await run(zoomed.page);
-  } finally {
-    await zoomed.close();
-  }
-}
+const atProseZoom = (factors, check) =>
+  atEachZoom(server.url, { variant: "default", factors }, ({ page }) =>
+    check(page),
+  );
 
 describe("default variant", () => {
   /**
@@ -41,11 +30,10 @@ describe("default variant", () => {
    * without horizontal scrolling, and every marker stays beside its item.
    */
   test("[PR-Z01] Every block and marker fits from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await withZoomedProse(factor, async (page) => {
-        await expectProseFits(page);
-        await expectProseMarkersBesideItems(page, capturePageAtZoom);
-      });
+    await atProseZoom(resizeFactors, async (page) => {
+      await expectProseFits(page);
+      await expectProseMarkersBesideItems(page, capturePageAtZoom);
+    });
   });
 
   /**
@@ -55,7 +43,7 @@ describe("default variant", () => {
    * every marker stays beside its item.
    */
   test("[PR-Z02] Headings, paragraphs and list items wrap inside the viewport at 400% zoom", async () => {
-    await withZoomedProse(4, async (page) => {
+    await atProseZoom([4], async (page) => {
       await expectTextReflows(page);
       await expectProseMarkersBesideItems(page, capturePageAtZoom);
     });
@@ -70,7 +58,7 @@ describe("default variant", () => {
     "[PR-Z02] The caption and every table cell stay readable at 400% zoom",
     { tags: ["PR-TABLE-CLIPPED"] },
     async () => {
-      await withZoomedProse(4, expectTableReachable);
+      await atProseZoom([4], expectTableReachable);
     },
   );
 });

@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The story text fit check shared by the reflow and zoom tests, built on `expectBlockTextFits` from `#support/layout.mjs` with horizontal scroll containers allowed, and the icon size, viewport and clipping check shared by the zoom tests. |
 | `paint.mjs` | The icon selector and `exampleIcons` locator, used by `fit.mjs` and the semantics, visual and zoom tests; the gallery tiles the hover, focus ring and copy status checks sample (`sampledTiles`); and the screenshot measure of each icon's ink, contrast and color, shared by the visual, zoom and Windows tests. |
 | `speech.mjs` | The native speech parsers: an image's name and role, a browse walk past the sizes story's paragraphs and an icon-only control's name and role. The image's browse step and the control speech are the browse naming and control speech check of `createControlSpeech` in `#support/native/speech.mjs`, given the image role. |
-| `zoom.mjs` | The zoom driver: `openZoomedIcon` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

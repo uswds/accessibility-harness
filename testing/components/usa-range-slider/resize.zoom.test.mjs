@@ -10,38 +10,25 @@ import {
   tabToSlider,
 } from "#components/usa-range-slider/slider.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedRangeSlider,
 } from "#components/usa-range-slider/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens the default example in a fresh browser profile at `factor` actual tab
- * zoom, runs `check` with zoom confirmed before and after, and closes the
- * profile. A failure names the zoom it happened at.
+ * Runs `check` on the default example in a fresh browser profile at each
+ * factor in turn, with zoom confirmed before and after.
  */
-async function withZoomedRangeSlider(factor, check) {
-  const zoomed = await openZoomedRangeSlider(server.url, {
-    variant: "default",
-    factor,
-  });
-  try {
-    await expectActualZoom(zoomed, factor);
-    await check(zoomed.page);
-    await expectActualZoom(zoomed, factor);
-  } catch (error) {
-    error.message = `At ${factor * 100}% zoom: ${error.message}`;
-    throw error;
-  } finally {
-    await zoomed.close();
-  }
-}
-
-/** Runs `withZoomedRangeSlider` at each factor in turn. */
-async function forEachZoom(factors, check) {
-  for (const factor of factors) await withZoomedRangeSlider(factor, check);
-}
+const forEachZoom = (factors, check) =>
+  atEachZoom(
+    server.url,
+    { variant: "default", factors },
+    async (zoomed, factor) => {
+      await check(zoomed.page);
+      await expectActualZoom(zoomed, factor);
+    },
+  );
 
 /**
  * Expects the label, hint, slider and painted value to fit, then Tabs to the

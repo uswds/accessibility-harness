@@ -4,11 +4,7 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 import { expectFocus } from "#support/focus.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectTextAndInputFit } from "#components/usa-file-input/fit.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedFileInput,
-} from "#components/usa-file-input/zoom.mjs";
+import { atEachZoom } from "#components/usa-file-input/zoom.mjs";
 import {
   chooseFiles,
   fileState,
@@ -26,23 +22,12 @@ import {
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens `variant` in a fresh browser profile at `factor` tab zoom, runs `run`
- * with zoom confirmed before and after, and closes the profile. A failure
- * names the factor.
+ * Opens `variant` in a fresh browser profile at each of `factors` tab zoom,
+ * runs `run` with zoom confirmed before and after, and closes the profile. A
+ * failure names the factor.
  */
-async function withZoomedFileInput(variant, factor, run) {
-  const zoomed = await openZoomedFileInput(server.url, { variant, factor });
-  try {
-    await expectActualZoom(zoomed, factor);
-    await run(zoomed.page);
-    await expectZoomUnchanged(zoomed, factor);
-  } catch (error) {
-    error.message = `${factor * 100}%: ${error.message}`;
-    throw error;
-  } finally {
-    await zoomed.close();
-  }
-}
+const atEachFileInputZoom = (variant, factors, run) =>
+  atEachZoom(server.url, { variant, factors }, ({ page }) => run(page));
 
 /**
  * Label, hint, instructions and drop target fit, Tab and Space open the file
@@ -75,25 +60,28 @@ async function expectRejectionFits(page) {
 
 describe("multiple variant", () => {
   test("[FI-Z01] Text fits and the keyboard chooses files from 125% to 200% zoom", async () => {
-    for (const factor of resizeFactors)
-      await withZoomedFileInput(
-        "multiple",
-        factor,
-        expectKeyboardChoiceKeepsTextFit,
-      );
+    await atEachFileInputZoom(
+      "multiple",
+      resizeFactors,
+      expectKeyboardChoiceKeepsTextFit,
+    );
   });
 
   test("[FI-Z02] Text fits and the keyboard chooses files at 400% zoom", async () => {
-    await withZoomedFileInput("multiple", 4, expectKeyboardChoiceKeepsTextFit);
+    await atEachFileInputZoom(
+      "multiple",
+      [4],
+      expectKeyboardChoiceKeepsTextFit,
+    );
   });
 });
 
 describe("specific variant", () => {
   test("[FI-Z01] Text and the type error fit at 200% zoom", async () => {
-    await withZoomedFileInput("specific", 2, expectRejectionFits);
+    await atEachFileInputZoom("specific", [2], expectRejectionFits);
   });
 
   test("[FI-Z02] Text and the type error fit at 400% zoom", async () => {
-    await withZoomedFileInput("specific", 4, expectRejectionFits);
+    await atEachFileInputZoom("specific", [4], expectRejectionFits);
   });
 });

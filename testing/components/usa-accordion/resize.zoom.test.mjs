@@ -11,10 +11,7 @@ import {
   expectAccordionFits,
   expectIconsClearOfText,
 } from "#components/usa-accordion/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedAccordion,
-} from "#components/usa-accordion/zoom.mjs";
+import { atEachZoom } from "#components/usa-accordion/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -37,35 +34,23 @@ async function expectKeyboardTogglesSecondPanel(page, prefix) {
  * Expected: titles and the open panel fit without clipping or horizontal
  * scrolling, and the keyboard opens and closes a panel.
  */
-async function expectUsableAtDoubleZoom(variant, prefix = "") {
-  const browser = await openZoomedAccordion(server.url, { variant, factor: 2 });
-  try {
-    const { page } = browser;
-    await expectActualZoom(browser, 2);
+const expectUsableAtDoubleZoom = (variant, prefix = "") =>
+  atEachZoom(server.url, { variant, factors: [2] }, async ({ page }) => {
     await expectAccordionFits(page);
     await expectKeyboardTogglesSecondPanel(page, prefix);
-  } finally {
-    await browser.close();
-  }
-}
+  });
 
 /**
  * Scenario: fresh-profile Chromium tab zoom at 400%, a 320px viewport.
  * Expected: titles wrap clear of the icon, the open panel fits, nothing needs
  * horizontal scrolling and the keyboard opens and closes a panel.
  */
-async function expectReflowAtQuadrupleZoom(variant, prefix = "") {
-  const browser = await openZoomedAccordion(server.url, { variant, factor: 4 });
-  try {
-    const { page } = browser;
-    await expectActualZoom(browser, 4);
+const expectReflowAtQuadrupleZoom = (variant, prefix = "") =>
+  atEachZoom(server.url, { variant, factors: [4] }, async ({ page }) => {
     await expectAccordionFits(page);
     await expectIconsClearOfText(page, { screenshot: zoomedCapture });
     await expectKeyboardTogglesSecondPanel(page, prefix);
-  } finally {
-    await browser.close();
-  }
-}
+  });
 
 for (const shownVariant of ["default", "icon-end"]) {
   describe(`${shownVariant} variant`, () => {

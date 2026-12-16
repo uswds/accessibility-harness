@@ -55,7 +55,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The focus ring, check mark and boundary checks, and their forced colors form, shared by the visual and Windows high contrast tests. |
 | `fit.mjs` | The form fit check, including the submit button's value. |
 | `speech.mjs` | The spoken-text parsers for the field's label and the status summary; the native test takes the edit role parser, `speaksEditRole`, from `#support/native/speech.mjs`. |
-| `zoom.mjs` | The zoom driver: `openZoomedValidation`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

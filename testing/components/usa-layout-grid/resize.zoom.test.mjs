@@ -7,10 +7,7 @@ import {
   expectGridTextFits,
 } from "#components/usa-layout-grid/fit.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
-import {
-  expectActualZoom,
-  openZoomedLayoutGrid,
-} from "#components/usa-layout-grid/zoom.mjs";
+import { atEachZoom } from "#components/usa-layout-grid/zoom.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -22,22 +19,13 @@ const desktopBreakpoint = 1024;
  * Opens a fresh browser profile at each factor and runs `check` on the zoomed
  * page with its CSS viewport width. `style` breaks the page for a control.
  */
-async function atEachZoom(variant, factors, check, style) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedLayoutGrid(server.url, { variant, factor });
-    try {
-      const { width } = await expectActualZoom(zoomed, factor);
-      if (factor === 4) expect(width, "Zoomed viewport width").toBe(320);
-      if (style) await zoomed.page.addStyleTag({ content: style });
-      await check(zoomed.page, width);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const atEachGridZoom = (variant, factors, check, style) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    const { width } = zoomed.current;
+    if (factor === 4) expect(width, "Zoomed viewport width").toBe(320);
+    if (style) await zoomed.page.addStyleTag({ content: style });
+    await check(zoomed.page, width);
+  });
 
 const consumerFits = (page) =>
   expectGridTextFits(page, { selector: cellText, count: 18 });
@@ -63,7 +51,7 @@ describe("consumer grid example", () => {
    * inside the viewport, and the page cannot be scrolled horizontally.
    */
   test("[LG-Z01] Column text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("grid", resizeFactors, consumerFits);
+    await atEachGridZoom("grid", resizeFactors, consumerFits);
   });
 
   /**
@@ -72,7 +60,7 @@ describe("consumer grid example", () => {
    * in DOM order, and all text fits.
    */
   test("[LG-Z02] Columns stack in reading order and their text fits at 400% zoom", async () => {
-    await atEachZoom("grid", [4], async (page) => {
+    await atEachGridZoom("grid", [4], async (page) => {
       await expectReadingOrder(page.locator(cells), {
         count: 18,
         lines: [1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1],
@@ -91,7 +79,7 @@ describe("default variant", () => {
    * unclipped, not overlapping and inside the viewport.
    */
   test("[LG-Z01] Main content and sidenav text fit from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, documentationFits);
+    await atEachGridZoom("default", resizeFactors, documentationFits);
   });
 
   /**
@@ -100,6 +88,6 @@ describe("default variant", () => {
    * Expected: headings, paragraphs and the shown sidenav's links fit.
    */
   test("[LG-Z02] Main content and sidenav text fit at 400% zoom", async () => {
-    await atEachZoom("default", [4], documentationFits);
+    await atEachGridZoom("default", [4], documentationFits);
   });
 });

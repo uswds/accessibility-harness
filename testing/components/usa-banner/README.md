@@ -49,7 +49,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `assertions.mjs` | Each story's and web component's copy, the lock name and lock icon, the banner, button and guidance locators, the guidance state check and keyboard open helper built on `#support/disclosure.mjs`, the Tab helper, the layout test and the shown action text. |
 | `fit.mjs` | The banner fit check at 320px, under text spacing and under browser zoom. |
 | `paint.mjs` | The chevron, close icon and lock icon contrast measurements and the forced colors checks shared by `BN-V06`, `BN-V07`, `BN-V08`, `BN-W01` and `BN-W02`. |
-| `zoom.mjs` | The zoom driver: `openZoomedBanner` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The suite's known issues. |
 | `paint.mjs` | The focus ring paint and contrast checks, rejecting a file in the specific input, and the rejection cue check. |
 | `speech.mjs` | The spoken-text parser for the label, button role, hint and unavailable status. |
-| `zoom.mjs` | The zoom driver: `openZoomedFileInput`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

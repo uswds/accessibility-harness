@@ -1,7 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const { expectActualZoom, openZoomed: openZoomedRadio } =
-  createZoomDriver({
-    name: "radio",
-    labelSelector: ".usa-radio__label",
-  });
+export const { atEachZoom, expectActualZoom } = createZoomDriver({
+  name: "radio",
+  labelSelector: ".usa-radio__label",
+});

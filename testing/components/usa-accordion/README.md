@@ -48,7 +48,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Pixel measurements of buttons, icons and focus rings, and the text contrast, icon state and forced-colors checks. |
 | `fit.mjs` | The accordion fit check and the icon clearance check. |
 | `speech.mjs` | The spoken-text parsers for the button's name, role and expanded state. |
-| `zoom.mjs` | The zoom driver: `openZoomedAccordion` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

@@ -50,7 +50,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `activation.mjs` | The recorders for the fixture's `window.buttonClicks` and `window.buttonSubmissions`, built with `activationRecords` from `#support/activation.mjs`, the enabled controls and their Tab helper, and the Enter, Space and mouse release checks bound to them, shared by the keyboard and pointer tests and by the button group suite. |
 | `assertions.mjs` | Button locators, Tab helpers, the focus ring, ring contrast, text contrast in each state and outline stroke checks, which bind the shared drivers in `#support/color.mjs` to the buttons and their sentinel, and the forced-colors boundary and fit checks bound to the buttons, and the underline assertions. |
 | `speech.mjs` | The native speech parsers for the demo's labels, built with `createControlSpeech` from `#support/native/speech.mjs`, and the relabeled Disabled and aria-disabled button names. |
-| `zoom.mjs` | The zoom driver: `openZoomedButton`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

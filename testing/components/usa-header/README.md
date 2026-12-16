@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The CSS that hides the current bar, submenu icons and close icon for the graphic contrast checks. |
 | `fit.mjs` | Label-fit checks for the desktop header and the open panel. |
 | `speech.mjs` | The native speech parser for expanded and collapsed state. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `wide.scss` | Unchanged USWDS Sass with `$theme-header-min-width` raised to `widescreen`, served as `wide.css`. |
 
 ## Fixtures

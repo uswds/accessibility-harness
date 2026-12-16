@@ -5,11 +5,7 @@ import { createZoomDriver } from "#support/zoom/driver.mjs";
  * Responsive breakpoints may shrink the heading's CSS font size, so DPR shows
  * the text growth.
  */
-export const {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomed: openZoomedModal,
-} = createZoomDriver({
+export const { atEachZoom } = createZoomDriver({
   name: "modal",
   labelSelector: ".usa-modal__heading",
   labelScales: false,

@@ -52,7 +52,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `assertions.mjs` | The focus ring paint and contrast walks and the underline check shared by the visual and Windows tests. |
 | `fit.mjs` | The check that every title, text part and picture fits, and the long titles used by reflow and zoom. |
 | `speech.mjs` | The native speech parsers for the link role, image role, title attribution and VoiceOver group interaction; the heading level parser, `spokenLevelsOfHeading`, is shared from `#support/native/speech.mjs`, bound to the titles and alt texts. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

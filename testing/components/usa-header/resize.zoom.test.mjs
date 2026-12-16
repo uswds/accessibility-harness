@@ -3,11 +3,7 @@ import { startFixtureServer } from "#components/usa-header/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { focusedDescription, isFocused } from "#support/focus.mjs";
 import { expectLabelsOnScreen } from "#support/layout.mjs";
-import {
-  dimensions,
-  expectActualZoom,
-  openZoomedHeader,
-} from "#components/usa-header/zoom.mjs";
+import { atEachZoom, expectActualZoom } from "#components/usa-header/zoom.mjs";
 import {
   expectDesktopLabelsFit,
   expectPanelLabelsFit,
@@ -29,16 +25,11 @@ import {
 
 const server = useFixtureServer(startFixtureServer);
 
-async function withZoomedHeader(variant, factor, run) {
-  const zoomed = await openZoomedHeader(server.url, { variant, factor });
-  try {
+const withZoomedHeader = (variant, factor, run) =>
+  atEachZoom(server.url, { variant, factors: [factor] }, async (zoomed) => {
+    await run(zoomed.page, variant, zoomed.current);
     await expectActualZoom(zoomed, factor);
-    await run(zoomed.page, variant);
-    await expectActualZoom(zoomed, factor);
-  } finally {
-    await zoomed.close();
-  }
-}
+  });
 
 async function expectFocusLeftOn(page, locator, action) {
   expect(
@@ -125,8 +116,8 @@ const collapsedPanelControls = (page) =>
  * submenu link, each inside the viewport when it takes focus, and comes back
  * to the close button.
  */
-async function expectPanelReflows(page, variant) {
-  expect((await dimensions(page)).width).toBe(320);
+async function expectPanelReflows(page, variant, current) {
+  expect(current.width).toBe(320);
   await expectLabelsOnScreen(page, {
     selector: ".usa-logo__text a, .usa-menu-btn",
     noun: "Header",

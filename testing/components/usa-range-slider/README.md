@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Pixel measurements of the track and thumb, the points a pointer or finger uses, and the track, thumb and focus ring checks. |
 | `fit.mjs` | The text and slider fit check, which holds the painted value to being visible and unobscured rather than to its own box. |
 | `speech.mjs` | The spoken-text parsers for the slider role and the value text. |
-| `zoom.mjs` | The zoom driver: `openZoomedRangeSlider` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

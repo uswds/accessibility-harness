@@ -15,32 +15,16 @@ import {
   expectTableFits,
   expectTablesScrollInsideContainers,
 } from "#components/usa-table/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedTable,
-} from "#components/usa-table/zoom.mjs";
+import { atEachZoom } from "#components/usa-table/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens `variant` in a fresh Chromium tab at each factor in turn, checks the
- * zoom took effect, runs `check` on the page and prefixes any failure with
- * the factor.
+ * Runs `check` on the page of `variant` in a fresh Chromium tab at each
+ * factor in turn.
  */
-async function atEachZoom(variant, factors, check) {
-  for (const factor of factors) {
-    const browser = await openZoomedTable(server.url, { variant, factor });
-    try {
-      await expectActualZoom(browser, factor);
-      await check(browser.page);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await browser.close();
-    }
-  }
-}
+const atEachTableZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, ({ page }) => check(page));
 
 /**
  * Each table scrolls inside its container with no page scrolling, header text
@@ -72,7 +56,7 @@ async function expectSortableUsableUpToDoubleZoom(page) {
 
 describe("default variant", () => {
   test("[TB-Z01] The caption, headers and cells fit from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, (page) =>
+    await atEachTableZoom("default", resizeFactors, (page) =>
       expectTableFits(page, 16),
     );
   });
@@ -80,7 +64,7 @@ describe("default variant", () => {
 
 describe("sortable variant", () => {
   test("[TB-Z01] Tables scroll in their containers and Enter sorts from 125% to 200% zoom", async () => {
-    await atEachZoom(
+    await atEachTableZoom(
       "sortable",
       resizeFactors,
       expectSortableUsableUpToDoubleZoom,
@@ -93,7 +77,7 @@ describe("sortable variant", () => {
    * header text clears every sort button and Enter still sorts.
    */
   test("[TB-Z02] Tables scroll in their containers and Enter sorts at 400% zoom", async () => {
-    await atEachZoom("sortable", [4], expectSortingUsable);
+    await atEachTableZoom("sortable", [4], expectSortingUsable);
   });
 });
 
@@ -104,7 +88,7 @@ describe("consumer stacked page example", () => {
    * width, and each cell and its column label fit inside the viewport.
    */
   test("[TB-Z02] Stacked cells and their labels fit in one column at 400% zoom", async () => {
-    await atEachZoom("stacked-page", [4], (page) =>
+    await atEachTableZoom("stacked-page", [4], (page) =>
       expectStackedTableFits(page, {
         cells: stackedCellCount,
         labels: stackedCellCount,
@@ -115,7 +99,7 @@ describe("consumer stacked page example", () => {
 
 describe("consumer stacked header page example", () => {
   test("[TB-Z02] Stacked cells and their labels fit in one column at 400% zoom", async () => {
-    await atEachZoom("stacked-header-page", [4], (page) =>
+    await atEachTableZoom("stacked-header-page", [4], (page) =>
       expectStackedTableFits(page, {
         cells: stackedCellCount,
         labels: stackedHeaderLabelCount,

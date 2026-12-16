@@ -49,7 +49,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The button group's known issues. |
 | `assertions.mjs` | Group locators, names and Tab helpers, the current segment, disabled lightness, fit and forced-colors assertions, and the focus ring, text contrast, stroke and ring contrast checks, which run the shared drivers in `#support/color.mjs` with the groups' sentinel and names and `.usa-button` as the neighbors. |
 | `speech.mjs` | The native speech parsers: control name and role, built with `createControlSpeech` from `#support/native/speech.mjs`, the list announcement and the current segment's state. |
-| `zoom.mjs` | The zoom driver: `openZoomedButtonGroup`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 The keyboard, pointer and tap tests read the recorded clicks and URL with the button suite's `activation.mjs`, and run the Enter, Space, link and mouse release drivers in `#support/activation.mjs` with its recorders and the groups' selectors, names and Tab helper.
 

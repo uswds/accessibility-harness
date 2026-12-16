@@ -11,8 +11,8 @@ import {
 } from "#components/usa-language-selector/assertions.mjs";
 import { expectSelectorFits } from "#components/usa-language-selector/fit.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedLanguageSelector,
 } from "#components/usa-language-selector/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -42,26 +42,13 @@ async function exerciseAtZoom(page, variant) {
 }
 
 /** Each factor gets a fresh browser profile zoomed to that factor. */
-async function expectUsableAtZoom(variant, factors) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedLanguageSelector(server.url, {
-      variant,
-      factor,
-    });
-    try {
-      const current = await expectActualZoom(zoomed, factor);
-      if (factor === 4)
-        expect(current.width, "Zoomed viewport width").toBe(320);
-      await exerciseAtZoom(zoomed.page, variant);
-      await expectActualZoom(zoomed, factor);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await exerciseAtZoom(zoomed.page, variant);
+    await expectActualZoom(zoomed, factor);
+  });
 
 describe("default variant", () => {
   /**

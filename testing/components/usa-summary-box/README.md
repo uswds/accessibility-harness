@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The fit check for the heading, items and links inside the viewport and the box's border, the long content used by reflow and zoom, and the marker check for the list's bullets. |
 | `paint.mjs` | The focus ring walk, `expectFocusPaintedThroughLinks` from `#support/color.mjs` with `lineEnds` for the link that wraps, and the underline walk, shared by the visual and Windows tests. |
 | `speech.mjs` | The native speech parsers for the region, the link role, list attribution and group interaction, the heading level through `spokenLevelsOfHeading` from `#support/native/speech.mjs`, and the cursor walk to a link with its step budget and the number of VoiceOver groups it may enter, built on the shared navigation link parsers and `readToLink` from `#support/native/link-walk.mjs`. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

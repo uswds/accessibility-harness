@@ -11,10 +11,7 @@ import {
   layouts,
   walkLinks,
 } from "#components/usa-side-navigation/sidenav.mjs";
-import {
-  expectActualZoom,
-  openZoomedSideNavigation,
-} from "#components/usa-side-navigation/zoom.mjs";
+import { atEachZoom } from "#components/usa-side-navigation/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -25,29 +22,15 @@ const server = useFixtureServer(startFixtureServer);
  * scrolling, deeper levels stay indented, and Tab reaches every link in
  * order with the links still fitting.
  */
-async function expectUsableAtEachZoom(
-  variant,
-  factors,
-  prepare = async () => {},
-) {
-  const count = layouts[variant].length;
-  for (const factor of factors) {
-    const zoomed = await openZoomedSideNavigation(server.url, {
-      variant,
-      factor,
-    });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectLinksFit(zoomed.page, count);
-      await expectLevelsIndented(zoomed.page, variant, `at ${factor * 100}%`);
-      await walkLinks(zoomed.page, variant);
-      await expectLinksFit(zoomed.page, count);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }, factor) => {
+    const count = layouts[variant].length;
+    await prepare(page);
+    await expectLinksFit(page, count);
+    await expectLevelsIndented(page, variant, `at ${factor * 100}%`);
+    await walkLinks(page, variant);
+    await expectLinksFit(page, count);
+  });
 
 describe("default variant", () => {
   test("[SN-Z01] Links fit and keyboard use works from 125% to 200% zoom", async () => {

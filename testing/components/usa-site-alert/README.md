@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The message fit check (inside the viewport, unclipped, no overlap, clear of the status icon through `expectBeforeBoxClearOfText` from `#support/layout.mjs`) and the long message used by reflow and zoom. |
 | `paint.mjs` | The focus ring walk, `expectFocusPaintedThroughLinks` from `#support/color.mjs` with `eachLine`, and the status icon paint check shared by the visual and Windows tests. |
 | `speech.mjs` | The pages' link labels and the native speech parsers for the region, heading level (`spokenLevelsOfHeading` from `#support/native/speech.mjs`, given the pages' headings), link role and list attribution. The Tab walk through the links is `expectEachTabAnnouncesLink` from `#support/native/link-walk.mjs`, given those labels. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

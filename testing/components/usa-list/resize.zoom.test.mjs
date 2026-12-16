@@ -8,25 +8,18 @@ import {
   lengthenItems,
 } from "#components/usa-list/fit.mjs";
 import { capturePageAtZoom } from "#support/pixels.mjs";
-import {
-  expectActualZoom,
-  openZoomedList,
-} from "#components/usa-list/zoom.mjs";
+import { atEachZoom } from "#components/usa-list/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
  * Opens a variant or integration in a fresh browser profile at `factor`
- * browser zoom and closes it after `run`.
+ * browser zoom, checks the zoom took effect and runs `check` on the page.
  */
-async function withZoomedList(variant, factor, run) {
-  const zoomed = await openZoomedList(server.url, { variant, factor });
-  try {
-    await run(zoomed);
-  } finally {
-    await zoomed.close();
-  }
-}
+const atListZoom = (variant, factor, check) =>
+  atEachZoom(server.url, { variant, factors: [factor] }, ({ page }) =>
+    check(page),
+  );
 
 describe("default variant", () => {
   /**
@@ -35,10 +28,9 @@ describe("default variant", () => {
    * number stays visible beside its item.
    */
   test("[LS-Z01] Items and their markers fit at 200% zoom", async () => {
-    await withZoomedList("default", 2, async (zoomed) => {
-      await expectActualZoom(zoomed, 2);
-      await expectItemsFit(zoomed.page, 9);
-      await expectListMarkersBesideItems(zoomed.page, capturePageAtZoom);
+    await atListZoom("default", 2, async (page) => {
+      await expectItemsFit(page, 9);
+      await expectListMarkersBesideItems(page, capturePageAtZoom);
     });
   });
 
@@ -48,32 +40,29 @@ describe("default variant", () => {
    * visible and nothing scrolls horizontally.
    */
   test("[LS-Z02] The columns stack and every marker stays visible at 400% zoom", async () => {
-    await withZoomedList("default", 4, async (zoomed) => {
-      await expectActualZoom(zoomed, 4);
-      await expectListsStacked(zoomed.page);
-      await expectItemsFit(zoomed.page, 9);
-      await expectListMarkersBesideItems(zoomed.page, capturePageAtZoom);
+    await atListZoom("default", 4, async (page) => {
+      await expectListsStacked(page);
+      await expectItemsFit(page, 9);
+      await expectListMarkersBesideItems(page, capturePageAtZoom);
     });
   });
 
   test("[LS-Z02] Long items wrap with their markers visible at 400% zoom", async () => {
-    await withZoomedList("default", 4, async (zoomed) => {
-      await expectActualZoom(zoomed, 4);
-      await lengthenItems(zoomed.page);
-      await expectListsStacked(zoomed.page);
-      await expectItemsFit(zoomed.page, 9);
-      await expectListMarkersBesideItems(zoomed.page, capturePageAtZoom);
+    await atListZoom("default", 4, async (page) => {
+      await lengthenItems(page);
+      await expectListsStacked(page);
+      await expectItemsFit(page, 9);
+      await expectListMarkersBesideItems(page, capturePageAtZoom);
     });
   });
 });
 
 describe("consumer nested example", () => {
   test("[LS-Z02] Nested items keep their indent and markers at 400% zoom", async () => {
-    await withZoomedList("nested", 4, async (zoomed) => {
-      await expectActualZoom(zoomed, 4);
-      await lengthenItems(zoomed.page);
-      await expectItemsFit(zoomed.page, 4);
-      await expectListMarkersBesideItems(zoomed.page, capturePageAtZoom);
+    await atListZoom("nested", 4, async (page) => {
+      await lengthenItems(page);
+      await expectItemsFit(page, 4);
+      await expectListMarkersBesideItems(page, capturePageAtZoom);
     });
   });
 });

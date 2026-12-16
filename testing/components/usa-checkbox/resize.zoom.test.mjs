@@ -9,45 +9,23 @@ import {
   expectTextBlocksFit,
 } from "#components/usa-checkbox/fit.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedCheckbox,
 } from "#components/usa-checkbox/zoom.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-/** Runs one row of a table and names the row in any failure. */
-async function forRow(label, check) {
-  try {
-    await check();
-  } catch (error) {
-    error.message = `${label}: ${error.message}`;
-    throw error;
-  }
-}
-
 /**
- * Opens a variant in a fresh browser profile at `factor` actual tab zoom, runs
- * `check` with zoom confirmed before and after, and closes the profile.
+ * Opens a variant in a fresh browser profile at each factor's actual tab
+ * zoom, runs `check` with zoom confirmed before and after, and names the
+ * factor on failure.
  */
-async function withZoomedCheckbox(variant, factor, check) {
-  const zoomed = await openZoomedCheckbox(server.url, { variant, factor });
-  try {
-    await expectActualZoom(zoomed, factor);
+const forEachZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
     await check(zoomed.page);
     await expectActualZoom(zoomed, factor);
-  } finally {
-    await zoomed.close();
-  }
-}
-
-/** Runs `withZoomedCheckbox` at each factor and names the factor on failure. */
-async function forEachZoom(variant, factors, check) {
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, () =>
-      withZoomedCheckbox(variant, factor, check),
-    );
-}
+  });
 
 /**
  * Tabs through each enabled checkbox, toggles it with Space, and expects the

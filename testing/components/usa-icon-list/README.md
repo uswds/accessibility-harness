@@ -47,7 +47,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The item fit assertion, the icon beside its first line assertion and the title text above paragraph text assertion. |
 | `paint.mjs` | Icon ink, color and contrast from screenshot pixels, the do and don't shape comparison and the forced colors icon check. |
 | `speech.mjs` | The native speech parsers: the items read between the sentinels, in order, and a spoken image role. |
-| `zoom.mjs` | The zoom driver (`openZoomedIconList` and `expectActualZoom`), item icon and font sizes and the check that they grow with the zoom. |
+| `zoom.mjs` | The zoom driver (`atEachZoom`), item icon and font sizes and the check that they grow with the zoom. |
 
 ## Fixtures
 

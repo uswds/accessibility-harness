@@ -11,10 +11,7 @@ import {
   trails,
   walkLinks,
 } from "#components/usa-breadcrumb/breadcrumb.mjs";
-import {
-  expectActualZoom,
-  openZoomedBreadcrumb,
-} from "#components/usa-breadcrumb/zoom.mjs";
+import { atEachZoom } from "#components/usa-breadcrumb/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -35,29 +32,25 @@ async function expectUsableAtEachZoom(
   prepare = async () => {},
 ) {
   const parent = trails[variant].links.length - 1;
-  for (const factor of factors) {
-    const zoomed = await openZoomedBreadcrumb(server.url, { variant, factor });
-    const collapsed = factor >= 4;
-    const expectTrailFits = collapsed
-      ? expectCollapsedTrailFits
-      : expectFullTrailFits;
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectTrailFits(zoomed.page);
+  await atEachZoom(
+    server.url,
+    { variant, factors },
+    async ({ page }, factor) => {
+      const collapsed = factor >= 4;
+      const expectTrailFits = collapsed
+        ? expectCollapsedTrailFits
+        : expectFullTrailFits;
+      await prepare(page);
+      await expectTrailFits(page);
       if (collapsed)
         expect(
-          await tabThroughTrail(zoomed.page, undefined, {
-            unfocusedShots: false,
-          }),
+          await tabThroughTrail(page, undefined, { unfocusedShots: false }),
           `Links Tab reaches at ${factor * 100}% zoom`,
         ).toContain(parent);
-      else await walkLinks(zoomed.page, variant);
-      await expectTrailFits(zoomed.page);
-    } finally {
-      await zoomed.close();
-    }
-  }
+      else await walkLinks(page, variant);
+      await expectTrailFits(page);
+    },
+  );
 }
 
 describe("default variant", () => {

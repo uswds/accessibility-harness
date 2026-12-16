@@ -56,7 +56,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The social icon, section chevron and sign-up field border contrast checks. |
 | `signup.mjs` | The sign-up example's submit helpers and its error, cleared error and status region checks. |
 | `speech.mjs` | The native speech parsers for landmarks, list size, link attribution and role, VoiceOver group interaction (`awaitsGroupInteraction` from `#support/native/speech.mjs`, given the link labels, the landmark names and the landmark and list roles), the sign-up reply and the field error, the focus state and the Tab walk to a control that both native test files use, built on `pressToFocus` from `#support/native/tab-walk.mjs`, and the cursor walk to a link with its step budget, built on `readToLink` from `#support/native/link-walk.mjs`. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

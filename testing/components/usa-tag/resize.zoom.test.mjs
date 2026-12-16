@@ -8,30 +8,20 @@ import {
   expectTagFits,
   expectWrappedTextUncovered,
 } from "#components/usa-tag/fit.mjs";
-import { expectActualZoom, openZoomedTag } from "#components/usa-tag/zoom.mjs";
+import { atEachZoom } from "#components/usa-tag/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens `variant` in a fresh Chromium tab at each factor in turn, the long
- * tag when `long` is set, checks the zoom took effect, runs `check` on the
- * page and prefixes any failure with the factor.
+ * Runs `check` on the page of `variant`, the long tag when `long` is set, in
+ * a fresh Chromium tab at each factor in turn.
  */
-async function atEachZoom(variant, factors, check, { long = false } = {}) {
-  const baseURL = long ? `${server.url}/?long=1` : server.url;
-  for (const factor of factors) {
-    const browser = await openZoomedTag(baseURL, { variant, factor });
-    try {
-      await expectActualZoom(browser, factor);
-      await check(browser.page);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await browser.close();
-    }
-  }
-}
+const atEachTagZoom = (variant, factors, check, { long = false } = {}) =>
+  atEachZoom(
+    long ? `${server.url}/?long=1` : server.url,
+    { variant, factors },
+    ({ page }) => check(page),
+  );
 
 /** The uncovered text check, read through tab zoom's device pixels. */
 const expectZoomedTextUncovered = (page) =>
@@ -45,11 +35,11 @@ describe("default variant", () => {
    * and the viewport, and nothing scrolls horizontally.
    */
   test("[TG-Z01] The tag text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, expectTagFits);
+    await atEachTagZoom("default", resizeFactors, expectTagFits);
   });
 
   test("[TG-Z01] A long tag wraps and fits from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, expectLongTagWraps, {
+    await atEachTagZoom("default", resizeFactors, expectLongTagWraps, {
       long: true,
     });
   });
@@ -65,7 +55,7 @@ describe("default variant", () => {
     "[TG-Z01] Each line of a long tag leaves the text above it uncovered from 125% to 200% zoom",
     { tags: ["TG-WRAPPED-TEXT-GLYPH"] },
     async () => {
-      await atEachZoom("default", resizeFactors, expectZoomedTextUncovered, {
+      await atEachTagZoom("default", resizeFactors, expectZoomedTextUncovered, {
         long: true,
       });
     },
@@ -78,17 +68,19 @@ describe("default variant", () => {
    * nothing scrolls horizontally.
    */
   test("[TG-Z02] A long tag wraps inside the viewport at 400% zoom", async () => {
-    await atEachZoom("default", [4], expectLongTagWraps, { long: true });
+    await atEachTagZoom("default", [4], expectLongTagWraps, { long: true });
   });
 });
 
 describe("big variant", () => {
   test("[TG-Z01] The tag text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("big", resizeFactors, expectTagFits);
+    await atEachTagZoom("big", resizeFactors, expectTagFits);
   });
 
   test("[TG-Z01] A long tag wraps and fits from 125% to 200% zoom", async () => {
-    await atEachZoom("big", resizeFactors, expectLongTagWraps, { long: true });
+    await atEachTagZoom("big", resizeFactors, expectLongTagWraps, {
+      long: true,
+    });
   });
 
   /**
@@ -102,13 +94,13 @@ describe("big variant", () => {
     "[TG-Z01] Each line of a long tag leaves the text above it uncovered from 125% to 200% zoom",
     { tags: ["TG-WRAPPED-TEXT-GLYPH"] },
     async () => {
-      await atEachZoom("big", resizeFactors, expectZoomedTextUncovered, {
+      await atEachTagZoom("big", resizeFactors, expectZoomedTextUncovered, {
         long: true,
       });
     },
   );
 
   test("[TG-Z02] A long tag wraps inside the viewport at 400% zoom", async () => {
-    await atEachZoom("big", [4], expectLongTagWraps, { long: true });
+    await atEachTagZoom("big", [4], expectLongTagWraps, { long: true });
   });
 });

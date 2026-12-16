@@ -2,11 +2,7 @@ import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-modal/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { activeMatches, focusedDescription } from "#support/focus.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedModal,
-} from "#components/usa-modal/zoom.mjs";
+import { atEachZoom } from "#components/usa-modal/zoom.mjs";
 import {
   closeButton,
   comboInput,
@@ -22,19 +18,6 @@ import {
 import { resizeFactors } from "#support/zoom/driver.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens `name` in a fresh browser profile at `factor` browser zoom and closes
- * it after `run`.
- */
-async function withZoomedModal(name, factor, run) {
-  const zoomed = await openZoomedModal(server.url, { variant: name, factor });
-  try {
-    await run(zoomed);
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /** Where `selector` sits relative to the part of the overlay a person can see. */
 const placement = (page, selector) =>
@@ -183,34 +166,32 @@ async function expectReflow(page) {
 }
 
 /**
- * Opens the dialog from the keyboard, checks reflow when asked, scrolls every
- * text block into view with the wheel, walks every control with Tab, operates
+ * Opens `variant` in a fresh browser profile at each of `factors`, opens the
+ * dialog from the keyboard, checks reflow when asked, scrolls every text block
+ * into view with the wheel, walks every control of `walk` with Tab, operates
  * the nested widgets, and closes the dialog with Enter.
  */
-async function expectUsable(zoomed, factor, variant, blocks, reflow) {
-  const { page } = zoomed;
-  await expectActualZoom(zoomed, factor);
-  await openWithKey(page);
-  if (reflow) await expectReflow(page);
-  for (const selector of blocks)
-    await expectTextReachable(page, factor, selector);
-  await tabWithinDialog(page, footerAction(1));
-  const { back, forward } = walks[variant];
-  for (const selector of back) await expectStep(page, "Shift+Tab", selector);
-  if (variant === "nested-form") {
-    await useNestedControls(page);
+const expectUsable = (
+  variant,
+  factors,
+  { walk = variant, blocks = text, reflow = false } = {},
+) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }, factor) => {
+    await openWithKey(page);
+    if (reflow) await expectReflow(page);
+    for (const selector of blocks)
+      await expectTextReachable(page, factor, selector);
     await tabWithinDialog(page, footerAction(1));
-  }
-  for (const selector of forward) await expectStep(page, "Tab", selector);
-  await page.keyboard.press("Enter");
-  await expectClosedAt(page);
-  await expectZoomUnchanged(zoomed, factor);
-}
-
-const expectShippedUsable = (variant, factor, reflow = false) =>
-  withZoomedModal(variant, factor, (zoomed) =>
-    expectUsable(zoomed, factor, variant, text, reflow),
-  );
+    const { back, forward } = walks[walk];
+    for (const selector of back) await expectStep(page, "Shift+Tab", selector);
+    if (walk === "nested-form") {
+      await useNestedControls(page);
+      await tabWithinDialog(page, footerAction(1));
+    }
+    for (const selector of forward) await expectStep(page, "Tab", selector);
+    await page.keyboard.press("Enter");
+    await expectClosedAt(page);
+  });
 
 for (const shownVariant of [
   "default",
@@ -227,8 +208,7 @@ for (const shownVariant of [
      * into view, and closing returns focus to the opener.
      */
     test("[MD-Z01] The dialog keeps its content, controls and exit from 125% to 200% zoom", async () => {
-      for (const factor of resizeFactors)
-        await expectShippedUsable(shownVariant, factor);
+      await expectUsable(shownVariant, resizeFactors);
     });
 
     /**
@@ -237,15 +217,17 @@ for (const shownVariant of [
      * text block and control fits across the overlay.
      */
     test("[MD-Z02] The dialog fits and stays usable at 400% zoom", async () => {
-      await expectShippedUsable(shownVariant, 4, true);
+      await expectUsable(shownVariant, [4], { reflow: true });
     });
   });
 }
 
 const expectLongContent = (factor, reflow) =>
-  withZoomedModal("long-content", factor, (zoomed) =>
-    expectUsable(zoomed, factor, "default", [...text, ...sections], reflow),
-  );
+  expectUsable("long-content", [factor], {
+    walk: "default",
+    blocks: [...text, ...sections],
+    reflow,
+  });
 
 describe("consumer long content example", () => {
   /**

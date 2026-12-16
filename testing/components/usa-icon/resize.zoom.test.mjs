@@ -8,26 +8,9 @@ import {
   expectStoryTextFits,
 } from "#components/usa-icon/fit.mjs";
 import { expectIconsPainted } from "#components/usa-icon/paint.mjs";
-import {
-  expectActualZoom,
-  openZoomedIcon,
-} from "#components/usa-icon/zoom.mjs";
+import { atEachZoom } from "#components/usa-icon/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens a variant or integration in a fresh browser profile at `factor`
- * browser zoom and closes it after `run`.
- */
-async function withZoomedIcon(variant, factor, run) {
-  const zoomed = await openZoomedIcon(server.url, { variant, factor });
-  try {
-    await expectActualZoom(zoomed, factor);
-    await run(zoomed.page);
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /** Every icon, measured from captures of the whole zoomed page in bands. */
 const paintEveryIcon = (page, count) =>
@@ -35,17 +18,22 @@ const paintEveryIcon = (page, count) =>
 
 /**
  * Every icon, `count` of them, stays sized to its text or its size class and
- * lies unclipped inside the viewport and its containers at `factor` browser
- * zoom, and paints its symbol with at least 3:1 contrast. With `text`, the
- * story's text also stays painted, unclipped and inside the viewport.
+ * lies unclipped inside the viewport and its containers at each of `factors`
+ * browser zoom, in a fresh browser profile, and paints its symbol with at
+ * least 3:1 contrast. With `text`, the story's text also stays painted,
+ * unclipped and inside the viewport.
  */
-function expectIconsWholeAtZoom(variant, factor, count, { text = false } = {}) {
-  return withZoomedIcon(variant, factor, async (page) => {
+const expectIconsWholeAtZoom = (
+  variant,
+  factors,
+  count,
+  { text = false } = {},
+) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }) => {
     if (text) await expectStoryTextFits(page, variant);
     await expectIconsFit(page, count);
     await paintEveryIcon(page, count);
   });
-}
 
 /**
  * Scenario: fresh-profile Chromium tab zoom at each factor from 125% to 200%
@@ -55,16 +43,8 @@ function expectIconsWholeAtZoom(variant, factor, count, { text = false } = {}) {
  * its symbol with at least 3:1 contrast, and with `text` the story's text
  * stays painted, unclipped and inside the viewport.
  */
-async function expectIconsWholeAtEachZoom(variant, count, options) {
-  for (const factor of resizeFactors) {
-    try {
-      await expectIconsWholeAtZoom(variant, factor, count, options);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    }
-  }
-}
+const expectIconsWholeAtEachZoom = (variant, count, options) =>
+  expectIconsWholeAtZoom(variant, resizeFactors, count, options);
 
 describe("default variant", () => {
   test("[IC-Z01] Icons keep their size, unclipped and painted, from 125% to 200% zoom", async () => {
@@ -79,7 +59,7 @@ describe("default variant", () => {
    * page.
    */
   test("[IC-Z02] Icons keep their size, unclipped and painted, at 400% zoom", async () => {
-    await expectIconsWholeAtZoom("default", 4, 243);
+    await expectIconsWholeAtZoom("default", [4], 243);
   });
 });
 
@@ -89,7 +69,7 @@ describe("sizes variant", () => {
   });
 
   test("[IC-Z02] Icons keep their size, unclipped and painted, at 400% zoom", async () => {
-    await expectIconsWholeAtZoom("sizes", 4, 9);
+    await expectIconsWholeAtZoom("sizes", [4], 9);
   });
 
   /**
@@ -103,8 +83,10 @@ describe("sizes variant", () => {
     "[IC-Z02] Text fits at 400% zoom",
     { tags: ["IC-SIZES-TABLE-CLIPPED"] },
     async () => {
-      await withZoomedIcon("sizes", 4, (page) =>
-        expectStoryTextFits(page, "sizes"),
+      await atEachZoom(
+        server.url,
+        { variant: "sizes", factors: [4] },
+        ({ page }) => expectStoryTextFits(page, "sizes"),
       );
     },
   );
@@ -116,7 +98,7 @@ describe("consumer standalone example", () => {
   });
 
   test("[IC-Z02] Icons keep their size, unclipped and painted, at 400% zoom", async () => {
-    await expectIconsWholeAtZoom("standalone", 4, 4);
+    await expectIconsWholeAtZoom("standalone", [4], 4);
   });
 });
 
@@ -126,6 +108,6 @@ describe("consumer controls example", () => {
   });
 
   test("[IC-Z02] Icons keep their size, unclipped and painted, at 400% zoom", async () => {
-    await expectIconsWholeAtZoom("controls", 4, 2);
+    await expectIconsWholeAtZoom("controls", [4], 2);
   });
 });

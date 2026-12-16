@@ -53,7 +53,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fixture.mjs` | The date range picker page server, its variants and integrations, the raw Twig markup for the markup test and the CLI entry. |
 | `range.mjs` | Start and end picker selectors, the date button locator, keyboard opening, typing, choosing a start date, the keyboard range preview and the range marks reader. |
 | `fit.mjs` | The assertion that both fields and the text around them fit the zoomed viewport. |
-| `zoom.mjs` | The zoom driver: `openZoomedDateRangePicker` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

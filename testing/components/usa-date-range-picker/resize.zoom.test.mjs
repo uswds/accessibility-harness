@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-date-range-picker/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { activeMatches, tabTo } from "#support/focus.mjs";
-import { forRow } from "#support/rows.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectCalendarViewFits } from "#components/usa-date-picker/fit.mjs";
 import {
@@ -13,8 +12,8 @@ import {
 } from "#components/usa-date-picker/calendar.mjs";
 import { expectFieldsFit } from "#components/usa-date-range-picker/fit.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedDateRangePicker,
 } from "#components/usa-date-range-picker/zoom.mjs";
 import { end, start } from "#components/usa-date-range-picker/range.mjs";
 
@@ -136,25 +135,13 @@ async function exerciseAtZoom(page, [startDate, endDate, typedEnd]) {
 }
 
 /** Each factor gets a fresh browser profile zoomed to that factor. */
-async function expectUsableAtZoom(variant, factors) {
-  const { url } = server;
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, async () => {
-      const zoomed = await openZoomedDateRangePicker(url, {
-        variant,
-        factor,
-      });
-      try {
-        const current = await expectActualZoom(zoomed, factor);
-        if (factor === 4)
-          expect(current.width, "Zoomed viewport width").toBe(320);
-        await exerciseAtZoom(zoomed.page, dates[variant]);
-        await expectActualZoom(zoomed, factor);
-      } finally {
-        await zoomed.close();
-      }
-    });
-}
+const expectUsableAtZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await exerciseAtZoom(zoomed.page, dates[variant]);
+    await expectActualZoom(zoomed, factor);
+  });
 
 describe("default variant opened on June 15, 2026", () => {
   test("[DR-Z01] Both fields and calendar views fit and keyboard entry works from 125% to 200% zoom", async () => {

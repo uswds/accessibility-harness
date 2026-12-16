@@ -1,7 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const { expectActualZoom, openZoomed: openZoomedCollection } =
-  createZoomDriver({
-    name: "collection",
-    labelSelector: ".usa-collection__heading a",
-  });
+export const { atEachZoom } = createZoomDriver({
+  name: "collection",
+  labelSelector: ".usa-collection__heading a",
+});

@@ -1,7 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const { expectActualZoom, openZoomed: openZoomedSideNavigation } =
-  createZoomDriver({
-    name: "side-navigation",
-    labelSelector: ".usa-sidenav a",
-  });
+export const { atEachZoom } = createZoomDriver({
+  name: "side-navigation",
+  labelSelector: ".usa-sidenav a",
+});

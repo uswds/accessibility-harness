@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The focused text check, read from screenshots before and after focus, the arrow contrast check and the colors a disabled select can change. |
 | `fit.mjs` | The label and select fit check, and the check that each option shown has room for its whole text. |
 | `speech.mjs` | The spoken-text parsers for the select and list roles and the select speech check for label, role, value, expanded and unavailable states. |
-| `zoom.mjs` | The zoom driver: `openZoomedSelect` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures
