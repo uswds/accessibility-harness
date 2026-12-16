@@ -1,18 +1,14 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-validation/fixture.mjs";
 import {
   code,
   comment,
-  expectSubmissions,
   fieldLocator,
+  submissions,
   submitButton,
 } from "#components/usa-validation/validation.mjs";
 
@@ -31,35 +27,15 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
  */
 async function expectReleaseDecides(page, field, moveOff) {
   await fieldLocator(page, field).fill(field.met);
-  const point = await centerOf(submitButton(page));
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(submitButton(page), {
+    ending: moveOff ? "away" : "release",
+    offTarget: ".usa-form",
     within: "input",
     describe: "type",
+    target: "submit",
+    state: submissions,
+    released: [[[field.id, field.met]]],
   });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  await expectSubmissions(page, [], "Submissions while touched");
-  const phases = [
-    { type: "touchstart", trusted: true, count: 1, target: "submit" },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, ".usa-form");
-    await touch("touchMove", outside);
-    phases.push({ type: "touchmove", trusted: true, count: 1, ...outside });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0 });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  await expectSubmissions(
-    page,
-    moveOff ? [] : [[[field.id, field.met]]],
-    `Submissions after release ${moveOff ? "off" : "on"} the button`,
-  );
 }
 
 describe("default variant", () => {

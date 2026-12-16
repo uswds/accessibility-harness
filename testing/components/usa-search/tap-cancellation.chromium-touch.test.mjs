@@ -1,15 +1,11 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-search/fixture.mjs";
 import {
-  expectSubmissions,
+  submissions,
   submit,
   typeQuery,
 } from "#components/usa-search/assertions.mjs";
@@ -29,35 +25,15 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
  */
 async function expectReleaseDecides(page, moveOff) {
   const entries = await typeQuery(page);
-  const point = await centerOf(submit(page));
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(submit(page), {
+    ending: moveOff ? "away" : "release",
+    offTarget: ".usa-search",
     within: "button",
     describe: (element) => element.tagName.toLowerCase(),
+    target: "button",
+    state: submissions,
+    released: [entries],
   });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  await expectSubmissions(page, [], "Submissions while touched");
-  const phases = [
-    { type: "touchstart", trusted: true, count: 1, target: "button" },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, ".usa-search");
-    await touch("touchMove", outside);
-    phases.push({ type: "touchmove", trusted: true, count: 1, ...outside });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0 });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  await expectSubmissions(
-    page,
-    moveOff ? [] : [entries],
-    `Submissions after release ${moveOff ? "off" : "on"} the button`,
-  );
 }
 
 describe("default variant", () => {

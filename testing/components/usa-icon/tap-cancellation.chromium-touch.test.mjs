@@ -1,10 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import {
@@ -27,41 +23,15 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
  */
 async function expectReleaseDecides(page, moveOff) {
   const [first] = await galleryIcons();
-  const point = await centerOf(copyButtons(page).first());
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(copyButtons(page).first(), {
+    ending: moveOff ? "away" : "release",
+    offTarget: ".icon-example",
     within: ".icon-example",
     describe: "aria-label",
+    target: `${first.name} icon.`,
+    state: copiedMessages,
+    released: [`${first.name} icon. Copied to clipboard!`],
   });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  expect(await copiedMessages(page), "Copied messages while touched").toEqual(
-    [],
-  );
-  const phases = [
-    {
-      type: "touchstart",
-      trusted: true,
-      count: 1,
-      target: `${first.name} icon.`,
-    },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, ".icon-example");
-    await touch("touchMove", outside);
-    phases.push({ type: "touchmove", trusted: true, count: 1, ...outside });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0 });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  expect(
-    await copiedMessages(page),
-    `Copied messages after release ${moveOff ? "off" : "on"} the button`,
-  ).toEqual(moveOff ? [] : [`${first.name} icon. Copied to clipboard!`]);
 }
 
 describe("default variant", () => {

@@ -1,11 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { recordsOf } from "#support/activation.mjs";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-site-alert/fixture.mjs";
@@ -17,107 +13,44 @@ import { alerts, links } from "#components/usa-site-alert/site-alert.mjs";
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-/**
- * Opens the variant on Pixel 7 and hands `run` link `index`'s label and
- * position, the center point that hits it, and CDP touch input.
- */
-async function withTouchPage(variant, index, run) {
-  await withDevicePage(variant, async (page) => {
-    const point = await centerOf(page.locator(links).nth(index));
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: links,
-      describe: "text",
-    });
-    await run({
-      page,
-      index,
-      label: alerts[variant].links[index],
-      point,
-      touches,
-      touch: await cdpTouch(page),
-    });
-  });
-}
-
 const clicks = recordsOf("siteAlertClicks");
 
 /**
- * Scenario: trusted Chromium touch down on the link, then release inside.
- * Expected: nothing happens on the down event; release activates it once.
+ * Scenario: a trusted Chromium touch on link `index`, released on it or
+ * moved to the page edge first.
+ * Expected: the press does nothing; release on the link activates it once;
+ * release after moving off activates nothing.
  */
-async function expectReleaseInsideActivates({
-  page,
-  index,
-  label,
-  point,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      { type: "touchstart", trusted: true, count: 1, target: label, ...point },
-    ]);
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated while touched").toEqual([]);
-  await touch("touchEnd");
-  await expect.poll(() => clicks(page)).toEqual([index]);
-  expect((await touches.events())[1], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: label,
+async function expectReleaseDecides(variant, index, ending) {
+  await withDevicePage(variant, async (page) => {
+    await expectTouchReleaseDecides(page.locator(links).nth(index), {
+      ending,
+      offTarget: "a, button",
+      within: links,
+      describe: "text",
+      target: alerts[variant].links[index],
+      state: clicks,
+      released: [index],
+    });
   });
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated by the release").toEqual([index]);
-}
-
-/**
- * Scenario: trusted Chromium touch down on the link, move to the page edge,
- * then release there.
- * Expected: nothing is activated.
- */
-async function expectMoveOutsideCancels({
-  page,
-  label,
-  point,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  const outside = await pointOutside(page, point, "a, button");
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect(await touches.events(), "Touch events").toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: label },
-    { type: "touchmove", trusted: true, count: 1, target: label, ...outside },
-    { type: "touchend", trusted: true, count: 0, target: label },
-  ]);
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated after moving away").toEqual([]);
 }
 
 describe("default variant", () => {
   test("[SA-T02] Touch down does nothing and release inside activates the link once", async () => {
-    await withTouchPage("default", 0, expectReleaseInsideActivates);
+    await expectReleaseDecides("default", 0, "release");
   });
 
   test("[SA-T02] Moving outside before release cancels the link", async () => {
-    await withTouchPage("default", 0, expectMoveOutsideCancels);
+    await expectReleaseDecides("default", 0, "away");
   });
 });
 
 describe("emergency-list variant", () => {
   test("[SA-T02] Touch down does nothing and release inside activates the second link once", async () => {
-    await withTouchPage("emergency-list", 1, expectReleaseInsideActivates);
+    await expectReleaseDecides("emergency-list", 1, "release");
   });
 
   test("[SA-T02] Moving outside before release cancels the second link", async () => {
-    await withTouchPage("emergency-list", 1, expectMoveOutsideCancels);
+    await expectReleaseDecides("emergency-list", 1, "away");
   });
 });

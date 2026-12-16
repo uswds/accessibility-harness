@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-combo-box/fixture.mjs";
@@ -26,91 +22,59 @@ const state = (page) =>
   });
 const toggleOf = (page) =>
   page.getByRole("button", { name: "Toggle the dropdown list" });
+const optionOf = (page, name) =>
+  page.getByRole("option", { name, exact: true });
 
 /**
- * Prepares `target` (dropdown, option or clear), presses its center, runs
- * `between` while the finger is down, ends the touch with `endType` and
- * returns the state before the press and after the release.
+ * Prepares `target` (dropdown, option or clear) and returns its locator: the
+ * option needs the list open, and the clear button a chosen option.
  */
-async function touchTarget(variant, target, { between, endType }) {
-  return withDevicePage(variant, async (page) => {
-    let locator = toggleOf(page);
-    if (target !== "dropdown") {
-      await toggleOf(page).tap();
-      if (target === "option")
-        locator = page.getByRole("option", { name: "Yuzu", exact: true });
-      else {
-        await page
-          .getByRole("option", { name: "Blackberry", exact: true })
-          .tap();
-        locator = page.getByRole("button", {
-          name: "Clear the select contents",
-        });
-      }
-    }
-    const point = await centerOf(locator);
-    const before = await state(page);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend", "touchcancel"],
-    });
-    const touch = await cdpTouch(page);
-    await touch("touchStart", point);
-    await expect
-      .poll(() => touches.events())
-      .toEqual([{ type: "touchstart", trusted: true, count: 1, ...point }]);
-    expect(await state(page), "Press alone must not activate").toEqual(before);
-    await between?.({ page, touch, point, before, touches });
-    await touch(endType);
-    await expect
-      .poll(async () => (await touches.events()).at(-1))
-      .toMatchObject({ type: endType.toLowerCase(), trusted: true, count: 0 });
-    // Lets the release-generated click dispatch before reading state.
-    await nextFrames(page);
-    return { before, after: await state(page) };
-  });
+async function prepare(page, target) {
+  if (target === "dropdown") return toggleOf(page);
+  await toggleOf(page).tap();
+  if (target === "option") return optionOf(page, "Yuzu");
+  await optionOf(page, "Blackberry").tap();
+  return page.getByRole("button", { name: "Clear the select contents" });
 }
 
-async function moveOutside({ page, touch, point, before, touches }) {
-  const outside = await pointOutside(page, point, ".usa-combo-box");
-  await touch("touchMove", outside);
-  await expect
-    .poll(async () =>
-      (await touches.events()).some(
-        (event) => event.type === "touchmove" && event.trusted,
-      ),
-    )
-    .toBe(true);
-  expect(await state(page)).toEqual(before);
-}
+/**
+ * Touches `target` and ends the touch with `ending`; a release must reach
+ * the state `released` returns from the state before the press.
+ */
+const touchTarget = (variant, target, ending, released) =>
+  withDevicePage(variant, async (page) =>
+    expectTouchReleaseDecides(await prepare(page, target), {
+      ending,
+      offTarget: ".usa-combo-box",
+      state,
+      released,
+    }),
+  );
 
 async function expectReleaseActivates(variant) {
-  const release = { endType: "touchEnd" };
-  const dropdown = await touchTarget(variant, "dropdown", release);
+  const dropdown = await touchTarget(
+    variant,
+    "dropdown",
+    "release",
+    (before) => ({ ...before, expanded: "true" }),
+  );
   expect(dropdown.before.expanded).toBe("false");
-  expect(dropdown.after).toEqual({ ...dropdown.before, expanded: "true" });
-  const option = await touchTarget(variant, "option", release);
-  expect(option.after).toEqual({
+  await touchTarget(variant, "option", "release", {
     value: "yuzu",
     text: "Yuzu",
     expanded: "false",
   });
-  const clear = await touchTarget(variant, "clear", release);
-  expect(clear.after).toEqual({
+  await touchTarget(variant, "clear", "release", (before) => ({
     value: "",
     text: "",
-    expanded: clear.before.expanded,
-  });
+    expanded: before.expanded,
+  }));
 }
 
-async function expectNothingActivates(variant, gesture) {
-  for (const target of ["dropdown", "option", "clear"]) {
-    const { before, after } = await touchTarget(variant, target, gesture);
-    expect(after, `State after the ${target} gesture`).toEqual(before);
-  }
+async function expectNothingActivates(variant, ending) {
+  for (const target of ["dropdown", "option", "clear"])
+    await touchTarget(variant, target, ending);
 }
-
-const moveThenRelease = { between: moveOutside, endType: "touchEnd" };
-const cancel = { endType: "touchCancel" };
 
 describe("default variant", () => {
   test("[CX-T03] Releasing on the toggle, an option or the clear button activates it only on release", async () => {
@@ -118,11 +82,11 @@ describe("default variant", () => {
   });
 
   test("[CX-T03] Moving outside before release activates none of the toggle, an option or the clear button", async () => {
-    await expectNothingActivates("default", moveThenRelease);
+    await expectNothingActivates("default", "away");
   });
 
   test("[CX-T03] A cancelled touch activates none of the toggle, an option or the clear button", async () => {
-    await expectNothingActivates("default", cancel);
+    await expectNothingActivates("default", "cancel");
   });
 });
 
@@ -132,10 +96,10 @@ describe("preset configuration", () => {
   });
 
   test("[CX-T03] Moving outside before release activates none of the toggle, an option or the clear button", async () => {
-    await expectNothingActivates("preset", moveThenRelease);
+    await expectNothingActivates("preset", "away");
   });
 
   test("[CX-T03] A cancelled touch activates none of the toggle, an option or the clear button", async () => {
-    await expectNothingActivates("preset", cancel);
+    await expectNothingActivates("preset", "cancel");
   });
 });

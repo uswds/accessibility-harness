@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-radio/fixture.mjs";
@@ -16,122 +12,42 @@ import { radioIds } from "#components/usa-radio/example.mjs";
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-async function withTouchPage(variant, run) {
+const checkedIds = (page) =>
+  page
+    .locator('input[type="radio"]:checked')
+    .evaluateAll((inputs) => inputs.map((input) => input.id));
+
+/**
+ * Touches the second radio's label, starting with only the first checked,
+ * and ends the touch with `ending`: a release checks only the second radio.
+ */
+async function expectReleaseDecides(variant, ending) {
   await withDevicePage(variant, async (page) => {
     const [truthId, douglassId] = radioIds(variant);
-    const truth = page.locator(`#${truthId}`);
-    const douglass = page.locator(`#${douglassId}`);
-    const point = await centerOf(page.locator(`label[for="${douglassId}"]`));
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: "label",
-      describe: "for",
-    });
-    await run({
-      page,
-      truth,
-      douglass,
-      point,
-      touches,
-      touch: await cdpTouch(page),
-    });
-  });
-}
-
-async function expectReleaseInsideSelects({
-  page,
-  truth,
-  douglass,
-  point,
-  touches,
-  touch,
-}) {
-  const id = await douglass.getAttribute("id");
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
+    const { before } = await expectTouchReleaseDecides(
+      page.locator(`label[for="${douglassId}"]`),
       {
-        type: "touchstart",
-        trusted: true,
-        count: 1,
-        target: id,
-        ...point,
+        ending,
+        offTarget: "label",
+        within: "label",
+        describe: "for",
+        target: douglassId,
+        state: checkedIds,
+        released: [douglassId],
       },
-    ]);
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  await touch("touchEnd");
-  await expect.poll(() => douglass.isChecked()).toBe(true);
-  expect(await truth.isChecked()).toBe(false);
-  expect(await page.locator('input[type="radio"]:checked').count()).toBe(1);
-  await expect.poll(() => touches.count()).toBe(2);
-  expect((await touches.events())[1]).toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: id,
+    );
+    expect(before, "Checked radios before the touch").toEqual([truthId]);
   });
-}
-
-async function expectMoveOutsideCancels({
-  page,
-  truth,
-  douglass,
-  point,
-  touches,
-  touch,
-}) {
-  const id = await douglass.getAttribute("id");
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  const outside = await pointOutside(page, point, "label");
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  const events = await touches.events();
-  expect(events[0]).toMatchObject({
-    type: "touchstart",
-    trusted: true,
-    count: 1,
-    target: id,
-  });
-  expect(events[1]).toMatchObject({
-    type: "touchmove",
-    trusted: true,
-    count: 1,
-    x: outside.x,
-    y: outside.y,
-  });
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect((await touches.events())[2]).toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: id,
-  });
-  await nextFrames(page);
-  expect(await truth.isChecked()).toBe(true);
-  expect(await douglass.isChecked()).toBe(false);
-  expect(await page.locator('input[type="radio"]:checked').count()).toBe(1);
 }
 
 for (const shownVariant of ["default", "tile"]) {
   describe(`${shownVariant} variant`, () => {
     test("[RB-T03] Press leaves the radio unselected and release inside selects it exclusively", async () => {
-      await withTouchPage(shownVariant, expectReleaseInsideSelects);
+      await expectReleaseDecides(shownVariant, "release");
     });
 
     test("[RB-T03] Moving off the label before release cancels selection", async () => {
-      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+      await expectReleaseDecides(shownVariant, "away");
     });
   });
 }

@@ -1,11 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { recordsOf } from "#support/activation.mjs";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-breadcrumb/fixture.mjs";
@@ -33,35 +29,15 @@ const clicks = recordsOf("breadcrumbClicks");
 async function expectReleaseDecides(page, variant, moveOff) {
   const labels = trails[variant].links;
   const parent = labels.length - 1;
-  const point = await centerOf(page.locator(parentLink));
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(page.locator(parentLink), {
+    ending: moveOff ? "away" : "release",
+    offTarget: "a, button",
     within: links,
     describe: "text",
+    target: labels[parent],
+    state: clicks,
+    released: [parent],
   });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated while touched").toEqual([]);
-  const target = labels[parent];
-  const phases = [
-    { type: "touchstart", trusted: true, count: 1, target, ...point },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, "a, button");
-    await touch("touchMove", outside);
-    phases.push({ type: "touchmove", trusted: true, count: 1, ...outside });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0, target });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  expect(
-    await clicks(page),
-    `Links activated after release ${moveOff ? "off" : "on"} the link`,
-  ).toEqual(moveOff ? [] : [parent]);
 }
 
 for (const shownVariant of ["default", "truncate"]) {

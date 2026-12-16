@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-form/fixture.mjs";
@@ -24,42 +20,17 @@ import {
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
- * Touches down at the center of `button`, which `check` inspects while the
- * finger is down, then releases on the button or, with `moveOff`, first
- * moves to the page's left edge, off the button, and releases there. The
- * touch phases reach the button trusted, one finger at a time.
+ * The options of a trusted touch on `button`, released on it or, with
+ * `moveOff`, first moved to the page's left edge, off every button. Every
+ * touch phase must reach the button.
  */
-async function touchAndRelease(page, button, moveOff, check) {
-  const point = await centerOf(button);
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
-    within: "button",
-    describe: (element) => element.textContent.trim(),
-  });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  await check();
-  const phases = [
-    {
-      type: "touchstart",
-      trusted: true,
-      count: 1,
-      target: (await button.textContent()).trim(),
-    },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, "button");
-    await touch("touchMove", outside);
-    phases.push({ type: "touchmove", trusted: true, count: 1, ...outside });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0 });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-}
+const touchOn = async (button, moveOff) => ({
+  ending: moveOff ? "away" : "release",
+  offTarget: "button",
+  within: "button",
+  describe: (element) => element.textContent.trim(),
+  target: (await button.textContent()).trim(),
+});
 
 /**
  * Scenario: touch down on the show password button, then release on it, or
@@ -70,21 +41,18 @@ async function touchAndRelease(page, button, moveOff, check) {
  */
 async function expectToggleReleaseDecides(page, variant, moveOff) {
   const { toggle } = forms[variant];
-  const masked = toggle.controls.map(() => "password");
-  await touchAndRelease(page, toggleButton(page), moveOff, async () =>
-    expect((await toggleState(page)).types, "Fields while touched").toEqual(
-      masked,
-    ),
-  );
-  const { text, types } = await toggleState(page);
-  expect(
-    { text, types },
-    `Button and fields after release ${moveOff ? "off" : "on"} the button`,
-  ).toEqual(
-    moveOff
-      ? { text: toggle.show, types: masked }
-      : { text: toggle.hide, types: toggle.controls.map(() => "text") },
-  );
+  const { before } = await expectTouchReleaseDecides(toggleButton(page), {
+    ...(await touchOn(toggleButton(page), moveOff)),
+    state: async () => {
+      const { text, types } = await toggleState(page);
+      return { text, types };
+    },
+    released: { text: toggle.hide, types: toggle.controls.map(() => "text") },
+  });
+  expect(before, "Button and fields before the touch").toEqual({
+    text: toggle.show,
+    types: toggle.controls.map(() => "password"),
+  });
 }
 
 /**
@@ -96,18 +64,20 @@ async function expectToggleReleaseDecides(page, variant, moveOff) {
  */
 async function expectContinueReleaseDecides(page, moveOff) {
   await fillFields(page, addressFields);
-  const submissions = () => page.evaluate(() => window.submissions.length);
-  const shownErrors = () =>
-    page.locator("#form-example .usa-error-message:visible").count();
-  await touchAndRelease(page, submitButton(page), moveOff, async () => {
-    expect(await submissions(), "Submissions while touched").toBe(0);
-    expect(await shownErrors(), "Errors while touched").toBe(0);
+  const { before } = await expectTouchReleaseDecides(submitButton(page), {
+    ...(await touchOn(submitButton(page), moveOff)),
+    state: async () => ({
+      submissions: await page.evaluate(() => window.submissions.length),
+      shownErrors: await page
+        .locator("#form-example .usa-error-message:visible")
+        .count(),
+    }),
+    released: { submissions: 1, shownErrors: 0 },
   });
-  expect(
-    await submissions(),
-    `Submissions after release ${moveOff ? "off" : "on"} Continue`,
-  ).toBe(moveOff ? 0 : 1);
-  expect(await shownErrors(), "Errors after the release").toBe(0);
+  expect(before, "Submissions and errors before the touch").toEqual({
+    submissions: 0,
+    shownErrors: 0,
+  });
 }
 
 describe("reset password variant", () => {

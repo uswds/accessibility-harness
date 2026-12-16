@@ -1,12 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
+import { trimmedText } from "#support/text.mjs";
 import { startFixtureServer } from "#components/usa-button/fixture.mjs";
 
 /**
@@ -15,26 +12,6 @@ import { startFixtureServer } from "#components/usa-button/fixture.mjs";
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-/**
- * Opens the variant on Pixel 7 and hands `run` the first enabled button's
- * label, the center point that hits it, and CDP touch input.
- */
-async function withTouchPage(variant, run) {
-  await withDevicePage(variant, async (page) => {
-    const button = page
-      .locator('.usa-button:not(:disabled):not([aria-disabled="true"])')
-      .first();
-    const point = await centerOf(button);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: ".usa-button",
-      describe: "text",
-    });
-    const label = (await button.textContent()).trim();
-    await run({ page, label, point, touches, touch: await cdpTouch(page) });
-  });
-}
-
 const activations = (page) =>
   page.evaluate(() => ({
     clicks: window.buttonClicks,
@@ -42,112 +19,68 @@ const activations = (page) =>
     // Following href="#" leaves location.hash empty, so check the URL.
     followedLink: window.location.href.endsWith("#"),
   }));
-const nothingActivated = { clicks: [], submissions: [], followedLink: false };
 
 /**
- * What one activation of the button records: a click, plus a submission in
- * the form example or a followed "#" link in the links example.
+ * Scenario: a trusted Chromium touch on the variant's first enabled button,
+ * released on it or moved to the page edge first.
+ * Expected: the press does nothing; release on the button records one click,
+ * plus a submission in the form example or a followed "#" link in the links
+ * example; release after moving off activates nothing.
  */
-async function expectedActivation(page, label) {
-  const { isForm, isLink } = await page.evaluate(() => ({
-    isForm: Boolean(document.querySelector("#button-form")),
-    isLink: Boolean(document.querySelector("a.usa-button")),
-  }));
-  return {
-    clicks: [label],
-    submissions: isForm ? [label] : [],
-    followedLink: isLink,
-  };
-}
-
-/**
- * Scenario: trusted Chromium touch down on the button, then release inside.
- * Expected: nothing happens on the down event; release activates once.
- */
-async function expectReleaseInsideActivates({
-  page,
-  label,
-  point,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      { type: "touchstart", trusted: true, count: 1, target: label, ...point },
-    ]);
-  await nextFrames(page);
-  expect(await activations(page)).toEqual(nothingActivated);
-  await touch("touchEnd");
-  const expected = await expectedActivation(page, label);
-  await expect.poll(() => activations(page)).toEqual(expected);
-  expect((await touches.events())[1]).toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: label,
+async function expectReleaseDecides(variant, ending) {
+  await withDevicePage(variant, async (page) => {
+    const button = page
+      .locator('.usa-button:not(:disabled):not([aria-disabled="true"])')
+      .first();
+    const label = await trimmedText(button);
+    const { isForm, isLink } = await page.evaluate(() => ({
+      isForm: Boolean(document.querySelector("#button-form")),
+      isLink: Boolean(document.querySelector("a.usa-button")),
+    }));
+    await expectTouchReleaseDecides(button, {
+      ending,
+      offTarget: "button, a",
+      within: ".usa-button",
+      describe: "text",
+      target: label,
+      state: activations,
+      released: {
+        clicks: [label],
+        submissions: isForm ? [label] : [],
+        followedLink: isLink,
+      },
+    });
   });
-  await nextFrames(page);
-  expect(await activations(page)).toEqual(expected);
-}
-
-/**
- * Scenario: trusted Chromium touch down on the button, move to the page
- * edge, then release there.
- * Expected: nothing is clicked, submitted or followed.
- */
-async function expectMoveOutsideCancels({
-  page,
-  label,
-  point,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  const outside = await pointOutside(page, point, "button, a");
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect(await touches.events()).toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: label },
-    { type: "touchmove", trusted: true, count: 1, target: label, ...outside },
-    { type: "touchend", trusted: true, count: 0, target: label },
-  ]);
-  await nextFrames(page);
-  expect(await activations(page)).toEqual(nothingActivated);
 }
 
 for (const shownVariant of ["default", "unstyled"]) {
   describe(`${shownVariant} variant`, () => {
     test("[BT-T02] Touch down does nothing and release inside activates once", async () => {
-      await withTouchPage(shownVariant, expectReleaseInsideActivates);
+      await expectReleaseDecides(shownVariant, "release");
     });
 
     test("[BT-T02] Moving outside before release cancels the press", async () => {
-      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+      await expectReleaseDecides(shownVariant, "away");
     });
   });
 }
 
 describe("links variant", () => {
   test("[BT-T02] Touch down does nothing and release inside follows the link once", async () => {
-    await withTouchPage("links", expectReleaseInsideActivates);
+    await expectReleaseDecides("links", "release");
   });
 
   test("[BT-T02] Moving outside before release cancels the link", async () => {
-    await withTouchPage("links", expectMoveOutsideCancels);
+    await expectReleaseDecides("links", "away");
   });
 });
 
 describe("consumer form example", () => {
   test("[BT-T02] Touch down does nothing and release inside submits once", async () => {
-    await withTouchPage("form", expectReleaseInsideActivates);
+    await expectReleaseDecides("form", "release");
   });
 
   test("[BT-T02] Moving outside before release cancels the submission", async () => {
-    await withTouchPage("form", expectMoveOutsideCancels);
+    await expectReleaseDecides("form", "away");
   });
 });

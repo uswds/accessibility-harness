@@ -1,15 +1,10 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-select/fixture.mjs";
 import {
-  optionPoint,
   recordChanges,
   recordedChanges,
   selectId,
@@ -24,53 +19,34 @@ import {
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
+/** The select's choice and the selected indexes at each change event. */
+const choiceState = async (page) => ({
+  choice: await selectState(page),
+  changes: await recordedChanges(page),
+});
+
 /**
- * A trusted touch press at `point` on the select, or on one of its options,
- * that slides off to the viewport's left edge before release leaves the choice as it was and fires
- * no change event, both while the finger is down and after release.
+ * A trusted touch press on `target`, the select or one of its options, that
+ * slides off to the viewport's left edge before release leaves the choice as
+ * it was and fires no change event, both while the finger is down and after
+ * release.
  */
-async function expectTouchPressAndSlideOffChangesNothing(page, point) {
-  const before = await selectState(page);
+async function expectTouchPressAndSlideOffChangesNothing(page, target) {
   await recordChanges(page);
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(target, {
+    ending: "away",
+    offTarget: `#${selectId}`,
     within: "select",
     describe: "id",
+    target: selectId,
+    state: choiceState,
   });
-  const touch = await cdpTouch(page);
-  const outside = await pointOutside(page, point, `#${selectId}`);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  expect(await selectState(page)).toEqual(before);
-  expect(await recordedChanges(page)).toEqual([]);
-  await touch("touchMove", outside);
-  await touch("touchEnd");
-  await expect
-    .poll(async () => (await touches.events()).map(({ type }) => type))
-    .toEqual(["touchstart", "touchmove", "touchend"]);
-  expect(await touches.events()).toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: selectId },
-    {
-      type: "touchmove",
-      trusted: true,
-      count: 1,
-      target: selectId,
-      ...outside,
-    },
-    { type: "touchend", trusted: true, count: 0, target: selectId },
-  ]);
-  await nextFrames(page);
-  expect(await selectState(page)).toEqual(before);
-  expect(await recordedChanges(page)).toEqual([]);
 }
 
 describe("default variant", () => {
   test("[SL-T01] A touch press on the select that slides off changes nothing", async () => {
     await withDevicePage("default", async (page) =>
-      expectTouchPressAndSlideOffChangesNothing(
-        page,
-        await centerOf(selectLocator(page)),
-      ),
+      expectTouchPressAndSlideOffChangesNothing(page, selectLocator(page)),
     );
   });
 });
@@ -80,7 +56,7 @@ describe("multiple variant", () => {
     await withDevicePage("multiple", async (page) =>
       expectTouchPressAndSlideOffChangesNothing(
         page,
-        await optionPoint(page, 2),
+        selectLocator(page).locator("option").nth(2),
       ),
     );
   });

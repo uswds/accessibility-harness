@@ -1,10 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-alert/fixture.mjs";
@@ -23,92 +19,34 @@ import {
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
- * Opens the variant on Pixel 7 and hands `run` the center of the first line
- * of the alert's link and CDP touch input, recording every touch event with
- * the link's text.
+ * Scenario: trusted Chromium touch down on the alert's link, then release
+ * inside, or first move to the page edge and release there.
+ * Expected: nothing happens on the down event; release on the link activates
+ * it once; release after moving off activates nothing.
  */
-async function withTouchPage(variant, run) {
-  await withDevicePage(variant, async (page) => {
-    const point = await centerOf(page.locator(alertLinks), { line: 0 });
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
+async function expectReleaseDecides(variant, ending) {
+  await withDevicePage(variant, (page) =>
+    expectTouchReleaseDecides(page.locator(alertLinks), {
+      ending,
+      line: 0,
+      offTarget: "a, button",
       within: alertLinks,
       describe: "text",
-    });
-    await run({ page, point, touches, touch: await cdpTouch(page) });
-  });
-}
-
-/**
- * Scenario: trusted Chromium touch down on the alert's link, then release
- * inside.
- * Expected: nothing happens on the down event; release activates it once.
- */
-async function expectReleaseInsideActivates({ page, point, touches, touch }) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      {
-        type: "touchstart",
-        trusted: true,
-        count: 1,
-        target: storyLink,
-        ...point,
-      },
-    ]);
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated while touched").toEqual([]);
-  await touch("touchEnd");
-  await expect.poll(() => clicks(page)).toEqual([storyLink]);
-  expect((await touches.events())[1], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: storyLink,
-  });
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated by the release").toEqual([
-    storyLink,
-  ]);
-}
-
-/**
- * Scenario: trusted Chromium touch down on the alert's link, move to the
- * page edge, then release there.
- * Expected: nothing is activated.
- */
-async function expectMoveOutsideCancels({ page, point, touches, touch }) {
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  const outside = await pointOutside(page, point, "a, button");
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect(await touches.events(), "Touch phases").toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: storyLink },
-    {
-      type: "touchmove",
-      trusted: true,
-      count: 1,
       target: storyLink,
-      ...outside,
-    },
-    { type: "touchend", trusted: true, count: 0, target: storyLink },
-  ]);
-  await nextFrames(page);
-  expect(await clicks(page), "Links activated after moving off").toEqual([]);
+      state: clicks,
+      released: [storyLink],
+    }),
+  );
 }
 
 for (const shownVariant of ["error", "test"]) {
   describe(`${shownVariant} variant`, () => {
     test("[AL-T02] Touch down does nothing and release inside activates the alert's link once", async () => {
-      await withTouchPage(shownVariant, expectReleaseInsideActivates);
+      await expectReleaseDecides(shownVariant, "release");
     });
 
     test("[AL-T02] Moving outside before release cancels the alert's link", async () => {
-      await withTouchPage(shownVariant, expectMoveOutsideCancels);
+      await expectReleaseDecides(shownVariant, "away");
     });
   });
 }

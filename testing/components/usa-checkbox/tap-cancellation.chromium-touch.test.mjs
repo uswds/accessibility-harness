@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-checkbox/fixture.mjs";
@@ -15,101 +11,58 @@ import { startFixtureServer } from "#components/usa-checkbox/fixture.mjs";
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-async function withTouchPage(variant, run) {
+// Only Sojourner Truth starts checked.
+const initial = {
+  "frederick-douglass": false,
+  "sojourner-truth": true,
+  "booker-t-washington": false,
+};
+const checkedByValue = (page) =>
+  page.evaluate(
+    (values) =>
+      Object.fromEntries(
+        values.map((value) => [
+          value,
+          document.querySelector(`input[value="${value}"]`).checked,
+        ]),
+      ),
+    Object.keys(initial),
+  );
+
+/**
+ * Touches the Frederick Douglass label and ends the touch with `ending`.
+ * Every touch phase reaches the label, and only a release on it checks the
+ * box, leaving the others as they were.
+ */
+async function touchLabel(variant, ending) {
   await withDevicePage(variant, async (page) => {
-    const input = page.locator('input[value="frederick-douglass"]');
-    const label = page.locator(
-      `label[for="${await input.getAttribute("id")}"]`,
+    const id = await page
+      .locator('input[value="frederick-douglass"]')
+      .getAttribute("id");
+    const { before } = await expectTouchReleaseDecides(
+      page.locator(`label[for="${id}"]`),
+      {
+        ending,
+        offTarget: "label",
+        within: "label",
+        describe: "for",
+        target: id,
+        state: checkedByValue,
+        released: { ...initial, "frederick-douglass": true },
+      },
     );
-    const point = await centerOf(label);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: "label",
-      describe: "for",
-    });
-    await run({ page, input, point, touches, touch: await cdpTouch(page) });
+    expect(before, "Checked boxes before the touch").toEqual(initial);
   });
 }
 
-const isCheckedByValue = (page, value) =>
-  page.locator(`input[value="${value}"]`).isChecked();
 for (const shownVariant of ["default", "tile"]) {
   describe(`${shownVariant} variant`, () => {
     test("[CB-T01] Press leaves the checkbox unchecked and release inside toggles it", async () => {
-      await withTouchPage(
-        shownVariant,
-        async ({ page, input, point, touches, touch }) => {
-          const id = await input.getAttribute("id");
-          expect(await input.isChecked()).toBe(false);
-          await touch("touchStart", point);
-          await expect
-            .poll(() => touches.events())
-            .toEqual([
-              {
-                type: "touchstart",
-                trusted: true,
-                count: 1,
-                target: id,
-                ...point,
-              },
-            ]);
-          expect(await input.isChecked()).toBe(false);
-          await touch("touchEnd");
-          await expect.poll(() => input.isChecked()).toBe(true);
-          await expect.poll(() => touches.count()).toBe(2);
-          expect((await touches.events())[1]).toMatchObject({
-            type: "touchend",
-            trusted: true,
-            count: 0,
-            target: id,
-          });
-          expect(await isCheckedByValue(page, "sojourner-truth")).toBe(true);
-          expect(await isCheckedByValue(page, "booker-t-washington")).toBe(
-            false,
-          );
-        },
-      );
+      await touchLabel(shownVariant, "release");
     });
 
     test("[CB-T02] Moving off the label before release cancels activation", async () => {
-      await withTouchPage(
-        shownVariant,
-        async ({ page, input, point, touches, touch }) => {
-          const id = await input.getAttribute("id");
-          expect(await input.isChecked()).toBe(false);
-          await touch("touchStart", point);
-          await expect.poll(() => touches.count()).toBe(1);
-          expect(await input.isChecked()).toBe(false);
-          const outside = await pointOutside(page, point, "label");
-          await touch("touchMove", outside);
-          await expect.poll(() => touches.count()).toBe(2);
-          const events = await touches.events();
-          expect(events[0]).toMatchObject({
-            type: "touchstart",
-            trusted: true,
-            count: 1,
-            target: id,
-          });
-          expect(events[1]).toMatchObject({
-            type: "touchmove",
-            trusted: true,
-            count: 1,
-            x: outside.x,
-            y: outside.y,
-          });
-          expect(await input.isChecked()).toBe(false);
-          await touch("touchEnd");
-          await expect.poll(() => touches.count()).toBe(3);
-          expect((await touches.events())[2]).toMatchObject({
-            type: "touchend",
-            trusted: true,
-            count: 0,
-            target: id,
-          });
-          await nextFrames(page);
-          expect(await input.isChecked()).toBe(false);
-        },
-      );
+      await touchLabel(shownVariant, "away");
     });
   });
 }

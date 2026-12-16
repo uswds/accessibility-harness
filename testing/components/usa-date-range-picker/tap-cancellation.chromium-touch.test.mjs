@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-date-range-picker/fixture.mjs";
@@ -54,48 +50,28 @@ const state = (page) =>
   );
 
 /**
- * Opens the end calendar unless `target` is its toggle, presses the target's
- * center, runs `between` while the finger is down, ends the touch with
- * `endType` and returns the state before the press and after the release.
+ * Opens the end calendar unless `target` is its toggle and returns the
+ * target's locator.
  */
-async function touchTarget(variant, target, { between, endType }) {
-  return withDevicePage(variant, async (page) => {
-    await page.waitForSelector(end.input);
-    if (target !== "end toggle") await page.locator(end.toggle).tap();
-    const point = await centerOf(page.locator(targets[target]));
-    const before = await state(page);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend", "touchcancel"],
-    });
-    const touch = await cdpTouch(page);
-    await touch("touchStart", point);
-    await expect
-      .poll(() => touches.events())
-      .toEqual([{ type: "touchstart", trusted: true, count: 1, ...point }]);
-    expect(await state(page), "Press alone must not activate").toEqual(before);
-    await between?.({ page, touch, point, before, touches });
-    await touch(endType);
-    await expect
-      .poll(async () => (await touches.events()).at(-1))
-      .toMatchObject({ type: endType.toLowerCase(), trusted: true, count: 0 });
-    // Lets the release-generated click dispatch before reading state.
-    await nextFrames(page);
-    return { before, after: await state(page) };
-  });
+async function prepare(page, target) {
+  await page.waitForSelector(end.input);
+  if (target !== "end toggle") await page.locator(end.toggle).tap();
+  return page.locator(targets[target]);
 }
 
-async function moveOutside({ page, touch, point, before, touches }) {
-  const outside = await pointOutside(page, point, end.root);
-  await touch("touchMove", outside);
-  await expect
-    .poll(async () =>
-      (await touches.events()).some(
-        (event) => event.type === "touchmove" && event.trusted,
-      ),
-    )
-    .toBe(true);
-  expect(await state(page), "State after moving outside").toEqual(before);
-}
+/**
+ * Touches `target` and ends the touch with `ending`; a release must reach
+ * the state `released` returns from the state before the press.
+ */
+const touchTarget = (variant, target, ending, released) =>
+  withDevicePage(variant, async (page) =>
+    expectTouchReleaseDecides(await prepare(page, target), {
+      ending,
+      offTarget: end.root,
+      state,
+      released,
+    }),
+  );
 
 /**
  * Releasing on the end toggle opens the end calendar on `month`, on its next
@@ -103,37 +79,29 @@ async function moveOutside({ page, touch, point, before, touches }) {
  * while the start date stays.
  */
 async function expectReleaseActivates(variant, { month, next, date }) {
-  const release = { endType: "touchEnd" };
-  const opened = await touchTarget(variant, "end toggle", release);
+  const opened = await touchTarget(
+    variant,
+    "end toggle",
+    "release",
+    (before) => ({ ...before, open: true, month }),
+  );
   expect(opened.before.open, "Calendar open before the toggle").toBe(false);
-  expect(opened.after, "State after the end toggle").toEqual({
-    ...opened.before,
-    open: true,
-    month,
-  });
-  const moved = await touchTarget(variant, "next month", release);
-  expect(moved.after, "State after the next month button").toEqual({
-    ...moved.before,
+  await touchTarget(variant, "next month", "release", (before) => ({
+    ...before,
     month: next,
-  });
-  const chosen = await touchTarget(variant, "end date", release);
-  expect(chosen.after, "State after the end date").toEqual({
-    ...chosen.before,
+  }));
+  await touchTarget(variant, "end date", "release", (before) => ({
+    ...before,
     ...date,
     open: false,
     month: null,
-  });
+  }));
 }
 
-async function expectNothingActivates(variant, gesture) {
-  for (const target of Object.keys(targets)) {
-    const { before, after } = await touchTarget(variant, target, gesture);
-    expect(after, `State after the ${target} gesture`).toEqual(before);
-  }
+async function expectNothingActivates(variant, ending) {
+  for (const target of Object.keys(targets))
+    await touchTarget(variant, target, ending);
 }
-
-const moveThenRelease = { between: moveOutside, endType: "touchEnd" };
-const cancel = { endType: "touchCancel" };
 
 describe("default variant", () => {
   test("[DR-T03] Releasing on the end toggle, next month button or an end date activates it only on release", async () => {
@@ -145,11 +113,11 @@ describe("default variant", () => {
   });
 
   test("[DR-T03] Moving outside before release activates none of the end toggle, next month button or dates", async () => {
-    await expectNothingActivates("default", moveThenRelease);
+    await expectNothingActivates("default", "away");
   });
 
   test("[DR-T03] A cancelled touch activates none of the end toggle, next month button or dates", async () => {
-    await expectNothingActivates("default", cancel);
+    await expectNothingActivates("default", "cancel");
   });
 });
 
@@ -163,10 +131,10 @@ describe("default-date variant", () => {
   });
 
   test("[DR-T03] Moving outside before release activates none of the end toggle, next month button or dates", async () => {
-    await expectNothingActivates("default-date", moveThenRelease);
+    await expectNothingActivates("default-date", "away");
   });
 
   test("[DR-T03] A cancelled touch activates none of the end toggle, next month button or dates", async () => {
-    await expectNothingActivates("default-date", cancel);
+    await expectNothingActivates("default-date", "cancel");
   });
 });

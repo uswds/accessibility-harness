@@ -1,10 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-identifier/fixture.mjs";
@@ -27,44 +23,17 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
  * activates it once; release after moving off activates nothing.
  */
 async function expectReleaseDecides(page, variant, index, moveOff) {
-  const link = page.locator(links).nth(index);
-  const point = await centerOf(link);
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(page.locator(links).nth(index), {
+    ending: moveOff ? "away" : "release",
+    offTarget: "a",
     within: links,
     describe: (element) =>
       element.textContent.trim() ||
       element.querySelector("img")?.getAttribute("alt"),
+    target: linksOf(variant)[index].label,
+    state: clicks,
+    released: [index],
   });
-  const { label } = linksOf(variant)[index];
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  expect(await clicks(page), "Activations while touched").toEqual([]);
-  const phases = [
-    { type: "touchstart", trusted: true, count: 1, target: label, ...point },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, "a");
-    await touch("touchMove", outside);
-    phases.push({
-      type: "touchmove",
-      trusted: true,
-      count: 1,
-      target: label,
-      ...outside,
-    });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0, target: label });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  expect(
-    await clicks(page),
-    `Activations after release ${moveOff ? "off" : "on"} the link`,
-  ).toEqual(moveOff ? [] : [index]);
 }
 
 describe("default variant", () => {

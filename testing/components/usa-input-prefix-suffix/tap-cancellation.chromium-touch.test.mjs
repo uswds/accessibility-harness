@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-input-prefix-suffix/fixture.mjs";
@@ -23,39 +19,25 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
  * A trusted touch press on the middle of `field`, past its affix, that slides
- * off to the page's left edge before release types nothing into the field.
+ * off to the page's left edge before release types nothing into the field and
+ * focuses nothing.
  */
 async function expectTouchPressAndSlideOffTypesNothing(page, field) {
   const element = input(page, field);
-  const point = await centerOf(element);
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  const { after } = await expectTouchReleaseDecides(element, {
+    ending: "away",
+    offTarget: ".usa-input-group",
     describe: "id",
+    target: field.id,
+    state: async () => ({
+      value: await element.inputValue(),
+      focused: await page.evaluate(() => document.activeElement?.id || null),
+    }),
   });
-  const touch = await cdpTouch(page);
-  const outside = await pointOutside(page, point, ".usa-input-group");
-  await touch("touchStart", point);
-  await touch("touchMove", outside);
-  await touch("touchEnd");
-  await expect
-    .poll(async () => (await touches.events()).map(({ type }) => type))
-    .toEqual(["touchstart", "touchmove", "touchend"]);
-  expect(await touches.events(), "Touch phases").toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: field.id },
-    {
-      type: "touchmove",
-      trusted: true,
-      count: 1,
-      target: field.id,
-      ...outside,
-    },
-    { type: "touchend", trusted: true, count: 0, target: field.id },
-  ]);
-  await nextFrames(page);
-  expect(
-    await element.inputValue(),
-    "Field value after the touch slides off",
-  ).toBe("");
+  expect(after, "State after the touch slides off").toEqual({
+    value: "",
+    focused: null,
+  });
 }
 
 describe("prefix variant", () => {

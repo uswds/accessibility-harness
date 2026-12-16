@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-character-count/fixture.mjs";
@@ -22,51 +18,34 @@ import {
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-async function withTouchPage(field, run) {
-  await withDevicePage("default", async (page) => {
-    const element = page.locator(`#${field.id}`);
-    const point = await centerOf(element);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      describe: "id",
-    });
-    await run({ page, element, point, touches, touch: await cdpTouch(page) });
-  });
-}
+/** The count of `field` and the id of the focused element, if any. */
+const fieldState = async (page, field) => ({
+  ...(await countState(page, field)),
+  focused: await page.evaluate(() => document.activeElement?.id || null),
+});
 
 /**
- * A trusted touch press on a field that slides off before release
- * types, clears and submits nothing, and the count keeps its allowance.
+ * A trusted touch press on a field that slides off before release types,
+ * clears, focuses and submits nothing, and the count keeps its allowance.
  */
 async function expectTouchPressAndSlideOffChangesNothing(field) {
-  await withTouchPage(
-    field,
-    async ({ page, element, point, touches, touch }) => {
-      await waitForLiveRegions(page);
-      const before = await countState(page, field);
-      const outside = await pointOutside(page, point, `#${field.id}`);
-      await touch("touchStart", point);
-      await touch("touchMove", outside);
-      await touch("touchEnd");
-      await expect
-        .poll(async () => (await touches.events()).map(({ type }) => type))
-        .toEqual(["touchstart", "touchmove", "touchend"]);
-      expect(await touches.events()).toMatchObject([
-        { type: "touchstart", trusted: true, count: 1, target: field.id },
-        {
-          type: "touchmove",
-          trusted: true,
-          count: 1,
-          target: field.id,
-          ...outside,
-        },
-        { type: "touchend", trusted: true, count: 0, target: field.id },
-      ]);
-      await nextFrames(page);
-      expect(await element.inputValue()).toBe("");
-      expect(await countState(page, field)).toEqual(before);
-    },
-  );
+  await withDevicePage("default", async (page) => {
+    await waitForLiveRegions(page);
+    const { after } = await expectTouchReleaseDecides(
+      page.locator(`#${field.id}`),
+      {
+        ending: "away",
+        offTarget: `#${field.id}`,
+        describe: "id",
+        target: field.id,
+        state: (current) => fieldState(current, field),
+      },
+    );
+    expect(after, "State after the touch slides off").toMatchObject({
+      value: 0,
+      focused: null,
+    });
+  });
 }
 
 describe("default variant", () => {
