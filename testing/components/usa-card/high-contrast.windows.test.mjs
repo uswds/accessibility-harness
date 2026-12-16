@@ -64,110 +64,58 @@ async function expectLinksInPalette(page, variant) {
   await expectForcedColorsKeepLinks(page, variant);
 }
 
-describe("installed light palette", () => {
-  beforeAll(() => installPalette("light"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    beforeAll(() => installPalette(palette), installHookTimeout);
+    afterAll(restorePalette, restoreHookTimeout);
 
-  /**
-   * Scenario: the palette its describe applied, on the default story.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[CD-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  describe("default variant", () => {
+    /**
+     * Scenario: the palette its describe applied, on the default story.
+     * Expected: forced colors is active, the browser's Canvas/CanvasText equal
+     * the installed Windows window/windowText colors, and the palette has the
+     * expected polarity and at least 4.5:1 contrast.
+     */
     test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.default },
-      () => expectLinksInPalette(session.page, "default"),
+      "[CD-W00] The installed palette is active and the browser follows it",
+      { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
+      () =>
+        expectBrowserFollowsPalette(
+          session.page,
+          session.windows,
+          session.palette,
+        ),
     );
+
+    describe("default variant", () => {
+      test(
+        "[CD-W01] Card link boundaries, labels and focus rings stay visible",
+        { timeout: linkWalkTimeouts.default },
+        () => expectLinksInPalette(session.page, "default"),
+      );
+    });
+
+    describe("flag variant", () => {
+      test(
+        "[CD-W01] Card link boundaries, labels and focus rings stay visible",
+        { timeout: linkWalkTimeouts.flag },
+        () => expectLinksInPalette(session.page, "flag"),
+      );
+    });
+
+    describe("media variant", () => {
+      test(
+        "[CD-W01] Card link boundaries, labels and focus rings stay visible",
+        { timeout: linkWalkTimeouts.media },
+        () => expectLinksInPalette(session.page, "media"),
+      );
+    });
+
+    describe("test variant", () => {
+      test(
+        "[CD-W01] Card link boundaries, labels and focus rings stay visible",
+        { timeout: linkWalkTimeouts.test },
+        () => expectLinksInPalette(session.page, "test"),
+      );
+    });
   });
-
-  describe("flag variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.flag },
-      () => expectLinksInPalette(session.page, "flag"),
-    );
-  });
-
-  describe("media variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.media },
-      () => expectLinksInPalette(session.page, "media"),
-    );
-  });
-
-  describe("test variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.test },
-      () => expectLinksInPalette(session.page, "test"),
-    );
-  });
-});
-
-describe("installed dark palette", () => {
-  beforeAll(() => installPalette("dark"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
-
-  /**
-   * Scenario: the palette its describe applied, on the default story.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[CD-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  describe("default variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.default },
-      () => expectLinksInPalette(session.page, "default"),
-    );
-  });
-
-  describe("flag variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.flag },
-      () => expectLinksInPalette(session.page, "flag"),
-    );
-  });
-
-  describe("media variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.media },
-      () => expectLinksInPalette(session.page, "media"),
-    );
-  });
-
-  describe("test variant", () => {
-    test(
-      "[CD-W01] Card link boundaries, labels and focus rings stay visible",
-      { timeout: linkWalkTimeouts.test },
-      () => expectLinksInPalette(session.page, "test"),
-    );
-  });
-});
+}

@@ -42,86 +42,46 @@ async function expectPaletteKeepsTooltipsVisible(palette, variant) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("light", "default");
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[TT-W01] Tooltip text and focus rings stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsTooltipsVisible(palette, "default");
+        },
+      );
+    });
 
-  describe("utility variant", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("light", "utility");
-      },
-    );
-  });
+    describe("utility variant", () => {
+      test(
+        "[TT-W01] Tooltip text and focus rings stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsTooltipsVisible(palette, "utility");
+        },
+      );
+    });
 
-  describe("test pattern", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("light", "test");
-      },
-    );
-  });
+    describe("test pattern", () => {
+      test(
+        "[TT-W01] Tooltip text and focus rings stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsTooltipsVisible(palette, "test");
+        },
+      );
+    });
 
-  describe("non-button test pattern", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("light", "non-button");
-      },
-    );
+    describe("non-button test pattern", () => {
+      test(
+        "[TT-W01] Tooltip text and focus rings stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsTooltipsVisible(palette, "non-button");
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("dark", "default");
-      },
-    );
-  });
-
-  describe("utility variant", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("dark", "utility");
-      },
-    );
-  });
-
-  describe("test pattern", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("dark", "test");
-      },
-    );
-  });
-
-  describe("non-button test pattern", () => {
-    test(
-      "[TT-W01] Tooltip text and focus rings stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTooltipsVisible("dark", "non-button");
-      },
-    );
-  });
-});
+}

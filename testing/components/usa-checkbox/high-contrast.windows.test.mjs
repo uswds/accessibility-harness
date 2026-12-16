@@ -50,41 +50,24 @@ async function expectEachEnabledCheckboxPaintsFocus(page) {
     expectPaintedFocus(await capture(page, clip), focused, rgb(color));
   }
 }
-describe("installed light palette", () => {
-  test(
-    "[CB-W01] Keyboard focus and checked and mixed symbols stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("light", async ({ page, windows }) => {
-        await openVariant(page, "indeterminate");
-        await expectBrowserFollowsPalette(page, windows, "light");
-        await expectDistinctPaintedSymbols(page);
-        await expectEachEnabledCheckboxPaintsFocus(page);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    test(
+      "[CB-W01] Keyboard focus and checked and mixed symbols stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withInstalledPalette(palette, async ({ page, windows }) => {
+          await openVariant(page, "indeterminate");
+          await expectBrowserFollowsPalette(page, windows, palette);
+          await expectDistinctPaintedSymbols(page);
+          await expectEachEnabledCheckboxPaintsFocus(page);
 
-        await openVariant(page, "indeterminate-tile");
-        await expectBrowserFollowsPalette(page, windows, "light");
-        await expectDistinctPaintedSymbols(page);
-        await expectEachEnabledCheckboxPaintsFocus(page);
-      });
-    },
-  );
-});
-describe("installed dark palette", () => {
-  test(
-    "[CB-W01] Keyboard focus and checked and mixed symbols stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("dark", async ({ page, windows }) => {
-        await openVariant(page, "indeterminate");
-        await expectBrowserFollowsPalette(page, windows, "dark");
-        await expectDistinctPaintedSymbols(page);
-        await expectEachEnabledCheckboxPaintsFocus(page);
-
-        await openVariant(page, "indeterminate-tile");
-        await expectBrowserFollowsPalette(page, windows, "dark");
-        await expectDistinctPaintedSymbols(page);
-        await expectEachEnabledCheckboxPaintsFocus(page);
-      });
-    },
-  );
-});
+          await openVariant(page, "indeterminate-tile");
+          await expectBrowserFollowsPalette(page, windows, palette);
+          await expectDistinctPaintedSymbols(page);
+          await expectEachEnabledCheckboxPaintsFocus(page);
+        });
+      },
+    );
+  });
+}

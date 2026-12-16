@@ -24,25 +24,16 @@ async function expectUnderlinesAndFocusVisible(page) {
   await expectFocusPaintedOnEveryLink(page, "default");
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test("[CL-W01] Title links stay underlined and keyboard focus stays visible on every title link", async () => {
-      await withVariantInPalette(
-        "light",
-        "default",
-        expectUnderlinesAndFocusVisible,
-      );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test("[CL-W01] Title links stay underlined and keyboard focus stays visible on every title link", async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectUnderlinesAndFocusVisible,
+        );
+      });
     });
   });
-});
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test("[CL-W01] Title links stay underlined and keyboard focus stays visible on every title link", async () => {
-      await withVariantInPalette(
-        "dark",
-        "default",
-        expectUnderlinesAndFocusVisible,
-      );
-    });
-  });
-});
+}

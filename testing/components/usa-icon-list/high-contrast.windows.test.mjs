@@ -28,34 +28,20 @@ async function expectIconsKeepContrastAndShape(page) {
   await expectDoAndDontShapesDiffer(page);
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[IL-W01] Every icon stays visible and the don't icon keeps its own shape",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "light",
-          "default",
-          expectIconsKeepContrastAndShape,
-        );
-      },
-    );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[IL-W01] Every icon stays visible and the don't icon keeps its own shape",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await withVariantInPalette(
+            palette,
+            "default",
+            expectIconsKeepContrastAndShape,
+          );
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[IL-W01] Every icon stays visible and the don't icon keeps its own shape",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "dark",
-          "default",
-          expectIconsKeepContrastAndShape,
-        );
-      },
-    );
-  });
-});
+}

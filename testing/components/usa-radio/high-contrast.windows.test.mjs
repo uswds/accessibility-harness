@@ -53,43 +53,25 @@ async function expectSelectionAndFocusPainted(page) {
   await expectEachOptionShowsFocusAndSelection(page);
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "light",
-        "default",
-        expectSelectionAndFocusPainted,
-      );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectSelectionAndFocusPainted,
+        );
+      });
+    });
+    describe("tile variant", () => {
+      test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
+        await withVariantInPalette(
+          palette,
+          "tile",
+          expectSelectionAndFocusPainted,
+        );
+      });
     });
   });
-  describe("tile variant", () => {
-    test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "light",
-        "tile",
-        expectSelectionAndFocusPainted,
-      );
-    });
-  });
-});
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "dark",
-        "default",
-        expectSelectionAndFocusPainted,
-      );
-    });
-  });
-  describe("tile variant", () => {
-    test("[RB-W01] Circle, selected dot and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "dark",
-        "tile",
-        expectSelectionAndFocusPainted,
-      );
-    });
-  });
-});
+}

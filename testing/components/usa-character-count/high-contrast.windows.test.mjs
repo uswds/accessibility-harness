@@ -42,26 +42,16 @@ async function expectCountStatesSurvivePalette(page, windows, palette) {
   await expectBoundaryAndRingContrast(page, input);
 }
 
-describe("installed light palette", () => {
-  test(
-    "[CC-W01] Field borders, focus rings and over-limit cues stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("light", ({ page, windows }) =>
-        expectCountStatesSurvivePalette(page, windows, "light"),
-      );
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  test(
-    "[CC-W01] Field borders, focus rings and over-limit cues stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("dark", ({ page, windows }) =>
-        expectCountStatesSurvivePalette(page, windows, "dark"),
-      );
-    },
-  );
-});
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    test(
+      "[CC-W01] Field borders, focus rings and over-limit cues stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withInstalledPalette(palette, ({ page, windows }) =>
+          expectCountStatesSurvivePalette(page, windows, palette),
+        );
+      },
+    );
+  });
+}

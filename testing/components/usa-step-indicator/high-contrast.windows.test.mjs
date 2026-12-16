@@ -50,132 +50,69 @@ async function expectCompletedApartInPalette(palette) {
   );
 }
 
-describe("installed light palette", () => {
-  /**
-   * _usa-step-indicator.scss draws each bar as an ::after background color
-   * with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, open the default story and compare each segment with and
-   * without its bar at 1280px and 320px.
-   * Expected: OS and browser palettes agree, and every bar paints at least 20
-   * pixels contrasting at least 3:1 with the page.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W01] Every segment bar stays visible at 1280px and 320px",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectBarsInPalette("light");
-    },
-  );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * _usa-step-indicator.scss draws each bar as an ::after background color
+     * with no forced-colors rule.
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, open the default story and compare each segment with and
+     * without its bar at 1280px and 320px.
+     * Expected: OS and browser palettes agree, and every bar paints at least 20
+     * pixels contrasting at least 3:1 with the page.
+     * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
+     */
+    test(
+      "[SI-W01] Every segment bar stays visible at 1280px and 320px",
+      {
+        timeout: installedPaletteTimeout,
+        tags: ["SI-SEGMENTS-FORCED-COLORS"],
+      },
+      async () => {
+        await expectBarsInPalette(palette);
+      },
+    );
 
-  /**
-   * _usa-step-indicator.scss draws each counter circle as an ::before
-   * background color and box shadow with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, open the counters story at 1280px and compare each counter with
-   * and without its circle fill and rings.
-   * Expected: OS and browser palettes agree, and every circle paints at least
-   * 20 pixels contrasting at least 3:1 with what is behind it.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W02] Every counter circle stays visible",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectCirclesInPalette("light");
-    },
-  );
+    /**
+     * _usa-step-indicator.scss draws each counter circle as an ::before
+     * background color and box shadow with no forced-colors rule.
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, open the counters story at 1280px and compare each counter with
+     * and without its circle fill and rings.
+     * Expected: OS and browser palettes agree, and every circle paints at least
+     * 20 pixels contrasting at least 3:1 with what is behind it.
+     * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
+     */
+    test(
+      "[SI-W02] Every counter circle stays visible",
+      {
+        timeout: installedPaletteTimeout,
+        tags: ["SI-SEGMENTS-FORCED-COLORS"],
+      },
+      async () => {
+        await expectCirclesInPalette(palette);
+      },
+    );
 
-  /**
-   * _usa-step-indicator.scss tells completed steps from steps not completed
-   * by bar and circle colors alone, with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, open the default story and compare the first completed segment
-   * with and without its completed status at 1280px and 320px.
-   * Expected: OS and browser palettes agree, and the completed status paints
-   * at least 20 pixels contrasting at least 3:1 with what shows without it.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W03] Completed steps stay apart from not completed steps at 1280px and 320px",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectCompletedApartInPalette("light");
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * _usa-step-indicator.scss draws each bar as an ::after background color
-   * with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, open the default story and compare each segment with and
-   * without its bar at 1280px and 320px.
-   * Expected: OS and browser palettes agree, and every bar paints at least 20
-   * pixels contrasting at least 3:1 with the page.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W01] Every segment bar stays visible at 1280px and 320px",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectBarsInPalette("dark");
-    },
-  );
-
-  /**
-   * _usa-step-indicator.scss draws each counter circle as an ::before
-   * background color and box shadow with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, open the counters story at 1280px and compare each counter with
-   * and without its circle fill and rings.
-   * Expected: OS and browser palettes agree, and every circle paints at least
-   * 20 pixels contrasting at least 3:1 with what is behind it.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W02] Every counter circle stays visible",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectCirclesInPalette("dark");
-    },
-  );
-
-  /**
-   * _usa-step-indicator.scss tells completed steps from steps not completed
-   * by bar and circle colors alone, with no forced-colors rule.
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, open the default story and compare the first completed segment
-   * with and without its completed status at 1280px and 320px.
-   * Expected: OS and browser palettes agree, and the completed status paints
-   * at least 20 pixels contrasting at least 3:1 with what shows without it.
-   * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
-   */
-  test(
-    "[SI-W03] Completed steps stay apart from not completed steps at 1280px and 320px",
-    {
-      timeout: installedPaletteTimeout,
-      tags: ["SI-SEGMENTS-FORCED-COLORS"],
-    },
-    async () => {
-      await expectCompletedApartInPalette("dark");
-    },
-  );
-});
+    /**
+     * _usa-step-indicator.scss tells completed steps from steps not completed
+     * by bar and circle colors alone, with no forced-colors rule.
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, open the default story and compare the first completed segment
+     * with and without its completed status at 1280px and 320px.
+     * Expected: OS and browser palettes agree, and the completed status paints
+     * at least 20 pixels contrasting at least 3:1 with what shows without it.
+     * Source: https://github.com/uswds/uswds/blob/develop/packages/usa-step-indicator/src/styles/_usa-step-indicator.scss
+     */
+    test(
+      "[SI-W03] Completed steps stay apart from not completed steps at 1280px and 320px",
+      {
+        timeout: installedPaletteTimeout,
+        tags: ["SI-SEGMENTS-FORCED-COLORS"],
+      },
+      async () => {
+        await expectCompletedApartInPalette(palette);
+      },
+    );
+  });
+}

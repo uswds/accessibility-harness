@@ -40,76 +40,41 @@ async function expectExternalIconsVisible(page) {
   await expectExternalIconsPainted(page, "default");
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[LK-W01] Keyboard focus and underlines stay visible on every link",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "light",
-          "default",
-          expectFocusAndUnderlinesVisible,
-        );
-      },
-    );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[LK-W01] Keyboard focus and underlines stay visible on every link",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await withVariantInPalette(
+            palette,
+            "default",
+            expectFocusAndUnderlinesVisible,
+          );
+        },
+      );
 
-    /**
-     * Scenario: the default story in an installed light palette, where
-     * Chromium forces the icon's currentColor background to Canvas.
-     * Expected: every external icon keeps at least 3:1 contrast with the
-     * page behind it.
-     */
-    test(
-      "[LK-W02] The external link icon stays visible at 1280px and 320px",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["LK-EXTERNAL-ICON-CONTRAST-FORCED-COLORS"],
-      },
-      async () => {
-        await withVariantInPalette(
-          "light",
-          "default",
-          expectExternalIconsVisible,
-        );
-      },
-    );
+      /**
+       * Scenario: the default story in an installed palette, where
+       * Chromium forces the icon's currentColor background to Canvas.
+       * Expected: every external icon keeps at least 3:1 contrast with the
+       * page behind it.
+       */
+      test(
+        "[LK-W02] The external link icon stays visible at 1280px and 320px",
+        {
+          timeout: installedPaletteTimeout,
+          tags: ["LK-EXTERNAL-ICON-CONTRAST-FORCED-COLORS"],
+        },
+        async () => {
+          await withVariantInPalette(
+            palette,
+            "default",
+            expectExternalIconsVisible,
+          );
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[LK-W01] Keyboard focus and underlines stay visible on every link",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "dark",
-          "default",
-          expectFocusAndUnderlinesVisible,
-        );
-      },
-    );
-
-    /**
-     * Scenario: the default story in an installed dark palette, where
-     * Chromium forces the icon's currentColor background to Canvas.
-     * Expected: every external icon keeps at least 3:1 contrast with the
-     * page behind it.
-     */
-    test(
-      "[LK-W02] The external link icon stays visible at 1280px and 320px",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["LK-EXTERNAL-ICON-CONTRAST-FORCED-COLORS"],
-      },
-      async () => {
-        await withVariantInPalette(
-          "dark",
-          "default",
-          expectExternalIconsVisible,
-        );
-      },
-    );
-  });
-});
+}

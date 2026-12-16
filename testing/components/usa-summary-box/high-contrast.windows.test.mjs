@@ -25,25 +25,16 @@ async function expectFocusAndUnderlinesVisible(page) {
   await expectEachLinkUnderlined(page);
 }
 
-describe("installed light palette", () => {
-  describe("linked configuration", () => {
-    test("[SB-W01] Keyboard focus stays visible and every link stays underlined", async () => {
-      await withVariantInPalette(
-        "light",
-        "linked",
-        expectFocusAndUnderlinesVisible,
-      );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("linked configuration", () => {
+      test("[SB-W01] Keyboard focus stays visible and every link stays underlined", async () => {
+        await withVariantInPalette(
+          palette,
+          "linked",
+          expectFocusAndUnderlinesVisible,
+        );
+      });
     });
   });
-});
-describe("installed dark palette", () => {
-  describe("linked configuration", () => {
-    test("[SB-W01] Keyboard focus stays visible and every link stays underlined", async () => {
-      await withVariantInPalette(
-        "dark",
-        "linked",
-        expectFocusAndUnderlinesVisible,
-      );
-    });
-  });
-});
+}

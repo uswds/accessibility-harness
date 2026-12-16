@@ -27,46 +27,26 @@ async function expectPaletteKeepsAccordionVisible(palette, variant) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsAccordionVisible("light", "default");
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsAccordionVisible(palette, "default");
+        },
+      );
+    });
 
-  describe("icon-end variant", () => {
-    test(
-      "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsAccordionVisible("light", "icon-end");
-      },
-    );
+    describe("icon-end variant", () => {
+      test(
+        "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsAccordionVisible(palette, "icon-end");
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsAccordionVisible("dark", "default");
-      },
-    );
-  });
-
-  describe("icon-end variant", () => {
-    test(
-      "[AC-W01] Button boundaries, icons and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsAccordionVisible("dark", "icon-end");
-      },
-    );
-  });
-});
+}

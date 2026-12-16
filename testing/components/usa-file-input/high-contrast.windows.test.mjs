@@ -33,26 +33,16 @@ async function expectFileInputStatesSurvivePalette(page, windows, palette) {
   await expectRingContrast(page, specific);
 }
 
-describe("installed light palette", () => {
-  test(
-    "[FI-W01] Focus rings and the bold type error stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("light", ({ page, windows }) =>
-        expectFileInputStatesSurvivePalette(page, windows, "light"),
-      );
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  test(
-    "[FI-W01] Focus rings and the bold type error stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withInstalledPalette("dark", ({ page, windows }) =>
-        expectFileInputStatesSurvivePalette(page, windows, "dark"),
-      );
-    },
-  );
-});
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    test(
+      "[FI-W01] Focus rings and the bold type error stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withInstalledPalette(palette, ({ page, windows }) =>
+          expectFileInputStatesSurvivePalette(page, windows, palette),
+        );
+      },
+    );
+  });
+}

@@ -44,150 +44,78 @@ async function expectPaletteKeepsFocusVisible(palette, variant) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("light", "default");
-      },
-    );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[BN-W01] The banner and its icons stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsBannerVisible(palette, "default");
+        },
+      );
 
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("light", "default");
-      },
-    );
+      test(
+        "[BN-W02] Keyboard focus stays visible on the closed banner's button",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsFocusVisible(palette, "default");
+        },
+      );
+    });
+
+    describe("default-spanish variant", () => {
+      test(
+        "[BN-W01] The banner and its icons stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsBannerVisible(palette, "default-spanish");
+        },
+      );
+
+      test(
+        "[BN-W02] Keyboard focus stays visible on the closed banner's button",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsFocusVisible(palette, "default-spanish");
+        },
+      );
+    });
+
+    describe("mil variant", () => {
+      test(
+        "[BN-W01] The banner and its icons stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsBannerVisible(palette, "mil");
+        },
+      );
+
+      test(
+        "[BN-W02] Keyboard focus stays visible on the closed banner's button",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsFocusVisible(palette, "mil");
+        },
+      );
+    });
+
+    describe("mil-spanish variant", () => {
+      test(
+        "[BN-W01] The banner and its icons stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsBannerVisible(palette, "mil-spanish");
+        },
+      );
+
+      test(
+        "[BN-W02] Keyboard focus stays visible on the closed banner's button",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsFocusVisible(palette, "mil-spanish");
+        },
+      );
+    });
   });
-
-  describe("default-spanish variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("light", "default-spanish");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("light", "default-spanish");
-      },
-    );
-  });
-
-  describe("mil variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("light", "mil");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("light", "mil");
-      },
-    );
-  });
-
-  describe("mil-spanish variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("light", "mil-spanish");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("light", "mil-spanish");
-      },
-    );
-  });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("dark", "default");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("dark", "default");
-      },
-    );
-  });
-
-  describe("default-spanish variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("dark", "default-spanish");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("dark", "default-spanish");
-      },
-    );
-  });
-
-  describe("mil variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("dark", "mil");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("dark", "mil");
-      },
-    );
-  });
-
-  describe("mil-spanish variant", () => {
-    test(
-      "[BN-W01] The banner and its icons stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsBannerVisible("dark", "mil-spanish");
-      },
-    );
-
-    test(
-      "[BN-W02] Keyboard focus stays visible on the closed banner's button",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsFocusVisible("dark", "mil-spanish");
-      },
-    );
-  });
-});
+}

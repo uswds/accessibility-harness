@@ -74,82 +74,44 @@ async function expectCurrentInPalette(page) {
   await expectForcedColorsCurrentVisible(page);
 }
 
-describe("installed light palette", () => {
-  beforeAll(() => installPalette("light"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    beforeAll(() => installPalette(palette), installHookTimeout);
+    afterAll(restorePalette, restoreHookTimeout);
 
-  /**
-   * Scenario: the palette its describe applied, on the default page.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[IP-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
+    /**
+     * Scenario: the palette its describe applied, on the default page.
+     * Expected: forced colors is active, the browser's Canvas/CanvasText equal
+     * the installed Windows window/windowText colors, and the palette has the
+     * expected polarity and at least 4.5:1 contrast.
+     */
+    test(
+      "[IP-W00] The installed palette is active and the browser follows it",
+      { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
+      () =>
+        expectBrowserFollowsPalette(
+          session.page,
+          session.windows,
+          session.palette,
+        ),
+    );
 
-  test(
-    "[IP-W01] Keyboard focus stays visible on the title and each link",
-    { timeout: focusWalkTimeout },
-    () => expectFocusInPalette(session.page),
-  );
+    test(
+      "[IP-W01] Keyboard focus stays visible on the title and each link",
+      { timeout: focusWalkTimeout },
+      () => expectFocusInPalette(session.page),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette, compare the current
-   * link's item on the default page with and without its current state.
-   * Expected: the current state paints at least 20 pixels that contrast at
-   * least 3:1 with the palette colors behind them.
-   */
-  test(
-    "[IP-W02] The current link stays apart from the others",
-    { timeout: currentStateTimeout, tags: ["IP-CURRENT-BAR-FORCED-COLORS"] },
-    () => expectCurrentInPalette(session.page),
-  );
-});
-
-describe("installed dark palette", () => {
-  beforeAll(() => installPalette("dark"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
-
-  /**
-   * Scenario: the palette its describe applied, on the default page.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[IP-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  test(
-    "[IP-W01] Keyboard focus stays visible on the title and each link",
-    { timeout: focusWalkTimeout },
-    () => expectFocusInPalette(session.page),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette, compare the current
-   * link's item on the default page with and without its current state.
-   * Expected: the current state paints at least 20 pixels that contrast at
-   * least 3:1 with the palette colors behind them.
-   */
-  test(
-    "[IP-W02] The current link stays apart from the others",
-    { timeout: currentStateTimeout, tags: ["IP-CURRENT-BAR-FORCED-COLORS"] },
-    () => expectCurrentInPalette(session.page),
-  );
-});
+    /**
+     * Scenario: with the installed contrast palette, compare the current
+     * link's item on the default page with and without its current state.
+     * Expected: the current state paints at least 20 pixels that contrast at
+     * least 3:1 with the palette colors behind them.
+     */
+    test(
+      "[IP-W02] The current link stays apart from the others",
+      { timeout: currentStateTimeout, tags: ["IP-CURRENT-BAR-FORCED-COLORS"] },
+      () => expectCurrentInPalette(session.page),
+    );
+  });
+}

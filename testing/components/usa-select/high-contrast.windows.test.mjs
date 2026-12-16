@@ -31,36 +31,21 @@ async function expectSelectPainted(page) {
   await expectFocusedTextPainted(page);
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, read the select's border and arrow, then Tab to it.
-   * Expected: OS and browser palettes agree, the border and focus ring
-   * contrast at least 3:1 with the page, the arrow at least 3:1 with the
-   * fill, and the chosen value keeps 4.5:1 while focused.
-   */
-  test(
-    "[SL-W01] The select border, focus ring, arrow and chosen value stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("light", "default", expectSelectPainted);
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, read the select's border and arrow, then Tab to it.
-   * Expected: OS and browser palettes agree, the border and focus ring
-   * contrast at least 3:1 with the page, the arrow at least 3:1 with the
-   * fill, and the chosen value keeps 4.5:1 while focused.
-   */
-  test(
-    "[SL-W01] The select border, focus ring, arrow and chosen value stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("dark", "default", expectSelectPainted);
-    },
-  );
-});
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, read the select's border and arrow, then Tab to it.
+     * Expected: OS and browser palettes agree, the border and focus ring
+     * contrast at least 3:1 with the page, the arrow at least 3:1 with the
+     * fill, and the chosen value keeps 4.5:1 while focused.
+     */
+    test(
+      "[SL-W01] The select border, focus ring, arrow and chosen value stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withVariantInPalette(palette, "default", expectSelectPainted);
+      },
+    );
+  });
+}

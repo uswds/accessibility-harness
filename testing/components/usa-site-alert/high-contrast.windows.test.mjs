@@ -25,74 +25,42 @@ const { withVariantInPalette } = createWindowsContrast({
 const expectFocusVisible = (page) =>
   expectFocusPaintedOnEveryLink(page, "emergency-list");
 
-describe("installed light palette", () => {
-  describe("emergency-list variant", () => {
-    test(
-      "[SA-W01] Keyboard focus paints a ring on every link at 1280px and 320px",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "light",
-          "emergency-list",
-          expectFocusVisible,
-        );
-      },
-    );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("emergency-list variant", () => {
+      test(
+        "[SA-W01] Keyboard focus paints a ring on every link at 1280px and 320px",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await withVariantInPalette(
+            palette,
+            "emergency-list",
+            expectFocusVisible,
+          );
+        },
+      );
 
-    /**
-     * Scenario: the emergency list in an installed light palette, where the
-     * alert behind the status icon turns the palette's window color; hide
-     * the icon and compare the pixels.
-     * Expected: OS and browser palettes agree, and the icon is still painted
-     * at least 3:1 against the alert behind it.
-     */
-    test(
-      "[SA-W02] The status icon stays visible",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["SA-ICON-FORCED-COLORS"],
-      },
-      async () => {
-        await withVariantInPalette(
-          "light",
-          "emergency-list",
-          expectIconPainted,
-        );
-      },
-    );
+      /**
+       * Scenario: the emergency list in an installed palette, where the
+       * alert behind the status icon turns the palette's window color, black
+       * in the dark palette; hide the icon and compare the pixels.
+       * Expected: OS and browser palettes agree, and the icon is still painted
+       * at least 3:1 against the alert behind it.
+       */
+      test(
+        "[SA-W02] The status icon stays visible",
+        {
+          timeout: installedPaletteTimeout,
+          tags: ["SA-ICON-FORCED-COLORS"],
+        },
+        async () => {
+          await withVariantInPalette(
+            palette,
+            "emergency-list",
+            expectIconPainted,
+          );
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("emergency-list variant", () => {
-    test(
-      "[SA-W01] Keyboard focus paints a ring on every link at 1280px and 320px",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await withVariantInPalette(
-          "dark",
-          "emergency-list",
-          expectFocusVisible,
-        );
-      },
-    );
-
-    /**
-     * Scenario: the emergency list in an installed dark palette, where the
-     * alert behind the status icon turns black; hide the icon and compare
-     * the pixels.
-     * Expected: OS and browser palettes agree, and the icon is still painted
-     * at least 3:1 against the alert behind it.
-     */
-    test(
-      "[SA-W02] The status icon stays visible",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["SA-ICON-FORCED-COLORS"],
-      },
-      async () => {
-        await withVariantInPalette("dark", "emergency-list", expectIconPainted);
-      },
-    );
-  });
-});
+}

@@ -96,118 +96,62 @@ async function expectIconsInPalette(page) {
   await expectIconsContrast(page, "default");
 }
 
-describe("installed light palette", () => {
-  beforeAll(() => installPalette("light"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    beforeAll(() => installPalette(palette), installHookTimeout);
+    afterAll(restorePalette, restoreHookTimeout);
 
-  /**
-   * Scenario: the palette its describe applied, on the default page.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[BC-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
+    /**
+     * Scenario: the palette its describe applied, on the default page.
+     * Expected: forced colors is active, the browser's Canvas/CanvasText equal
+     * the installed Windows window/windowText colors, and the palette has the
+     * expected polarity and at least 4.5:1 contrast.
+     */
+    test(
+      "[BC-W00] The installed palette is active and the browser follows it",
+      { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
+      () =>
+        expectBrowserFollowsPalette(
+          session.page,
+          session.windows,
+          session.palette,
+        ),
+    );
 
-  /**
-   * The wrapped lines touch, and the backplate behind the current page's
-   * text covers the bottom of each ring.
-   * Scenario: with the installed light contrast palette, at 1280px, where
-   * the trail wraps onto a second line, Tab through every link of the
-   * metadata integration.
-   * Expected: each link paints its focus ring color on all four sides, its
-   * bottom edge not covered by the backplate behind the current page's text.
-   */
-  test(
-    "[BC-W01] Keyboard focus stays visible on every link at 1280px",
-    {
-      timeout: focusTimeout,
-      tags: ["BC-WRAP-FOCUS-OBSCURED-FORCED-COLORS"],
-    },
-    () => expectFocusOnEveryLink(session.page),
-  );
+    /**
+     * The wrapped lines touch, and the backplate behind the current page's
+     * text covers the bottom of each ring.
+     * Scenario: with the installed contrast palette, at 1280px, where
+     * the trail wraps onto a second line, Tab through every link of the
+     * metadata integration.
+     * Expected: each link paints its focus ring color on all four sides, its
+     * bottom edge not covered by the backplate behind the current page's text.
+     */
+    test(
+      "[BC-W01] Keyboard focus stays visible on every link at 1280px",
+      {
+        timeout: focusTimeout,
+        tags: ["BC-WRAP-FOCUS-OBSCURED-FORCED-COLORS"],
+      },
+      () => expectFocusOnEveryLink(session.page),
+    );
 
-  test(
-    "[BC-W01] Keyboard focus stays visible on the parent link at 320px",
-    { timeout: focusTimeout },
-    () => expectFocusOnParentLink(session.page),
-  );
+    test(
+      "[BC-W01] Keyboard focus stays visible on the parent link at 320px",
+      { timeout: focusTimeout },
+      () => expectFocusOnParentLink(session.page),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette, hide each separator
-   * at 1280px and the back arrow at 320px and compare the pixels.
-   * Expected: each icon changes at least 20 pixels, and its strongest pixel
-   * contrasts at least 3:1 with the palette color beside it.
-   */
-  test(
-    "[BC-W02] The separators and the back arrow stay visible",
-    { timeout: iconTimeout, tags: ["BC-ICON-FORCED-COLORS"] },
-    () => expectIconsInPalette(session.page),
-  );
-});
-
-describe("installed dark palette", () => {
-  beforeAll(() => installPalette("dark"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
-
-  /**
-   * Scenario: the palette its describe applied, on the default page.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[BC-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  /**
-   * The wrapped lines touch, and the backplate behind the current page's
-   * text covers the bottom of each ring.
-   * Scenario: with the installed dark contrast palette, at 1280px, where the
-   * trail wraps onto a second line, Tab through every link of the metadata
-   * integration.
-   * Expected: each link paints its focus ring color on all four sides, its
-   * bottom edge not covered by the backplate behind the current page's text.
-   */
-  test(
-    "[BC-W01] Keyboard focus stays visible on every link at 1280px",
-    {
-      timeout: focusTimeout,
-      tags: ["BC-WRAP-FOCUS-OBSCURED-FORCED-COLORS"],
-    },
-    () => expectFocusOnEveryLink(session.page),
-  );
-
-  test(
-    "[BC-W01] Keyboard focus stays visible on the parent link at 320px",
-    { timeout: focusTimeout },
-    () => expectFocusOnParentLink(session.page),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette, hide each separator
-   * at 1280px and the back arrow at 320px and compare the pixels.
-   * Expected: each icon changes at least 20 pixels, and its strongest pixel
-   * contrasts at least 3:1 with the palette color beside it.
-   */
-  test(
-    "[BC-W02] The separators and the back arrow stay visible",
-    { timeout: iconTimeout, tags: ["BC-ICON-FORCED-COLORS"] },
-    () => expectIconsInPalette(session.page),
-  );
-});
+    /**
+     * Scenario: with the installed contrast palette, hide each separator
+     * at 1280px and the back arrow at 320px and compare the pixels.
+     * Expected: each icon changes at least 20 pixels, and its strongest pixel
+     * contrasts at least 3:1 with the palette color beside it.
+     */
+    test(
+      "[BC-W02] The separators and the back arrow stay visible",
+      { timeout: iconTimeout, tags: ["BC-ICON-FORCED-COLORS"] },
+      () => expectIconsInPalette(session.page),
+    );
+  });
+}

@@ -45,38 +45,26 @@ async function expectFieldStatesPainted(page) {
   await expectSuccessNotColorAlone(page, open);
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, then with the pointer off the fields Tab to both fields in the
-   * default, error and success states and compare the states.
-   * Expected: OS and browser palettes agree, each border and focus ring
-   * contrasts at least 3:1 with the page, and the error and success states
-   * keep their message, bold label and 4px borders.
-   */
-  test(
-    "[TI-W01] Field borders, focus rings and error and success cues stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("light", "default", expectFieldStatesPainted);
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, then with the pointer off the fields Tab to both fields in the
-   * default, error and success states and compare the states.
-   * Expected: OS and browser palettes agree, each border and focus ring
-   * contrasts at least 3:1 with the page, and the error and success states
-   * keep their message, bold label and 4px borders.
-   */
-  test(
-    "[TI-W01] Field borders, focus rings and error and success cues stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("dark", "default", expectFieldStatesPainted);
-    },
-  );
-});
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, then with the pointer off the fields Tab to both fields in the
+     * default, error and success states and compare the states.
+     * Expected: OS and browser palettes agree, each border and focus ring
+     * contrasts at least 3:1 with the page, and the error and success states
+     * keep their message, bold label and 4px borders.
+     */
+    test(
+      "[TI-W01] Field borders, focus rings and error and success cues stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectFieldStatesPainted,
+        );
+      },
+    );
+  });
+}

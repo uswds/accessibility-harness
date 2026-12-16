@@ -76,104 +76,55 @@ async function expectIconButtonFocusPainted(page) {
   );
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, then open the default date picker's calendar from the toggle
-   * with Enter.
-   * Expected: OS and browser palettes agree, and the field border and every
-   * icon are painted.
-   */
-  test("[DP-W01] The field border and icons stay painted", async () => {
-    await withVariantInPalette(
-      "light",
-      "default",
-      expectFieldAndIconsPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed light contrast palette, Tab into the
-   * default date picker and open its calendar from the toggle with Enter.
-   * Expected: the field and the focused date show a focus ring.
-   */
-  test("[DP-W02] Keyboard focus on the field and a date stays painted", async () => {
-    await withVariantInPalette(
-      "light",
-      "default",
-      expectFieldAndDateFocusPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed light contrast palette, Tab to the toggle,
-   * open the calendar with Enter and Shift+Tab to each navigation button.
-   * Expected: the toggle and each navigation button show a focus ring on all
-   * four sides.
-   */
-  test(
-    "[DP-W02] Keyboard focus on the toggle and navigation buttons stays painted",
-    { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
-    async () => {
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, then open the default date picker's calendar from the toggle
+     * with Enter.
+     * Expected: OS and browser palettes agree, and the field border and every
+     * icon are painted.
+     */
+    test("[DP-W01] The field border and icons stay painted", async () => {
       await withVariantInPalette(
-        "light",
+        palette,
         "default",
-        expectIconButtonFocusPainted,
+        expectFieldAndIconsPainted,
         fixedClock,
       );
-    },
-  );
-});
+    });
 
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, then open the default date picker's calendar from the toggle
-   * with Enter.
-   * Expected: OS and browser palettes agree, and the field border and every
-   * icon are painted.
-   */
-  test("[DP-W01] The field border and icons stay painted", async () => {
-    await withVariantInPalette(
-      "dark",
-      "default",
-      expectFieldAndIconsPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab into the
-   * default date picker and open its calendar from the toggle with Enter.
-   * Expected: the field and the focused date show a focus ring.
-   */
-  test("[DP-W02] Keyboard focus on the field and a date stays painted", async () => {
-    await withVariantInPalette(
-      "dark",
-      "default",
-      expectFieldAndDateFocusPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab to the toggle,
-   * open the calendar with Enter and Shift+Tab to each navigation button.
-   * Expected: the toggle and each navigation button show a focus ring on all
-   * four sides.
-   */
-  test(
-    "[DP-W02] Keyboard focus on the toggle and navigation buttons stays painted",
-    { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
-    async () => {
+    /**
+     * Scenario: with the installed contrast palette, Tab into the
+     * default date picker and open its calendar from the toggle with Enter.
+     * Expected: the field and the focused date show a focus ring.
+     */
+    test("[DP-W02] Keyboard focus on the field and a date stays painted", async () => {
       await withVariantInPalette(
-        "dark",
+        palette,
         "default",
-        expectIconButtonFocusPainted,
+        expectFieldAndDateFocusPainted,
         fixedClock,
       );
-    },
-  );
-});
+    });
+
+    /**
+     * Scenario: with the installed contrast palette, Tab to the toggle,
+     * open the calendar with Enter and Shift+Tab to each navigation button.
+     * Expected: the toggle and each navigation button show a focus ring on all
+     * four sides.
+     */
+    test(
+      "[DP-W02] Keyboard focus on the toggle and navigation buttons stays painted",
+      { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
+      async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectIconButtonFocusPainted,
+          fixedClock,
+        );
+      },
+    );
+  });
+}

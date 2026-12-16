@@ -95,110 +95,58 @@ async function expectIconButtonFocusPainted(page) {
   );
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, then open the end calendar of the default-date range picker
-   * from its toggle with Enter and move focus off the range.
-   * Expected: OS and browser palettes agree, both field borders and every
-   * shown icon are painted, and the range start, end and dates inside the
-   * range are outlined.
-   */
-  test("[DR-W01] Both field borders, icons and the range outline stay painted", async () => {
-    await withVariantInPalette(
-      "light",
-      "default-date",
-      expectFieldsAndRangePainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed light contrast palette, Tab into both
-   * fields of the default-date range picker and open the end calendar from
-   * its toggle with Enter.
-   * Expected: both fields and the focused range end show a focus ring.
-   */
-  test("[DR-W02] Keyboard focus on both fields and a range date stays painted", async () => {
-    await withVariantInPalette(
-      "light",
-      "default-date",
-      expectFieldAndDateFocusPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed light contrast palette, Tab to each toggle
-   * of the default range picker, open the end calendar with Enter and
-   * Shift+Tab to each navigation button.
-   * Expected: both toggles and each navigation button show a focus ring on
-   * all four sides.
-   */
-  test(
-    "[DR-W02] Keyboard focus on both toggles and the navigation buttons stays painted",
-    { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
-    async () => {
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, then open the end calendar of the default-date range picker
+     * from its toggle with Enter and move focus off the range.
+     * Expected: OS and browser palettes agree, both field borders and every
+     * shown icon are painted, and the range start, end and dates inside the
+     * range are outlined.
+     */
+    test("[DR-W01] Both field borders, icons and the range outline stay painted", async () => {
       await withVariantInPalette(
-        "light",
-        "default",
-        expectIconButtonFocusPainted,
+        palette,
+        "default-date",
+        expectFieldsAndRangePainted,
         fixedClock,
       );
-    },
-  );
-});
+    });
 
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, then open the end calendar of the default-date range picker
-   * from its toggle with Enter and move focus off the range.
-   * Expected: OS and browser palettes agree, both field borders and every
-   * shown icon are painted, and the range start, end and dates inside the
-   * range are outlined.
-   */
-  test("[DR-W01] Both field borders, icons and the range outline stay painted", async () => {
-    await withVariantInPalette(
-      "dark",
-      "default-date",
-      expectFieldsAndRangePainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab into both fields
-   * of the default-date range picker and open the end calendar from its
-   * toggle with Enter.
-   * Expected: both fields and the focused range end show a focus ring.
-   */
-  test("[DR-W02] Keyboard focus on both fields and a range date stays painted", async () => {
-    await withVariantInPalette(
-      "dark",
-      "default-date",
-      expectFieldAndDateFocusPainted,
-      fixedClock,
-    );
-  });
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab to each toggle
-   * of the default range picker, open the end calendar with Enter and
-   * Shift+Tab to each navigation button.
-   * Expected: both toggles and each navigation button show a focus ring on
-   * all four sides.
-   */
-  test(
-    "[DR-W02] Keyboard focus on both toggles and the navigation buttons stays painted",
-    { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
-    async () => {
+    /**
+     * Scenario: with the installed contrast palette, Tab into both
+     * fields of the default-date range picker and open the end calendar from
+     * its toggle with Enter.
+     * Expected: both fields and the focused range end show a focus ring.
+     */
+    test("[DR-W02] Keyboard focus on both fields and a range date stays painted", async () => {
       await withVariantInPalette(
-        "dark",
-        "default",
-        expectIconButtonFocusPainted,
+        palette,
+        "default-date",
+        expectFieldAndDateFocusPainted,
         fixedClock,
       );
-    },
-  );
-});
+    });
+
+    /**
+     * Scenario: with the installed contrast palette, Tab to each toggle
+     * of the default range picker, open the end calendar with Enter and
+     * Shift+Tab to each navigation button.
+     * Expected: both toggles and each navigation button show a focus ring on
+     * all four sides.
+     */
+    test(
+      "[DR-W02] Keyboard focus on both toggles and the navigation buttons stays painted",
+      { tags: ["DP-ICON-FOCUS-CLIPPED-FORCED-COLORS"] },
+      async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectIconButtonFocusPainted,
+          fixedClock,
+        );
+      },
+    );
+  });
+}

@@ -25,102 +25,54 @@ async function expectPaletteKeepsSelectorVisible(palette, variant, { boxed }) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[LN-W01] The button and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("light", "default", {
-          boxed: true,
-        });
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[LN-W01] The button and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsSelectorVisible(palette, "default", {
+            boxed: true,
+          });
+        },
+      );
+    });
 
-  describe("three-or-more variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("light", "three-or-more", {
-          boxed: true,
-        });
-      },
-    );
-  });
+    describe("three-or-more variant", () => {
+      test(
+        "[LN-W01] The button, links and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsSelectorVisible(palette, "three-or-more", {
+            boxed: true,
+          });
+        },
+      );
+    });
 
-  describe("unstyled variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("light", "unstyled", {
-          boxed: false,
-        });
-      },
-    );
-  });
+    describe("unstyled variant", () => {
+      test(
+        "[LN-W01] The button, links and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsSelectorVisible(palette, "unstyled", {
+            boxed: false,
+          });
+        },
+      );
+    });
 
-  describe("in-header variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("light", "in-header", {
-          boxed: true,
-        });
-      },
-    );
+    describe("in-header variant", () => {
+      test(
+        "[LN-W01] The button, links and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsSelectorVisible(palette, "in-header", {
+            boxed: true,
+          });
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[LN-W01] The button and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("dark", "default", {
-          boxed: true,
-        });
-      },
-    );
-  });
-
-  describe("three-or-more variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("dark", "three-or-more", {
-          boxed: true,
-        });
-      },
-    );
-  });
-
-  describe("unstyled variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("dark", "unstyled", {
-          boxed: false,
-        });
-      },
-    );
-  });
-
-  describe("in-header variant", () => {
-    test(
-      "[LN-W01] The button, links and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsSelectorVisible("dark", "in-header", {
-          boxed: true,
-        });
-      },
-    );
-  });
-});
+}

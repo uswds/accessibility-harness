@@ -44,58 +44,33 @@ async function expectPaletteKeepsIcon(palette) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("error variant", () => {
-    test(
-      "[AL-W01] Text, the link underline and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTextAndFocus("light");
-      },
-    );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("error variant", () => {
+      test(
+        "[AL-W01] Text, the link underline and keyboard focus stay visible",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsTextAndFocus(palette);
+        },
+      );
 
-    /**
-     * Scenario: the error alert in an installed light palette, where the
-     * forced background behind the icon turns white.
-     * Expected: the icon is still painted at 3:1 or more.
-     */
-    test(
-      "[AL-W02] The type icon stays visible",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["AL-ICON-FORCED-COLORS"],
-      },
-      async () => {
-        await expectPaletteKeepsIcon("light");
-      },
-    );
+      /**
+       * Scenario: the error alert in an installed palette, where the
+       * forced background behind the icon turns white in the light palette
+       * and black in the dark one.
+       * Expected: the icon is still painted at 3:1 or more.
+       */
+      test(
+        "[AL-W02] The type icon stays visible",
+        {
+          timeout: installedPaletteTimeout,
+          tags: ["AL-ICON-FORCED-COLORS"],
+        },
+        async () => {
+          await expectPaletteKeepsIcon(palette);
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("error variant", () => {
-    test(
-      "[AL-W01] Text, the link underline and keyboard focus stay visible",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsTextAndFocus("dark");
-      },
-    );
-
-    /**
-     * Scenario: the error alert in an installed dark palette, where the
-     * forced background behind the icon turns black.
-     * Expected: the icon is still painted at 3:1 or more.
-     */
-    test(
-      "[AL-W02] The type icon stays visible",
-      {
-        timeout: installedPaletteTimeout,
-        tags: ["AL-ICON-FORCED-COLORS"],
-      },
-      async () => {
-        await expectPaletteKeepsIcon("dark");
-      },
-    );
-  });
-});
+}
