@@ -80,15 +80,17 @@ jobs:
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `engine` | `node_modules/@uswds/accessibility-harness` | Where the engine is in the checkout |
+| `working_directory` | `.` | The project's directory in the checkout, holding its `package.json`, lockfile, `.nvmrc` and Vitest configurations; set it when the harness project lives beside other code, with dependencies of its own |
+| `engine` | `node_modules/@uswds/accessibility-harness` | Where the engine is, relative to the project's directory |
 | `setup` | none | A command run on every test machine after `npm ci`, to prepare the system under test |
 | `build` | none | A command run once, before any lane, that builds the assets every machine serves |
-| `assets_artifact`, `assets_directory` | none, `dist/` | The artifact the build keeps and every test machine unpacks into the directory, which the adapter's `assets` must serve |
+| `assets_artifact`, `assets_directory` | none, `dist/` | The artifact the build keeps and every test machine unpacks into the directory, relative to the checkout, which the adapter's `assets` must serve |
 | `acr_prefix` | none | The start of each OpenACR draft's file name, before the component |
 | `run_known_bugs`, `test_pattern`, `components` | off, all, all | A run with known bugs switched on, a focused test-name pattern, and a comma-separated list of components |
 
 - **Same release twice:** use the same release in `uses:` and in `package.json`, and bump both together. The workflow's Aloud pin and container image belong to the engine of that release.
 - **Forks:** the repository condition keeps the lanes from running in a fork of the project. It does not stop a pull request from a fork, because such a pull request's `github.repository` is the project's, so do not call the lanes on `pull_request` events from forks.
+- **Conventions:** the `conventions` job runs the engine's traceability test (`harness/conventions`) on the project's suites, the same rules the harness holds its own suites to: titles, check IDs, doc comments, known-issue tags, `requirements.csv` rows and README tables.
 - **The gate:** the lanes end in `accessibility-gate`, which passes only when every job passed or was a lane with no components. Require it, or a gate of your own that needs it.
 
 ## Cost
