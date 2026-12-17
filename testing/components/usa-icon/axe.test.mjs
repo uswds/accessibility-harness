@@ -2,19 +2,14 @@ import { describe } from "vitest";
 import { test } from "#components/usa-icon/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 
-describe("default variant", () => {
-  test("[IC-A01] Axe reports no violations", async ({ page, openIcon }) => {
-    await openIcon("default");
-    await expectNoAxeViolations(page);
+for (const variant of ["default", "sizes"]) {
+  describe(`${variant} variant`, () => {
+    test("[IC-A01] Axe reports no violations", async ({ page, openIcon }) => {
+      await openIcon(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("sizes variant", () => {
-  test("[IC-A01] Axe reports no violations", async ({ page, openIcon }) => {
-    await openIcon("sizes");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer standalone example", () => {
   test("[IC-A01] Axe reports no violations", async ({ page, openIcon }) => {

@@ -205,48 +205,50 @@ async function expectTypingKeepsContext(page) {
   expect(await field.inputValue(), "Sign-up field value").toBe(validEmail);
 }
 
-describe("default variant", () => {
-  test("[FT-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[FT-K01] Tab reaches every control in order and then leaves", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[FT-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[FT-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[FT-K03] Enter activates each focused link once", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectEnterActivates(page, "default");
-  });
+    test("[FT-K03] Enter activates each focused link once", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectEnterActivates(page, shownVariant);
+    });
 
-  test("[FT-K08] Return to top moves focus to the main content, where Tab continues", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectReturnToTop(page);
-  });
+    test("[FT-K08] Return to top moves focus to the main content, where Tab continues", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(shownVariant);
+      await expectReturnToTop(page);
+    });
 
-  test("[FT-K06] Focusing each control leaves the page context unchanged", async ({
-    page,
-    openFooter,
-  }) => {
-    await observeWindowRequests(page);
-    await openFooter("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[FT-K06] Focusing each control leaves the page context unchanged", async ({
+      page,
+      openFooter,
+    }) => {
+      await observeWindowRequests(page);
+      await openFooter(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
+}
 
 describe("big variant", () => {
   test("[FT-K01] Tab reaches every control in order and then leaves", async ({
@@ -322,48 +324,5 @@ describe("big variant", () => {
     await observeWindowRequests(page);
     await openFooter("big");
     await expectTypingKeepsContext(page);
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectTabOrder(page, "slim");
-  });
-
-  test("[FT-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectReverseTabOrder(page, "slim");
-  });
-
-  test("[FT-K03] Enter activates each focused link once", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectEnterActivates(page, "slim");
-  });
-
-  test("[FT-K08] Return to top moves focus to the main content, where Tab continues", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectReturnToTop(page);
-  });
-
-  test("[FT-K06] Focusing each control leaves the page context unchanged", async ({
-    page,
-    openFooter,
-  }) => {
-    await observeWindowRequests(page);
-    await openFooter("slim");
-    await expectFocusKeepsContext(page, "slim");
   });
 });

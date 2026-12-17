@@ -372,61 +372,59 @@ describe("multiple-logos variant", () => {
   );
 });
 
-describe("multiple-logos-spanish variant", () => {
-  /**
-   * Scenario: at 1280px, where the required links take four columns, Tab
-   * through every logo and link comparing screenshots before and after
-   * each Tab.
-   * Expected: every logo and link paints its focus ring color on all four
-   * sides, including the links at the top of the third and fourth columns.
-   */
-  test(
-    "[ID-V01] Keyboard focus paints a ring on every logo and link at 1280px",
-    { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("multiple-logos-spanish");
-      await expectFocusPaintedOnEveryLink(page, "multiple-logos-spanish", [
-        wideViewport,
-      ]);
-    },
-  );
+for (const shownVariant of ["multiple-logos-spanish", "taxpayer-disclaimer"]) {
+  describe(`${shownVariant} variant`, () => {
+    /**
+     * Scenario: at 1280px, where the required links take four columns, Tab
+     * through every logo and link comparing screenshots before and after
+     * each Tab.
+     * Expected: every logo and link paints its focus ring color on all four
+     * sides, including the links at the top of the third and fourth columns.
+     */
+    test(
+      "[ID-V01] Keyboard focus paints a ring on every logo and link at 1280px",
+      { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
+      async ({ page, openIdentifier }) => {
+        await openIdentifier(shownVariant);
+        await expectFocusPaintedOnEveryLink(page, shownVariant, [wideViewport]);
+      },
+    );
 
-  /**
-   * Scenario: at 640px, where the required links take two columns, Tab
-   * through every logo and link comparing screenshots before and after
-   * each Tab.
-   * Expected: every logo and link paints its focus ring color on all four
-   * sides, including the links on either side of the column break.
-   */
-  test(
-    "[ID-V01] Keyboard focus paints a ring on every logo and link at 640px",
-    { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("multiple-logos-spanish");
-      await expectFocusPaintedOnEveryLink(page, "multiple-logos-spanish", [
-        tabletViewport,
-      ]);
-    },
-  );
+    /**
+     * Scenario: at 640px, where the required links take two columns, Tab
+     * through every logo and link comparing screenshots before and after
+     * each Tab.
+     * Expected: every logo and link paints its focus ring color on all four
+     * sides, including the links on either side of the column break.
+     */
+    test(
+      "[ID-V01] Keyboard focus paints a ring on every logo and link at 640px",
+      { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
+      async ({ page, openIdentifier }) => {
+        await openIdentifier(shownVariant);
+        await expectFocusPaintedOnEveryLink(page, shownVariant, [
+          tabletViewport,
+        ]);
+      },
+    );
 
-  test("[ID-V01] Keyboard focus paints a ring on every logo and link at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectFocusPaintedOnEveryLink(page, "multiple-logos-spanish", [
-      narrowViewport,
-    ]);
+    test("[ID-V01] Keyboard focus paints a ring on every logo and link at 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectFocusPaintedOnEveryLink(page, shownVariant, [narrowViewport]);
+    });
+
+    test("[ID-V04] Visited links keep at least 4.5:1 text contrast", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectVisitedLinkContrast(page);
+    });
   });
-
-  test("[ID-V04] Visited links keep at least 4.5:1 text contrast", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectVisitedLinkContrast(page);
-  });
-});
+}
 
 describe("no-logos variant", () => {
   /**
@@ -529,62 +527,6 @@ describe("no-logos-spanish variant", () => {
   }) => {
     await openIdentifier("no-logos-spanish");
     await expectFocusRingContrastOnEveryLink(page, "no-logos-spanish");
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  /**
-   * Scenario: at 1280px, where the required links take four columns, Tab
-   * through every logo and link comparing screenshots before and after
-   * each Tab.
-   * Expected: every logo and link paints its focus ring color on all four
-   * sides, including the links at the top of the third and fourth columns.
-   */
-  test(
-    "[ID-V01] Keyboard focus paints a ring on every logo and link at 1280px",
-    { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("taxpayer-disclaimer");
-      await expectFocusPaintedOnEveryLink(page, "taxpayer-disclaimer", [
-        wideViewport,
-      ]);
-    },
-  );
-
-  /**
-   * Scenario: at 640px, where the required links take two columns, Tab
-   * through every logo and link comparing screenshots before and after
-   * each Tab.
-   * Expected: every logo and link paints its focus ring color on all four
-   * sides, including the links on either side of the column break.
-   */
-  test(
-    "[ID-V01] Keyboard focus paints a ring on every logo and link at 640px",
-    { tags: ["ID-WEBKIT-COLUMN-FOCUS-RING"] },
-    async ({ page, openIdentifier }) => {
-      await openIdentifier("taxpayer-disclaimer");
-      await expectFocusPaintedOnEveryLink(page, "taxpayer-disclaimer", [
-        tabletViewport,
-      ]);
-    },
-  );
-
-  test("[ID-V01] Keyboard focus paints a ring on every logo and link at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectFocusPaintedOnEveryLink(page, "taxpayer-disclaimer", [
-      narrowViewport,
-    ]);
-  });
-
-  test("[ID-V04] Visited links keep at least 4.5:1 text contrast", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectVisitedLinkContrast(page);
   });
 });
 

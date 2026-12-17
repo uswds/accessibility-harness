@@ -67,35 +67,21 @@ async function expectUnavailableTapsDoNothing(page) {
   expect(await clicks(page), "Clicks after tapping each control").toEqual([]);
 }
 
-describe("default variant", () => {
-  test("[BG-T01] A single-finger tap activates each enabled control once", async () => {
-    await withDevicePage("default", expectEachTapActivatesOnce);
+for (const variant of ["default", "segmented", "text-wrapping", "nested"]) {
+  describe(`${variant} variant`, () => {
+    test("[BG-T01] A single-finger tap activates each enabled control once", async () => {
+      await withDevicePage(variant, expectEachTapActivatesOnce);
+    });
   });
-});
+}
 
-describe("segmented variant", () => {
-  test("[BG-T01] A single-finger tap activates each enabled control once", async () => {
-    await withDevicePage("segmented", expectEachTapActivatesOnce);
+for (const variant of ["disabled", "segmented-disabled"]) {
+  describe(`${variant} configuration`, () => {
+    test("[BG-T01] A tap on an unavailable button sends no click", async () => {
+      await withDevicePage(variant, expectUnavailableTapsDoNothing);
+    });
   });
-});
-
-describe("text-wrapping variant", () => {
-  test("[BG-T01] A single-finger tap activates each enabled control once", async () => {
-    await withDevicePage("text-wrapping", expectEachTapActivatesOnce);
-  });
-});
-
-describe("nested variant", () => {
-  test("[BG-T01] A single-finger tap activates each enabled control once", async () => {
-    await withDevicePage("nested", expectEachTapActivatesOnce);
-  });
-});
-
-describe("disabled configuration", () => {
-  test("[BG-T01] A tap on an unavailable button sends no click", async () => {
-    await withDevicePage("disabled", expectUnavailableTapsDoNothing);
-  });
-});
+}
 
 describe("aria-disabled configuration", () => {
   /**
@@ -109,10 +95,4 @@ describe("aria-disabled configuration", () => {
       await withDevicePage("aria-disabled", expectUnavailableTapsDoNothing);
     },
   );
-});
-
-describe("segmented-disabled configuration", () => {
-  test("[BG-T01] A tap on an unavailable button sends no click", async () => {
-    await withDevicePage("segmented-disabled", expectUnavailableTapsDoNothing);
-  });
 });

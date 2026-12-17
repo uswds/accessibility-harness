@@ -202,71 +202,73 @@ async function expectCopyInItsLanguage(page, variant) {
   });
 }
 
-describe("default variant", () => {
-  test("[BN-S01] The banner is a region named by its label", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectRegionNamedByLabel(page, copy["default"].label);
-  });
+for (const shownVariant of ["default", "mil"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BN-S01] The banner is a region named by its label", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectRegionNamedByLabel(page, copy[shownVariant].label);
+    });
 
-  test("[BN-S02] The button is named by the action text it shows", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectButtonNamedByAction(page, copy["default"].action);
-  });
+    test("[BN-S02] The button is named by the action text it shows", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectButtonNamedByAction(page, copy[shownVariant].action);
+    });
 
-  test("[BN-S03] The button is collapsed with its guidance hidden on load", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectCollapsedOnLoad(page, copy["default"].action);
-  });
+    test("[BN-S03] The button is collapsed with its guidance hidden on load", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectCollapsedOnLoad(page, copy[shownVariant].action);
+    });
 
-  test("[BN-S04] The button controls the guidance that follows its header", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectButtonControlsItsGuidance(page);
-  });
+    test("[BN-S04] The button controls the guidance that follows its header", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectButtonControlsItsGuidance(page);
+    });
 
-  test("[BN-S05] The exposed expanded state follows each click", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectStateFollowsClicks(page, copy["default"].action);
-  });
+    test("[BN-S05] The exposed expanded state follows each click", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectStateFollowsClicks(page, copy[shownVariant].action);
+    });
 
-  test("[BN-S06] Decorative images are hidden and the lock icon is a named image", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectOnlyLockExposed(page);
-  });
+    test("[BN-S06] Decorative images are hidden and the lock icon is a named image", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectOnlyLockExposed(page);
+    });
 
-  test("[BN-S07] The lock icon's name resolves to the language it is written in", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectLockNameInItsLanguage(page);
-  });
+    test("[BN-S07] The lock icon's name resolves to the language it is written in", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectLockNameInItsLanguage(page);
+    });
 
-  test("[BN-S08] The banner's copy resolves to the language it is written in", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectCopyInItsLanguage(page, "default");
+    test("[BN-S08] The banner's copy resolves to the language it is written in", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(shownVariant);
+      await expectCopyInItsLanguage(page, shownVariant);
+    });
   });
-});
+}
 
 describe("default-spanish variant", () => {
   test("[BN-S01] The banner is a region named by its label", async ({
@@ -338,72 +340,6 @@ describe("default-spanish variant", () => {
   }) => {
     await openBanner("default-spanish");
     await expectCopyInItsLanguage(page, "default-spanish");
-  });
-});
-
-describe("mil variant", () => {
-  test("[BN-S01] The banner is a region named by its label", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectRegionNamedByLabel(page, copy["mil"].label);
-  });
-
-  test("[BN-S02] The button is named by the action text it shows", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectButtonNamedByAction(page, copy["mil"].action);
-  });
-
-  test("[BN-S03] The button is collapsed with its guidance hidden on load", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectCollapsedOnLoad(page, copy["mil"].action);
-  });
-
-  test("[BN-S04] The button controls the guidance that follows its header", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectButtonControlsItsGuidance(page);
-  });
-
-  test("[BN-S05] The exposed expanded state follows each click", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectStateFollowsClicks(page, copy["mil"].action);
-  });
-
-  test("[BN-S06] Decorative images are hidden and the lock icon is a named image", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectOnlyLockExposed(page);
-  });
-
-  test("[BN-S07] The lock icon's name resolves to the language it is written in", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectLockNameInItsLanguage(page);
-  });
-
-  test("[BN-S08] The banner's copy resolves to the language it is written in", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectCopyInItsLanguage(page, "mil");
   });
 });
 

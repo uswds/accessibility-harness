@@ -71,32 +71,22 @@ async function expectNoMotion(page, openRadio, variant) {
   expect(await motionProblemsThroughStates(page)).toEqual([]);
 }
 
-describe("default variant", () => {
-  test("[RB-V11] No state runs an animation or long transition", async ({
-    page,
-    openRadio,
-  }) => {
-    await expectNoMotion(page, openRadio, "default");
+for (const shownVariant of [
+  "default",
+  "tile",
+  "disabled",
+  "aria-disabled",
+  "unselected",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[RB-V11] No state runs an animation or long transition", async ({
+      page,
+      openRadio,
+    }) => {
+      await expectNoMotion(page, openRadio, shownVariant);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-V11] No state runs an animation or long transition", async ({
-    page,
-    openRadio,
-  }) => {
-    await expectNoMotion(page, openRadio, "tile");
-  });
-});
-
-describe("disabled variant", () => {
-  test("[RB-V11] No state runs an animation or long transition", async ({
-    page,
-    openRadio,
-  }) => {
-    await expectNoMotion(page, openRadio, "disabled");
-  });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[RB-V11] No state runs an animation or long transition", async ({
@@ -107,30 +97,12 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[RB-V11] No state runs an animation or long transition", async ({
-    page,
-    openRadio,
-  }) => {
-    await expectNoMotion(page, openRadio, "aria-disabled");
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[RB-V11] No state runs an animation or long transition", async ({
     page,
     openRadio,
   }) => {
     await expectNoMotion(page, openRadio, "aria-disabled-tile");
-  });
-});
-
-describe("unselected variant", () => {
-  test("[RB-V11] No state runs an animation or long transition", async ({
-    page,
-    openRadio,
-  }) => {
-    await expectNoMotion(page, openRadio, "unselected");
   });
 });
 

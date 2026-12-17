@@ -11,15 +11,17 @@ const server = useFixtureServer(startFixtureServer);
 const expectValidTemplate = async (name) =>
   expectValidMarkup(await rawMarkupFor(name), name);
 
-describe("default variant", () => {
-  test("[TP-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("default");
-  });
+for (const variant of ["default", "disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[TP-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidTemplate(variant);
+    });
 
-  test("[TP-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[TP-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
 describe("default value variant", () => {
   test("[TP-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
@@ -28,26 +30,6 @@ describe("default value variant", () => {
 
   test("[TP-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "default-value");
-  });
-});
-
-describe("disabled variant", () => {
-  test("[TP-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("disabled");
-  });
-
-  test("[TP-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TP-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("aria-disabled");
-  });
-
-  test("[TP-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
   });
 });
 

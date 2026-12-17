@@ -10,105 +10,28 @@ const server = useFixtureServer(startFixtureServer);
 
 // Each story is checked twice: the original Twig string before any DOM parser
 // can repair it, then the HTTP response the browser tests load.
-describe("default variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "emergency",
+  "error",
+  "info",
+  "no-header",
+  "no-icon",
+  "slim",
+  "success",
+  "warning",
+  "test",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("emergency variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("emergency"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "emergency");
-  });
-});
-
-describe("error variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("error"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "error");
-  });
-});
-
-describe("info variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("info"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "info");
-  });
-});
-
-describe("no-header variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("no-header"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "no-header");
-  });
-});
-
-describe("no-icon variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("no-icon"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "no-icon");
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("slim"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "slim");
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("success"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "success");
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("warning"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "warning");
-  });
-});
-
-describe("test variant", () => {
-  test("[AL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("test"));
-  });
-
-  test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "test");
-  });
-});
+}
 
 describe("consumer form example", () => {
   test("[AL-M01] The rendered response has valid structure and unique IDs", async () => {

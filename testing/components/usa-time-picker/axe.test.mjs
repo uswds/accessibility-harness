@@ -48,25 +48,17 @@ describe("default value variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[TP-A01] Axe reports no violations", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[TP-A01] Axe reports no violations", async ({
+      page,
+      openTimePicker,
+    }) => {
+      await openTimePicker(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[TP-A01] Axe reports no violations", async ({
-    page,
-    openTimePicker,
-  }) => {
-    await openTimePicker("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("limits configuration", () => {
   test("[TP-A01] Axe reports no violations with the list open", async ({

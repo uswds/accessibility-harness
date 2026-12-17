@@ -23,35 +23,15 @@ async function expectFocusedBelowStickyHeader(page) {
   await expectClearOfStickyHeader(submit(page));
 }
 
-describe("default variant", () => {
-  test("[SR-V10] The focused field and button stay visible below the sticky header", async ({
-    page,
-    openSearch,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openSearch("default", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page);
+for (const variant of ["default", "big", "small"]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-V10] The focused field and button stay visible below the sticky header", async ({
+      page,
+      openSearch,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openSearch(variant, { layout: "sticky" });
+      await expectFocusedBelowStickyHeader(page);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-V10] The focused field and button stay visible below the sticky header", async ({
-    page,
-    openSearch,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openSearch("big", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page);
-  });
-});
-
-describe("small variant", () => {
-  test("[SR-V10] The focused field and button stay visible below the sticky header", async ({
-    page,
-    openSearch,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openSearch("small", { layout: "sticky" });
-    await expectFocusedBelowStickyHeader(page);
-  });
-});
+}

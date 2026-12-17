@@ -69,89 +69,49 @@ async function expectEachCheckboxOperableWhileLabelsFit(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[CB-R01] Labels fit and checkboxes work at 320px", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("default");
-    await expectCheckboxLabelsFit(page);
-    await expectEachCheckboxOperableWhileLabelsFit(page);
-  });
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-R01] Labels fit and checkboxes work at 320px", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openCheckbox(variant);
+      await expectCheckboxLabelsFit(page);
+      await expectEachCheckboxOperableWhileLabelsFit(page);
+    });
 
-  test("[CB-R02] Text spacing preserves labels, descriptions and keyboard operation", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("default");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectCheckboxLabelsFit(page);
-    await page.locator("#before-checkbox").focus();
-    await page.keyboard.press("Tab");
-    await expectFocused(page, firstInput(page));
-    await page.keyboard.press("Space");
-    expect(await firstInput(page).isChecked()).toBe(false);
-    await expectCheckboxLabelsFit(page);
-  });
+    test("[CB-R02] Text spacing preserves labels, descriptions and keyboard operation", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openCheckbox(variant);
+      await page.addStyleTag({ content: textSpacingCss() });
+      await expectCheckboxLabelsFit(page);
+      await page.locator("#before-checkbox").focus();
+      await page.keyboard.press("Tab");
+      await expectFocused(page, firstInput(page));
+      await page.keyboard.press("Space");
+      expect(await firstInput(page).isChecked()).toBe(false);
+      await expectCheckboxLabelsFit(page);
+    });
 
-  test("[CB-R03] A long label wraps without clipping or covering another checkbox", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("default");
-    await firstLabel(page).evaluate((element, text) => {
-      element.firstChild.textContent = text;
-    }, longLabel);
-    await expectCheckboxLabelsFit(page);
-    await firstLabel(page).click();
-    expect(await firstInput(page).isChecked()).toBe(false);
+    test("[CB-R03] A long label wraps without clipping or covering another checkbox", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openCheckbox(variant);
+      await firstLabel(page).evaluate((element, text) => {
+        element.firstChild.textContent = text;
+      }, longLabel);
+      await expectCheckboxLabelsFit(page);
+      await firstLabel(page).click();
+      expect(await firstInput(page).isChecked()).toBe(false);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-R01] Labels fit and checkboxes work at 320px", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("tile");
-    await expectCheckboxLabelsFit(page);
-    await expectEachCheckboxOperableWhileLabelsFit(page);
-  });
-
-  test("[CB-R02] Text spacing preserves labels, descriptions and keyboard operation", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("tile");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectCheckboxLabelsFit(page);
-    await page.locator("#before-checkbox").focus();
-    await page.keyboard.press("Tab");
-    await expectFocused(page, firstInput(page));
-    await page.keyboard.press("Space");
-    expect(await firstInput(page).isChecked()).toBe(false);
-    await expectCheckboxLabelsFit(page);
-  });
-
-  test("[CB-R03] A long label wraps without clipping or covering another checkbox", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openCheckbox("tile");
-    await firstLabel(page).evaluate((element, text) => {
-      element.firstChild.textContent = text;
-    }, longLabel);
-    await expectCheckboxLabelsFit(page);
-    await firstLabel(page).click();
-    expect(await firstInput(page).isChecked()).toBe(false);
-  });
-});
+}
 
 describe("multi-column test pattern", () => {
   test("[CB-R04] Grid labels fit in four columns without overlapping at 1280px", async ({

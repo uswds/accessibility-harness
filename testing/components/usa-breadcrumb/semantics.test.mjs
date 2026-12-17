@@ -93,41 +93,25 @@ async function expectCurrentPageExposed(page) {
   ).toBe(0);
 }
 
-describe("default variant", () => {
-  test("[BC-S01] The navigation landmark holds the trail as an ordered list at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectTrailTree(page, "default");
-  });
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BC-S01] The navigation landmark holds the trail as an ordered list at 1280px and 320px", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(shownVariant);
+      await expectTrailTree(page, shownVariant);
+    });
 
-  test("[BC-S02] Only the current page item is exposed with aria-current", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectCurrentPageExposed(page);
+    test("[BC-S02] Only the current page item is exposed with aria-current", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(shownVariant);
+      await expectCurrentPageExposed(page);
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-S01] The navigation landmark holds the trail as an ordered list at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectTrailTree(page, "truncate");
-  });
-
-  test("[BC-S02] Only the current page item is exposed with aria-current", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectCurrentPageExposed(page);
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-S01] The navigation landmark holds the trail as an ordered list at 1280px and 320px", async ({

@@ -57,74 +57,22 @@ async function expectTextSpacingFits(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[CD-R01] Long titles and text fit inside each card at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectLongCardsFit(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-R01] Long titles and text fit inside each card at 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectLongCardsFit(page, shownVariant);
+    });
 
-  test("[CD-R02] Text spacing keeps every card readable at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectTextSpacingFits(page, "default");
+    test("[CD-R02] Text spacing keeps every card readable at 1280px and 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-R01] Long titles and text fit inside each card at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectLongCardsFit(page, "flag");
-  });
-
-  test("[CD-R02] Text spacing keeps every card readable at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectTextSpacingFits(page, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-R01] Long titles and text fit inside each card at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectLongCardsFit(page, "media");
-  });
-
-  test("[CD-R02] Text spacing keeps every card readable at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectTextSpacingFits(page, "media");
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-R01] Long titles and text fit inside each card at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectLongCardsFit(page, "test");
-  });
-
-  test("[CD-R02] Text spacing keeps every card readable at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectTextSpacingFits(page, "test");
-  });
-});
+}

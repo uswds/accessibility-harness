@@ -26,25 +26,17 @@ async function expectIconsSilent(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[BC-S03] The icons add no text to the accessibility tree at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await expectIconsSilent(page, "default");
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BC-S03] The icons add no text to the accessibility tree at 1280px and 320px", async ({
+      page,
+      openBreadcrumb,
+    }) => {
+      await openBreadcrumb(shownVariant);
+      await expectIconsSilent(page, shownVariant);
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-S03] The icons add no text to the accessibility tree at 1280px and 320px", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await expectIconsSilent(page, "truncate");
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-S03] The icons add no text to the accessibility tree at 1280px and 320px", async ({

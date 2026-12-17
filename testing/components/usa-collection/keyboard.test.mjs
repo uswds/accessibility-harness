@@ -59,40 +59,42 @@ async function expectFocusKeepsContext(page, variant) {
   await expectNoContextChange(page, () => walkLinks(page, variant));
 }
 
-describe("default variant", () => {
-  test("[CL-K01] Tab reaches every title link in order and then leaves", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "only-headers"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CL-K01] Tab reaches every title link in order and then leaves", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[CL-K02] Shift+Tab reaches every title link in reverse order and then leaves", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[CL-K02] Shift+Tab reaches every title link in reverse order and then leaves", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[CL-K03] Enter activates each focused title link once", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectEnterActivates(page, "default");
-  });
+    test("[CL-K03] Enter activates each focused title link once", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectEnterActivates(page, shownVariant);
+    });
 
-  test("[CL-K04] Focusing each title link leaves the page context unchanged", async ({
-    page,
-    openCollection,
-  }) => {
-    await observeWindowRequests(page);
-    await openCollection("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[CL-K04] Focusing each title link leaves the page context unchanged", async ({
+      page,
+      openCollection,
+    }) => {
+      await observeWindowRequests(page);
+      await openCollection(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
+}
 
 describe("fancy-date variant", () => {
   test("[CL-K01] Tab reaches every title link in order and then leaves", async ({
@@ -119,40 +121,5 @@ describe("media variant", () => {
   }) => {
     await openCollection("media");
     await expectReverseTabOrder(page, "media");
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-K01] Tab reaches every title link in order and then leaves", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectTabOrder(page, "only-headers");
-  });
-
-  test("[CL-K02] Shift+Tab reaches every title link in reverse order and then leaves", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectReverseTabOrder(page, "only-headers");
-  });
-
-  test("[CL-K03] Enter activates each focused title link once", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectEnterActivates(page, "only-headers");
-  });
-
-  test("[CL-K04] Focusing each title link leaves the page context unchanged", async ({
-    page,
-    openCollection,
-  }) => {
-    await observeWindowRequests(page);
-    await openCollection("only-headers");
-    await expectFocusKeepsContext(page, "only-headers");
   });
 });

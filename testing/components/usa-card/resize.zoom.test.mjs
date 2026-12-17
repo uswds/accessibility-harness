@@ -69,58 +69,18 @@ async function expectCardsUsable(page, variant, { oneColumn = false } = {}) {
 const expectCardsUsableInOneColumn = (page, variant) =>
   expectCardsUsable(page, variant, { oneColumn: true });
 
-describe("default variant", () => {
-  test("[CD-Z01] Cards fit and keyboard use works from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, (page) =>
-      expectCardsUsable(page, "default"),
-    );
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-Z01] Cards fit and keyboard use works from 125% to 200% zoom", async () => {
+      await atEachZoom(shownVariant, resizeFactors, (page) =>
+        expectCardsUsable(page, shownVariant),
+      );
+    });
 
-  test("[CD-Z02] Cards fit in one column and keyboard use works at 400% zoom", async () => {
-    await atEachZoom("default", [4], (page) =>
-      expectCardsUsableInOneColumn(page, "default"),
-    );
+    test("[CD-Z02] Cards fit in one column and keyboard use works at 400% zoom", async () => {
+      await atEachZoom(shownVariant, [4], (page) =>
+        expectCardsUsableInOneColumn(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-Z01] Cards fit and keyboard use works from 125% to 200% zoom", async () => {
-    await atEachZoom("flag", resizeFactors, (page) =>
-      expectCardsUsable(page, "flag"),
-    );
-  });
-
-  test("[CD-Z02] Cards fit in one column and keyboard use works at 400% zoom", async () => {
-    await atEachZoom("flag", [4], (page) =>
-      expectCardsUsableInOneColumn(page, "flag"),
-    );
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-Z01] Cards fit and keyboard use works from 125% to 200% zoom", async () => {
-    await atEachZoom("media", resizeFactors, (page) =>
-      expectCardsUsable(page, "media"),
-    );
-  });
-
-  test("[CD-Z02] Cards fit in one column and keyboard use works at 400% zoom", async () => {
-    await atEachZoom("media", [4], (page) =>
-      expectCardsUsableInOneColumn(page, "media"),
-    );
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-Z01] Cards fit and keyboard use works from 125% to 200% zoom", async () => {
-    await atEachZoom("test", resizeFactors, (page) =>
-      expectCardsUsable(page, "test"),
-    );
-  });
-
-  test("[CD-Z02] Cards fit in one column and keyboard use works at 400% zoom", async () => {
-    await atEachZoom("test", [4], (page) =>
-      expectCardsUsableInOneColumn(page, "test"),
-    );
-  });
-});
+}

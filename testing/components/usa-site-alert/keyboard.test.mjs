@@ -59,122 +59,57 @@ async function expectFocusKeepsContext(page, variant) {
   await expectNoContextChange(page, () => walkLinks(page, variant));
 }
 
-describe("default variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "emergency-list"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-K01] Tab reaches every link in order and then leaves", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[SA-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[SA-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[SA-K03] Enter activates each focused link once", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectEnterActivates(page, "default");
-  });
+    test("[SA-K03] Enter activates each focused link once", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectEnterActivates(page, shownVariant);
+    });
 
-  test("[SA-K04] Focusing each link leaves the page context unchanged", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await observeWindowRequests(page);
-    await openSiteAlert("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[SA-K04] Focusing each link leaves the page context unchanged", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await observeWindowRequests(page);
+      await openSiteAlert(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
+}
 
-describe("info variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectTabOrder(page, "info");
+for (const shownVariant of [
+  "info",
+  "emergency",
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-K01] Tab reaches every link in order and then leaves", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
   });
-});
-
-describe("emergency variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectTabOrder(page, "emergency");
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectTabOrder(page, "emergency-list");
-  });
-
-  test("[SA-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectReverseTabOrder(page, "emergency-list");
-  });
-
-  test("[SA-K03] Enter activates each focused link once", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectEnterActivates(page, "emergency-list");
-  });
-
-  test("[SA-K04] Focusing each link leaves the page context unchanged", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await observeWindowRequests(page);
-    await openSiteAlert("emergency-list");
-    await expectFocusKeepsContext(page, "emergency-list");
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectTabOrder(page, "emergency-no-header");
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectTabOrder(page, "emergency-no-icon");
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectTabOrder(page, "emergency-slim");
-  });
-});
+}

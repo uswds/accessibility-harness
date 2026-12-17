@@ -60,45 +60,27 @@ async function expectTextSpacingKeepsRadiosUsable(page) {
   await expectRadioLabelsFit(page);
 }
 
-describe("default variant", () => {
-  test("[RB-R01] Labels fit and arrow selection works at 320px", async ({
-    page,
-    openRadio,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openRadio("default");
-    await expectLongLabelFitsAndArrowSelects(page);
-  });
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test("[RB-R01] Labels fit and arrow selection works at 320px", async ({
+      page,
+      openRadio,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openRadio(variant);
+      await expectLongLabelFitsAndArrowSelects(page);
+    });
 
-  test("[RB-R02] Text spacing preserves labels and keyboard selection", async ({
-    page,
-    openRadio,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openRadio("default");
-    await expectTextSpacingKeepsRadiosUsable(page);
+    test("[RB-R02] Text spacing preserves labels and keyboard selection", async ({
+      page,
+      openRadio,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openRadio(variant);
+      await expectTextSpacingKeepsRadiosUsable(page);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-R01] Labels fit and arrow selection works at 320px", async ({
-    page,
-    openRadio,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openRadio("tile");
-    await expectLongLabelFitsAndArrowSelects(page);
-  });
-
-  test("[RB-R02] Text spacing preserves labels and keyboard selection", async ({
-    page,
-    openRadio,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openRadio("tile");
-    await expectTextSpacingKeepsRadiosUsable(page);
-  });
-});
+}
 
 describe("consumer validation example", () => {
   /**

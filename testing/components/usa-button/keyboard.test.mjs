@@ -118,236 +118,50 @@ async function expectFocusChangesNothing(page) {
   });
 }
 
-describe("default variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
+for (const variant of [
+  "default",
+  "secondary",
+  "accent-cool",
+  "accent-warm",
+  "base",
+  "outline",
+  "outline-inverse",
+  "unstyled",
+  "icon",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectTabOrder(page, [
+        "Default",
+        "Hover",
+        "Active",
+        "Focus",
+        "aria-disabled",
+        "Unstyled button",
+      ]);
+    });
 
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectEnterActivatesEachButton(page);
-  });
+    test("[BT-K02] Enter activates each enabled button once", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectEnterActivatesEachButton(page);
+    });
 
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectSpaceActivatesEachButton(page);
+    test("[BT-K03] Space activates each enabled button once on release", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectSpaceActivatesEachButton(page);
+    });
   });
-});
-
-describe("secondary variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("accent-cool variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-cool");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-cool");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-cool");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("accent-warm variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-warm");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-warm");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-warm");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("base variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("outline variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("outline-inverse variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
+}
 
 describe("big variant", () => {
   test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
@@ -371,72 +185,6 @@ describe("big variant", () => {
     openButton,
   }) => {
     await openButton("big");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectSpaceActivatesEachButton(page);
-  });
-});
-
-describe("icon variant", () => {
-  test("[BT-K01] Tab and Shift+Tab visit focusable buttons in order and leave the demo", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectTabOrder(page, [
-      "Default",
-      "Hover",
-      "Active",
-      "Focus",
-      "aria-disabled",
-      "Unstyled button",
-    ]);
-  });
-
-  test("[BT-K02] Enter activates each enabled button once", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
-    await expectEnterActivatesEachButton(page);
-  });
-
-  test("[BT-K03] Space activates each enabled button once on release", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("icon");
     await expectSpaceActivatesEachButton(page);
   });
 });

@@ -8,35 +8,17 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[CD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "flag", "media"]) {
+  describe(`${variant} variant`, () => {
+    test("[CD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[CD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[CD-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("flag"));
-  });
-
-  test("[CD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("media"));
-  });
-
-  test("[CD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "media");
-  });
-});
+}
 
 /**
  * Scenario: validate the test pattern's raw markup and its rendered page.

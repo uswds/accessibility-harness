@@ -28,35 +28,17 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[FT-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of ["default", "big", "slim"]) {
+  describe(`${variant} variant`, () => {
+    test("[FT-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openFooter,
+    }) => {
+      await openFooter(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[FT-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("slim");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}
 
 describe("consumer sign-up example", () => {
   /**

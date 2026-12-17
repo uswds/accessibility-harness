@@ -160,41 +160,25 @@ async function expectStillFor(page, count) {
   }
 }
 
-describe("default variant", () => {
-  test("[CB-V19] No state declares an animation or transition", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("default");
-    await expectNoMotionInAnyState(page);
-  });
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-V19] No state declares an animation or transition", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectNoMotionInAnyState(page);
+    });
 
-  test("[CB-V19-paint] The example paints identically for one second after a keyboard change", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("default");
-    await expectStillAfterKeyboardChange(page);
+    test("[CB-V19-paint] The example paints identically for one second after a keyboard change", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectStillAfterKeyboardChange(page);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-V19] No state declares an animation or transition", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("tile");
-    await expectNoMotionInAnyState(page);
-  });
-
-  test("[CB-V19-paint] The example paints identically for one second after a keyboard change", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("tile");
-    await expectStillAfterKeyboardChange(page);
-  });
-});
+}
 
 describe("indeterminate variant", () => {
   test("[CB-V19] No state declares an animation or transition", async ({

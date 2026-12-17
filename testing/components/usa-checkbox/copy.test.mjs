@@ -35,56 +35,40 @@ async function expectHistoricalFigureCopy(page) {
   }
 }
 
-describe("default variant", () => {
-  test(
-    "[CB-C01] Every group retains its nonsensory selection instruction",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      await expectSelectionInstructionInEachGroup(page, { groups: 1 });
-    },
-  );
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[CB-C01] Every group retains its nonsensory selection instruction",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openCheckbox }) => {
+        await openCheckbox(variant);
+        await expectSelectionInstructionInEachGroup(page, { groups: 1 });
+      },
+    );
 
-  test(
-    "[CB-C02] The example retains the selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      await expectHistoricalFigureCopy(page);
-    },
-  );
-});
+    test(
+      "[CB-C02] The example retains the selection instruction and historical-figure names",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openCheckbox }) => {
+        await openCheckbox(variant);
+        await expectHistoricalFigureCopy(page);
+      },
+    );
+  });
+}
 
-describe("tile variant", () => {
-  test(
-    "[CB-C01] Every group retains its nonsensory selection instruction",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectSelectionInstructionInEachGroup(page, { groups: 1 });
-    },
-  );
-
-  test(
-    "[CB-C02] The example retains the selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectHistoricalFigureCopy(page);
-    },
-  );
-});
-
-describe("disabled variant", () => {
-  test(
-    "[CB-C01] Every group retains its nonsensory selection instruction",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("disabled");
-      await expectSelectionInstructionInEachGroup(page, { groups: 1 });
-    },
-  );
-});
+for (const variant of ["disabled", "aria-disabled", "indeterminate"]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[CB-C01] Every group retains its nonsensory selection instruction",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openCheckbox }) => {
+        await openCheckbox(variant);
+        await expectSelectionInstructionInEachGroup(page, { groups: 1 });
+      },
+    );
+  });
+}
 
 describe("disabled tile variant", () => {
   test(
@@ -97,34 +81,12 @@ describe("disabled tile variant", () => {
   );
 });
 
-describe("aria-disabled variant", () => {
-  test(
-    "[CB-C01] Every group retains its nonsensory selection instruction",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("aria-disabled");
-      await expectSelectionInstructionInEachGroup(page, { groups: 1 });
-    },
-  );
-});
-
 describe("aria-disabled tile variant", () => {
   test(
     "[CB-C01] Every group retains its nonsensory selection instruction",
     { tags: ["reviewed-copy"] },
     async ({ page, openCheckbox }) => {
       await openCheckbox("aria-disabled-tile");
-      await expectSelectionInstructionInEachGroup(page, { groups: 1 });
-    },
-  );
-});
-
-describe("indeterminate variant", () => {
-  test(
-    "[CB-C01] Every group retains its nonsensory selection instruction",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("indeterminate");
       await expectSelectionInstructionInEachGroup(page, { groups: 1 });
     },
   );

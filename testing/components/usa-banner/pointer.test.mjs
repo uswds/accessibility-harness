@@ -147,107 +147,41 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[BN-P01] A mouse press opens nothing until release on the button", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectReleaseDecides(page, false);
-  });
+for (const variant of ["default-spanish", "mil", "mil-spanish"]) {
+  describe(`${variant} variant`, () => {
+    test("[BN-P01] A mouse press opens nothing until release on the button", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectReleaseDecides(page, false);
+    });
 
-  test("[BN-P01] A mouse release away from the button cancels the toggle", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectReleaseDecides(page, true);
-  });
+    test("[BN-P01] A mouse release away from the button cancels the toggle", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectReleaseDecides(page, true);
+    });
 
-  test("[BN-P02] The button is at least 24px or spaced apart", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectButtonMeetsMinimum(page);
-  });
+    test("[BN-P02] The button is at least 24px or spaced apart", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectButtonMeetsMinimum(page);
+    });
 
-  test("[BN-P03] The button's name contains the text it shows, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectShownLabelInName(page);
+    test("[BN-P03] The button's name contains the text it shows, closed and open", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectShownLabelInName(page);
+    });
   });
-});
-
-describe("mil variant", () => {
-  test("[BN-P01] A mouse press opens nothing until release on the button", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectReleaseDecides(page, false);
-  });
-
-  test("[BN-P01] A mouse release away from the button cancels the toggle", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectReleaseDecides(page, true);
-  });
-
-  test("[BN-P02] The button is at least 24px or spaced apart", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectButtonMeetsMinimum(page);
-  });
-
-  test("[BN-P03] The button's name contains the text it shows, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectShownLabelInName(page);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-P01] A mouse press opens nothing until release on the button", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectReleaseDecides(page, false);
-  });
-
-  test("[BN-P01] A mouse release away from the button cancels the toggle", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectReleaseDecides(page, true);
-  });
-
-  test("[BN-P02] The button is at least 24px or spaced apart", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectButtonMeetsMinimum(page);
-  });
-
-  test("[BN-P03] The button's name contains the text it shows, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectShownLabelInName(page);
-  });
-});
+}
 
 describe("consumer web component example", () => {
   test("[BN-P01] A mouse press opens nothing until release on the button", async ({

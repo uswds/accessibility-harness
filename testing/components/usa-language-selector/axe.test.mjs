@@ -28,25 +28,17 @@ describe("default variant", () => {
   });
 });
 
-describe("three-or-more variant", () => {
-  test("[LN-A01] Axe reports no violations with the list closed or open", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectNoAxeViolationsClosedAndOpen(page);
+for (const variant of ["three-or-more", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-A01] Axe reports no violations with the list closed or open", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(variant);
+      await expectNoAxeViolationsClosedAndOpen(page);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-A01] Axe reports no violations with the list closed or open", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectNoAxeViolationsClosedAndOpen(page);
-  });
-});
+}
 
 describe("in-header variant", () => {
   test("[LN-A01] Axe reports no violations with the list closed or open", async ({

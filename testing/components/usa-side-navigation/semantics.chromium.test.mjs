@@ -21,22 +21,14 @@ async function expectTreeLevels(page, variant) {
   }
 }
 
-describe("two-levels variant", () => {
-  test("[SN-S03] The accessibility tree gives each item its nesting level", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("two-levels");
-    await expectTreeLevels(page, "two-levels");
+for (const shownVariant of ["two-levels", "three-levels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-S03] The accessibility tree gives each item its nesting level", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectTreeLevels(page, shownVariant);
+    });
   });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-S03] The accessibility tree gives each item its nesting level", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectTreeLevels(page, "three-levels");
-  });
-});
+}

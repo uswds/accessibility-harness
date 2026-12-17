@@ -6,57 +6,33 @@ import {
   expectTooltipTextContrast,
 } from "#components/usa-tooltip/assertions.mjs";
 
-describe("default variant", () => {
-  test("[TT-V01] Keyboard focus paints a visible ring on each trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectFocusRingOnEachTrigger(page, "default");
-  });
+for (const variant of ["default", "utility"]) {
+  describe(`${variant} variant`, () => {
+    test("[TT-V01] Keyboard focus paints a visible ring on each trigger", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(variant);
+      await expectFocusRingOnEachTrigger(page, variant);
+    });
 
-  test("[TT-V02] Tooltip text has at least 4.5:1 contrast with its background", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTooltipTextContrast(page, "default", "shown");
-  });
+    test("[TT-V02] Tooltip text has at least 4.5:1 contrast with its background", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(variant);
+      await expectTooltipTextContrast(page, variant, "shown");
+    });
 
-  test("[TT-V03] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectFocusRingContrastOnEachTrigger(page, "default");
+    test("[TT-V03] Focus rings have at least 3:1 contrast with adjacent colors", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(variant);
+      await expectFocusRingContrastOnEachTrigger(page, variant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-V01] Keyboard focus paints a visible ring on each trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectFocusRingOnEachTrigger(page, "utility");
-  });
-
-  test("[TT-V02] Tooltip text has at least 4.5:1 contrast with its background", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTooltipTextContrast(page, "utility", "shown");
-  });
-
-  test("[TT-V03] Focus rings have at least 3:1 contrast with adjacent colors", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectFocusRingContrastOnEachTrigger(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-V01] Keyboard focus paints a visible ring on each trigger", async ({

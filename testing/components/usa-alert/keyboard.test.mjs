@@ -90,15 +90,25 @@ describe("default variant", () => {
   });
 });
 
-describe("emergency variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectTabOrder(page, "emergency");
+for (const shownVariant of [
+  "emergency",
+  "info",
+  "no-header",
+  "no-icon",
+  "slim",
+  "success",
+  "warning",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
   });
-});
+}
 
 describe("error variant", () => {
   test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
@@ -132,66 +142,6 @@ describe("error variant", () => {
     await observeWindowRequests(page);
     await openAlert("error");
     await expectFocusKeepsContext(page, "error");
-  });
-});
-
-describe("info variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectTabOrder(page, "info");
-  });
-});
-
-describe("no-header variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectTabOrder(page, "no-header");
-  });
-});
-
-describe("no-icon variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-icon");
-    await expectTabOrder(page, "no-icon");
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectTabOrder(page, "slim");
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectTabOrder(page, "success");
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-K01] Tab reaches the alert's link and then leaves", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectTabOrder(page, "warning");
   });
 });
 

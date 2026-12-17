@@ -51,92 +51,43 @@ async function expectFitsAtZoom(variant, factors) {
     );
 }
 
-describe("default variant", () => {
-  test("[SI-Z01] The segments, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("default", resizeFactors);
-  });
+for (const shownVariant of ["default", "center", "short"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-Z01] The segments, labels and heading fit from 125% to 200% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, resizeFactors);
+    });
 
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("default", [4]);
+    test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, [4]);
+    });
   });
-});
+}
 
-describe("center-counters-sm variant", () => {
-  test("[SI-Z01] The segments, counters, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("center-counters-sm", resizeFactors);
-  });
+for (const shownVariant of [
+  "center-counters-sm",
+  "center-counters",
+  "counters-sm",
+  "counters",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-Z01] The segments, counters, labels and heading fit from 125% to 200% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, resizeFactors);
+    });
 
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("center-counters-sm", [4]);
+    test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, [4]);
+    });
   });
-});
+}
 
-describe("center-counters variant", () => {
-  test("[SI-Z01] The segments, counters, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("center-counters", resizeFactors);
-  });
+for (const shownVariant of ["center-no-labels", "no-labels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SI-Z01] The segments and heading fit from 125% to 200% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, resizeFactors);
+    });
 
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("center-counters", [4]);
+    test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
+      await expectFitsAtZoom(shownVariant, [4]);
+    });
   });
-});
-
-describe("center-no-labels variant", () => {
-  test("[SI-Z01] The segments and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("center-no-labels", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("center-no-labels", [4]);
-  });
-});
-
-describe("center variant", () => {
-  test("[SI-Z01] The segments, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("center", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("center", [4]);
-  });
-});
-
-describe("counters-sm variant", () => {
-  test("[SI-Z01] The segments, counters, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("counters-sm", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("counters-sm", [4]);
-  });
-});
-
-describe("counters variant", () => {
-  test("[SI-Z01] The segments, counters, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("counters", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("counters", [4]);
-  });
-});
-
-describe("no-labels variant", () => {
-  test("[SI-Z01] The segments and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("no-labels", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("no-labels", [4]);
-  });
-});
-
-describe("short variant", () => {
-  test("[SI-Z01] The segments, labels and heading fit from 125% to 200% zoom", async () => {
-    await expectFitsAtZoom("short", resizeFactors);
-  });
-
-  test("[SI-Z02] The segments and heading fit at 400% zoom", async () => {
-    await expectFitsAtZoom("short", [4]);
-  });
-});
+}

@@ -145,99 +145,37 @@ async function expectIconHiddenAfterLabel(page) {
   expect(await page.getByRole("img").count()).toBe(0);
 }
 
-describe("default variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
+for (const variant of ["default", "outline", "outline-inverse", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-S01] Every button is a typed native button named by its visible text", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectNativeButtonsNamedByText(page, demoLabels);
+    });
 
-  test("[BT-S03] Disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await expectDisabledStatesExposed(page, demoLabels, "button");
+    test("[BT-S03] Disabled and aria-disabled buttons are exposed as disabled", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectDisabledStatesExposed(page, demoLabels, "button");
+    });
   });
-});
+}
 
-describe("secondary variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("secondary");
-    await expectNativeButtonsNamedByText(page, demoLabels);
+for (const variant of ["secondary", "accent-cool", "accent-warm", "base"]) {
+  describe(`${variant} variant`, () => {
+    test("[BT-S01] Every button is a typed native button named by its visible text", async ({
+      page,
+      openButton,
+    }) => {
+      await openButton(variant);
+      await expectNativeButtonsNamedByText(page, demoLabels);
+    });
   });
-});
-
-describe("accent-cool variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-cool");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-});
-
-describe("accent-warm variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("accent-warm");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-});
-
-describe("base variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("base");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-});
-
-describe("outline variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-
-  test("[BT-S03] Disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline");
-    await expectDisabledStatesExposed(page, demoLabels, "button");
-  });
-});
-
-describe("outline-inverse variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-
-  test("[BT-S03] Disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("outline-inverse");
-    await expectDisabledStatesExposed(page, demoLabels, "button");
-  });
-});
+}
 
 describe("big variant", () => {
   test("[BT-S01] Every button is a typed native button named by its visible text", async ({
@@ -254,24 +192,6 @@ describe("big variant", () => {
   }) => {
     await openButton("big");
     await expectDisabledStatesExposed(page, bigLabels, "button");
-  });
-});
-
-describe("unstyled variant", () => {
-  test("[BT-S01] Every button is a typed native button named by its visible text", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectNativeButtonsNamedByText(page, demoLabels);
-  });
-
-  test("[BT-S03] Disabled and aria-disabled buttons are exposed as disabled", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await expectDisabledStatesExposed(page, demoLabels, "button");
   });
 });
 

@@ -69,22 +69,14 @@ describe("restricted-date variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[DR-A01] Axe reports no violations", async ({
-    page,
-    openDateRangePicker,
-  }) => {
-    await openDateRangePicker("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[DR-A01] Axe reports no violations", async ({
+      page,
+      openDateRangePicker,
+    }) => {
+      await openDateRangePicker(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[DR-A01] Axe reports no violations", async ({
-    page,
-    openDateRangePicker,
-  }) => {
-    await openDateRangePicker("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}

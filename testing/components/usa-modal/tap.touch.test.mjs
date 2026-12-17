@@ -222,20 +222,22 @@ describe("default variant", () => {
   });
 });
 
-describe("large variant", () => {
-  /**
-   * Scenario: open the dialog by tap in portrait, rotate to landscape and
-   * close it by tap.
-   * Expected: the dialog stays open with the same heading and description,
-   * every text block and control can be scrolled into view without
-   * horizontal scrolling, and a tap on a footer choice closes it.
-   */
-  test("[MD-T01] The dialog keeps its content and a tappable exit in portrait and landscape", async () => {
-    await withDevicePage("large", (page, touches) =>
-      expectBothOrientations(page, "large", touches),
-    );
+for (const shownVariant of ["large", "nested-form"]) {
+  describe(`${shownVariant} variant`, () => {
+    /**
+     * Scenario: open the dialog by tap in portrait, rotate to landscape and
+     * close it by tap.
+     * Expected: the dialog stays open with the same heading and description,
+     * every text block and control can be scrolled into view without
+     * horizontal scrolling, and a tap on a footer choice closes it.
+     */
+    test("[MD-T01] The dialog keeps its content and a tappable exit in portrait and landscape", async () => {
+      await withDevicePage(shownVariant, (page, touches) =>
+        expectBothOrientations(page, shownVariant, touches),
+      );
+    });
   });
-});
+}
 
 describe("forced-action variant", () => {
   /**
@@ -271,20 +273,5 @@ describe("forced-action variant", () => {
       }
       await expectSingleTaps(touches, 6);
     });
-  });
-});
-
-describe("nested-form variant", () => {
-  /**
-   * Scenario: open the dialog by tap in portrait, rotate to landscape and
-   * close it by tap.
-   * Expected: the dialog stays open with the same heading and description,
-   * every text block and control can be scrolled into view without
-   * horizontal scrolling, and a tap on a footer choice closes it.
-   */
-  test("[MD-T01] The dialog keeps its content and a tappable exit in portrait and landscape", async () => {
-    await withDevicePage("nested-form", (page, touches) =>
-      expectBothOrientations(page, "nested-form", touches),
-    );
   });
 });

@@ -26,42 +26,14 @@ async function expectListKept(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[CL-S02] The accessibility tree keeps the list and list item roles on the unmarked items", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectListKept(page, "default");
+for (const shownVariant of ["default", "fancy-date", "media", "only-headers"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CL-S02] The accessibility tree keeps the list and list item roles on the unmarked items", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(shownVariant);
+      await expectListKept(page, shownVariant);
+    });
   });
-});
-
-describe("fancy-date variant", () => {
-  test("[CL-S02] The accessibility tree keeps the list and list item roles on the unmarked items", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("fancy-date");
-    await expectListKept(page, "fancy-date");
-  });
-});
-
-describe("media variant", () => {
-  test("[CL-S02] The accessibility tree keeps the list and list item roles on the unmarked items", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("media");
-    await expectListKept(page, "media");
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-S02] The accessibility tree keeps the list and list item roles on the unmarked items", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectListKept(page, "only-headers");
-  });
-});
+}

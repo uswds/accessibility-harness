@@ -74,50 +74,22 @@ async function expectClosedControlsLeaveTree(page, openModal, variant) {
   expect(await activeMatches(page, opener)).toBe(true);
 }
 
-describe("default variant", () => {
-  test("[MD-S01] The dialog is named by its heading, described by its prose and hidden when closed", async ({
-    page,
-    openModal,
-  }) => {
-    await expectDialogStateTracksOpening(page, openModal, "default");
+for (const shownVariant of ["default", "large", "forced-action"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[MD-S01] The dialog is named by its heading, described by its prose and hidden when closed", async ({
+      page,
+      openModal,
+    }) => {
+      await expectDialogStateTracksOpening(page, openModal, shownVariant);
+    });
+    test("[MD-S02] Closed dialog controls are absent from the accessibility tree and Tab order", async ({
+      page,
+      openModal,
+    }) => {
+      await expectClosedControlsLeaveTree(page, openModal, shownVariant);
+    });
   });
-  test("[MD-S02] Closed dialog controls are absent from the accessibility tree and Tab order", async ({
-    page,
-    openModal,
-  }) => {
-    await expectClosedControlsLeaveTree(page, openModal, "default");
-  });
-});
-
-describe("large variant", () => {
-  test("[MD-S01] The dialog is named by its heading, described by its prose and hidden when closed", async ({
-    page,
-    openModal,
-  }) => {
-    await expectDialogStateTracksOpening(page, openModal, "large");
-  });
-  test("[MD-S02] Closed dialog controls are absent from the accessibility tree and Tab order", async ({
-    page,
-    openModal,
-  }) => {
-    await expectClosedControlsLeaveTree(page, openModal, "large");
-  });
-});
-
-describe("forced-action variant", () => {
-  test("[MD-S01] The dialog is named by its heading, described by its prose and hidden when closed", async ({
-    page,
-    openModal,
-  }) => {
-    await expectDialogStateTracksOpening(page, openModal, "forced-action");
-  });
-  test("[MD-S02] Closed dialog controls are absent from the accessibility tree and Tab order", async ({
-    page,
-    openModal,
-  }) => {
-    await expectClosedControlsLeaveTree(page, openModal, "forced-action");
-  });
-});
+}
 
 describe("nested-form variant", () => {
   test("[MD-S01] The dialog is named by its heading, described by its prose and hidden when closed", async ({

@@ -31,25 +31,17 @@ async function expectTreeFollowsKeys(page, selector) {
   await expectTreeButton(page, selector, true);
 }
 
-describe("three-or-more variant", () => {
-  test("[LN-S08] The accessibility tree exposes the button's expanded state before and after Enter", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectTreeFollowsKeys(page, buttons.list);
+for (const variant of ["three-or-more", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-S08] The accessibility tree exposes the button's expanded state before and after Enter", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(variant);
+      await expectTreeFollowsKeys(page, buttons.list);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-S08] The accessibility tree exposes the button's expanded state before and after Enter", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectTreeFollowsKeys(page, buttons.list);
-  });
-});
+}
 
 describe("in-header variant", () => {
   test("[LN-S08] The accessibility tree exposes the button's expanded state before and after Enter", async ({

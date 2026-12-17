@@ -28,32 +28,14 @@ async function expectNumbersExposedBeforeTitles(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[PL-O02] Each step number is exposed before its title", async ({
-    page,
-    openProcessList,
-  }) => {
-    await openProcessList("default");
-    await expectNumbersExposedBeforeTitles(page);
+for (const variant of ["default", "custom-sizing", "no-text"]) {
+  describe(`${variant} variant`, () => {
+    test("[PL-O02] Each step number is exposed before its title", async ({
+      page,
+      openProcessList,
+    }) => {
+      await openProcessList(variant);
+      await expectNumbersExposedBeforeTitles(page);
+    });
   });
-});
-
-describe("custom-sizing variant", () => {
-  test("[PL-O02] Each step number is exposed before its title", async ({
-    page,
-    openProcessList,
-  }) => {
-    await openProcessList("custom-sizing");
-    await expectNumbersExposedBeforeTitles(page);
-  });
-});
-
-describe("no-text variant", () => {
-  test("[PL-O02] Each step number is exposed before its title", async ({
-    page,
-    openProcessList,
-  }) => {
-    await openProcessList("no-text");
-    await expectNumbersExposedBeforeTitles(page);
-  });
-});
+}

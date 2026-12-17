@@ -61,35 +61,17 @@ async function expectRegionTree(page, variant) {
   ).toBe(expectedTree(variant));
 }
 
-describe("default variant", () => {
-  test("[SA-S01] The region holds a level 3 heading and the message with its link", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectRegionTree(page, "default");
+for (const shownVariant of ["default", "info", "emergency"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-S01] The region holds a level 3 heading and the message with its link", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectRegionTree(page, shownVariant);
+    });
   });
-});
-
-describe("info variant", () => {
-  test("[SA-S01] The region holds a level 3 heading and the message with its link", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectRegionTree(page, "info");
-  });
-});
-
-describe("emergency variant", () => {
-  test("[SA-S01] The region holds a level 3 heading and the message with its link", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectRegionTree(page, "emergency");
-  });
-});
+}
 
 describe("emergency-list variant", () => {
   test("[SA-S01] The region holds a level 3 heading and the message list with its links", async ({
@@ -101,32 +83,18 @@ describe("emergency-list variant", () => {
   });
 });
 
-describe("emergency-no-header variant", () => {
-  test("[SA-S01] The region holds the message with its link and no heading", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectRegionTree(page, "emergency-no-header");
+for (const shownVariant of [
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-S01] The region holds the message with its link and no heading", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectRegionTree(page, shownVariant);
+    });
   });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-S01] The region holds the message with its link and no heading", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectRegionTree(page, "emergency-no-icon");
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-S01] The region holds the message with its link and no heading", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectRegionTree(page, "emergency-slim");
-  });
-});
+}

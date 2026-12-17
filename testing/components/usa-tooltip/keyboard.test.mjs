@@ -98,77 +98,43 @@ async function expectFocusChangesNothing(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[TT-K01] Tab and Shift+Tab visit every trigger in order and leave the demo", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-K01] Tab and Shift+Tab visit every trigger in order and leave the demo", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[TT-K02] Focus shows each tooltip until focus leaves its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await pauseClock(page);
-    await openTooltip("default");
-    await expectFocusShowsUntilFocusLeaves(page, "default");
-  });
+    test("[TT-K02] Focus shows each tooltip until focus leaves its trigger", async ({
+      page,
+      openTooltip,
+    }) => {
+      await pauseClock(page);
+      await openTooltip(shownVariant);
+      await expectFocusShowsUntilFocusLeaves(page, shownVariant);
+    });
 
-  test("[TT-K03] Escape hides the tooltip and keeps focus on its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectEscapeHidesAndKeepsFocus(page, "default");
-  });
+    test("[TT-K03] Escape hides the tooltip and keeps focus on its trigger", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectEscapeHidesAndKeepsFocus(page, shownVariant);
+    });
 
-  test("[TT-K04] Focusing a trigger does not click or navigate", async ({
-    page,
-    openTooltip,
-  }) => {
-    await observeWindowRequests(page);
-    await openTooltip("default");
-    await expectFocusChangesNothing(page, "default");
+    test("[TT-K04] Focusing a trigger does not click or navigate", async ({
+      page,
+      openTooltip,
+    }) => {
+      await observeWindowRequests(page);
+      await openTooltip(shownVariant);
+      await expectFocusChangesNothing(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-K01] Tab and Shift+Tab visit every trigger in order and leave the demo", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTabOrder(page, "utility");
-  });
-
-  test("[TT-K02] Focus shows each tooltip until focus leaves its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await pauseClock(page);
-    await openTooltip("utility");
-    await expectFocusShowsUntilFocusLeaves(page, "utility");
-  });
-
-  test("[TT-K03] Escape hides the tooltip and keeps focus on its trigger", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectEscapeHidesAndKeepsFocus(page, "utility");
-  });
-
-  test("[TT-K04] Focusing a trigger does not click or navigate", async ({
-    page,
-    openTooltip,
-  }) => {
-    await observeWindowRequests(page);
-    await openTooltip("utility");
-    await expectFocusChangesNothing(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-K02] Focus shows each tooltip until focus leaves its trigger", async ({

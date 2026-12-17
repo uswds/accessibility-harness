@@ -280,37 +280,39 @@ describe("tile variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[CB-S01] Each checkbox has its visible label as its accessible name", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("disabled");
-    await expectEachCheckboxNamedByItsLabel(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-S01] Each checkbox has its visible label as its accessible name", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectEachCheckboxNamedByItsLabel(page);
+    });
+    test("[CB-S02] The visible legend names each checkbox group", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectGroupsNamedByLegend(page, { groups: 1 });
+    });
+    test("[CB-S03] Input IDs are unique and labels refer to exactly one input", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectUniqueIdsAndSingleLabelTargets(page);
+    });
+    test("[CB-S04] Initial checked and disabled states are exposed in the accessibility tree", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectInitialStatesExposed(page);
+      await expectEveryCheckboxDisabled(page);
+    });
   });
-  test("[CB-S02] The visible legend names each checkbox group", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("disabled");
-    await expectGroupsNamedByLegend(page, { groups: 1 });
-  });
-  test("[CB-S03] Input IDs are unique and labels refer to exactly one input", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("disabled");
-    await expectUniqueIdsAndSingleLabelTargets(page);
-  });
-  test("[CB-S04] Initial checked and disabled states are exposed in the accessibility tree", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("disabled");
-    await expectInitialStatesExposed(page);
-    await expectEveryCheckboxDisabled(page);
-  });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[CB-S01] Each checkbox has its visible label as its accessible name", async ({
@@ -339,38 +341,6 @@ describe("disabled tile variant", () => {
     openCheckbox,
   }) => {
     await openCheckbox("disabled-tile");
-    await expectInitialStatesExposed(page);
-    await expectEveryCheckboxDisabled(page);
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[CB-S01] Each checkbox has its visible label as its accessible name", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("aria-disabled");
-    await expectEachCheckboxNamedByItsLabel(page);
-  });
-  test("[CB-S02] The visible legend names each checkbox group", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("aria-disabled");
-    await expectGroupsNamedByLegend(page, { groups: 1 });
-  });
-  test("[CB-S03] Input IDs are unique and labels refer to exactly one input", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("aria-disabled");
-    await expectUniqueIdsAndSingleLabelTargets(page);
-  });
-  test("[CB-S04] Initial checked and disabled states are exposed in the accessibility tree", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("aria-disabled");
     await expectInitialStatesExposed(page);
     await expectEveryCheckboxDisabled(page);
   });

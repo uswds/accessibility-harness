@@ -83,67 +83,71 @@ async function expectFocusKeepsContext(page, variant) {
   await expectNoContextChange(page, () => walkControls(page, variant));
 }
 
-describe("default variant", () => {
-  test("[PG-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-K01] Tab reaches every control in order and then leaves", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[PG-K01-narrow] Tab reaches every page in order and then leaves at 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openPagination("default");
-    await expectTabOrder(page, "default");
-  });
+    test("[PG-K01-narrow] Tab reaches every page in order and then leaves at 320px", async ({
+      page,
+      openPagination,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openPagination(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[PG-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[PG-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[PG-K03] Enter activates each focused control once", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectKeyActivates(page, "default", "Enter");
-  });
+    test("[PG-K03] Enter activates each focused control once", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectKeyActivates(page, shownVariant, "Enter");
+    });
 
-  test("[PG-K05] Focusing each control leaves the page context unchanged", async ({
-    page,
-    openPagination,
-  }) => {
-    await observeWindowRequests(page);
-    await openPagination("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[PG-K05] Focusing each control leaves the page context unchanged", async ({
+      page,
+      openPagination,
+    }) => {
+      await observeWindowRequests(page);
+      await openPagination(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
+}
 
-describe("unbounded variant", () => {
-  test("[PG-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectTabOrder(page, "unbounded");
-  });
+for (const shownVariant of ["unbounded", "spanish", "spanish-unbounded"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-K01] Tab reaches every control in order and then leaves", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[PG-K03] Enter activates each focused control once", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectKeyActivates(page, "unbounded", "Enter");
+    test("[PG-K03] Enter activates each focused control once", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectKeyActivates(page, shownVariant, "Enter");
+    });
   });
-});
+}
 
 describe("buttons variant", () => {
   test("[PG-K01] Tab reaches every control in order and then leaves", async ({
@@ -194,86 +198,6 @@ describe("buttons variant", () => {
     await observeWindowRequests(page);
     await openPagination("buttons");
     await expectFocusKeepsContext(page, "buttons");
-  });
-});
-
-describe("spanish variant", () => {
-  test("[PG-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectTabOrder(page, "spanish");
-  });
-
-  test("[PG-K03] Enter activates each focused control once", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectKeyActivates(page, "spanish", "Enter");
-  });
-});
-
-describe("spanish-unbounded variant", () => {
-  test("[PG-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectTabOrder(page, "spanish-unbounded");
-  });
-
-  test("[PG-K03] Enter activates each focused control once", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectKeyActivates(page, "spanish-unbounded", "Enter");
-  });
-});
-
-describe("test variant", () => {
-  test("[PG-K01] Tab reaches every control in order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectTabOrder(page, "test");
-  });
-
-  test("[PG-K01-narrow] Tab reaches every page in order and then leaves at 320px", async ({
-    page,
-    openPagination,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openPagination("test");
-    await expectTabOrder(page, "test");
-  });
-
-  test("[PG-K02] Shift+Tab reaches every control in reverse order and then leaves", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectReverseTabOrder(page, "test");
-  });
-
-  test("[PG-K03] Enter activates each focused control once", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test");
-    await expectKeyActivates(page, "test", "Enter");
-  });
-
-  test("[PG-K05] Focusing each control leaves the page context unchanged", async ({
-    page,
-    openPagination,
-  }) => {
-    await observeWindowRequests(page);
-    await openPagination("test");
-    await expectFocusKeepsContext(page, "test");
   });
 });
 

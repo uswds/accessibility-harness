@@ -8,25 +8,17 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[VL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "textarea"]) {
+  describe(`${variant} variant`, () => {
+    test("[VL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[VL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[VL-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("textarea variant", () => {
-  test("[VL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("textarea"));
-  });
-
-  test("[VL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "textarea");
-  });
-});
+}
 
 describe("consumer review example", () => {
   test("[VL-M01-consumer] The composed page has valid structure and unique IDs", async () => {

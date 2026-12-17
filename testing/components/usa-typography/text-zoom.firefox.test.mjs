@@ -121,17 +121,13 @@ async function expectTextDoublesAndFits(variant, { table = false } = {}) {
   }
 }
 
-describe("default variant", () => {
-  test("[TY-Z03] Text and line lengths double and all text fits at 200% text-only zoom", async () => {
-    await expectTextDoublesAndFits("default", { table: true });
+for (const shownVariant of ["default", "headings"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TY-Z03] Text and line lengths double and all text fits at 200% text-only zoom", async () => {
+      await expectTextDoublesAndFits(shownVariant, { table: true });
+    });
   });
-});
-
-describe("headings variant", () => {
-  test("[TY-Z03] Text and line lengths double and all text fits at 200% text-only zoom", async () => {
-    await expectTextDoublesAndFits("headings", { table: true });
-  });
-});
+}
 
 describe("line-length variant", () => {
   test("[TY-Z03] Text and its 68ex line length double and the paragraph fits at 200% text-only zoom", async () => {

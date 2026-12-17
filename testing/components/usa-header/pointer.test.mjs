@@ -171,116 +171,44 @@ async function expectPanelTargetsLargeEnough(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[HD-P01] Moving off a submenu or Search button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("default");
-    await expectDesktopPressCancels(page);
-  });
+for (const variant of ["default", "megamenu", "extended"]) {
+  describe(`${variant} variant`, () => {
+    test("[HD-P01] Moving off a submenu or Search button before release cancels it", async ({
+      page,
+      openHeader,
+    }) => {
+      await observeWindowRequests(page);
+      await openHeader(variant);
+      await expectDesktopPressCancels(page);
+    });
 
-  test("[HD-P01] Moving off the menu or close button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("default");
-    await expectPanelPressCancels(page);
-  });
+    test("[HD-P01] Moving off the menu or close button before release cancels it", async ({
+      page,
+      openHeader,
+    }) => {
+      await page.setViewportSize(mobileViewport);
+      await openHeader(variant);
+      await expectPanelPressCancels(page);
+    });
 
-  test("[HD-P02] Desktop header targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectDesktopTargetsLargeEnough(page);
-  });
+    test("[HD-P02] Desktop header targets are at least 24px or spaced apart", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(variant);
+      await expectDesktopTargetsLargeEnough(page);
+    });
 
-  test("[HD-P02] Panel targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("default");
-    await expectPanelTargetsLargeEnough(page);
+    test("[HD-P02] Panel targets are at least 24px or spaced apart", async ({
+      page,
+      openHeader,
+    }) => {
+      await page.setViewportSize(mobileViewport);
+      await openHeader(variant);
+      await expectPanelTargetsLargeEnough(page);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-P01] Moving off a submenu or Search button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("megamenu");
-    await expectDesktopPressCancels(page);
-  });
-
-  test("[HD-P01] Moving off the menu or close button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("megamenu");
-    await expectPanelPressCancels(page);
-  });
-
-  test("[HD-P02] Desktop header targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("megamenu");
-    await expectDesktopTargetsLargeEnough(page);
-  });
-
-  test("[HD-P02] Panel targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("megamenu");
-    await expectPanelTargetsLargeEnough(page);
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-P01] Moving off a submenu or Search button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await observeWindowRequests(page);
-    await openHeader("extended");
-    await expectDesktopPressCancels(page);
-  });
-
-  test("[HD-P01] Moving off the menu or close button before release cancels it", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("extended");
-    await expectPanelPressCancels(page);
-  });
-
-  test("[HD-P02] Desktop header targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectDesktopTargetsLargeEnough(page);
-  });
-
-  test("[HD-P02] Panel targets are at least 24px or spaced apart", async ({
-    page,
-    openHeader,
-  }) => {
-    await page.setViewportSize(mobileViewport);
-    await openHeader("extended");
-    await expectPanelTargetsLargeEnough(page);
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-P01] Moving off a submenu or Search button before release cancels it", async ({

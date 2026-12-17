@@ -43,22 +43,14 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[MM-S09] The engine tree marks every field disabled", async ({
-    page,
-    openMemorableDate,
-  }) => {
-    await openMemorableDate("disabled");
-    await expectEngineDisabled(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[MM-S09] The engine tree marks every field disabled", async ({
+      page,
+      openMemorableDate,
+    }) => {
+      await openMemorableDate(variant);
+      await expectEngineDisabled(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[MM-S09] The engine tree marks every field disabled", async ({
-    page,
-    openMemorableDate,
-  }) => {
-    await openMemorableDate("aria-disabled");
-    await expectEngineDisabled(page);
-  });
-});
+}

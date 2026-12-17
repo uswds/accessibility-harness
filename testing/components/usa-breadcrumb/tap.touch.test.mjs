@@ -86,33 +86,21 @@ async function expectEachTapActivatesOnce(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[BC-T01] A single-finger tap activates the parent link once in portrait", async () => {
-    await withDevicePage("default", (page) =>
-      expectParentTapActivatesOnce(page, "default"),
-    );
-  });
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BC-T01] A single-finger tap activates the parent link once in portrait", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectParentTapActivatesOnce(page, shownVariant),
+      );
+    });
 
-  test("[BC-T01] A single-finger tap activates each link once in landscape", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+    test("[BC-T01] A single-finger tap activates each link once in landscape", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-T01] A single-finger tap activates the parent link once in portrait", async () => {
-    await withDevicePage("truncate", (page) =>
-      expectParentTapActivatesOnce(page, "truncate"),
-    );
-  });
-
-  test("[BC-T01] A single-finger tap activates each link once in landscape", async () => {
-    await withDevicePage("truncate", (page) =>
-      expectEachTapActivatesOnce(page, "truncate"),
-    );
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-T01] A single-finger tap activates the parent link once in portrait", async () => {

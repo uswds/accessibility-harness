@@ -17,105 +17,28 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of [
+  "default",
+  "emergency",
+  "error",
+  "info",
+  "no-header",
+  "no-icon",
+  "slim",
+  "success",
+  "warning",
+  "test",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("emergency variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("error variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("info variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("no-header variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("no-icon variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-icon");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("test variant", () => {
-  test("[AL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}
 
 describe("consumer form example", () => {
   /**

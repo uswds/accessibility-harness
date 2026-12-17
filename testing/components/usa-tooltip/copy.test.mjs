@@ -32,27 +32,18 @@ async function expectShippedWording(page, variant) {
   });
 }
 
-describe("default variant", () => {
-  test(
-    "[TT-C01] Each trigger and its tooltip carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await expectShippedWording(page, "default");
-    },
-  );
-});
-
-describe("utility variant", () => {
-  test(
-    "[TT-C01] Each trigger and its tooltip carry the shipped wording",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("utility");
-      await expectShippedWording(page, "utility");
-    },
-  );
-});
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[TT-C01] Each trigger and its tooltip carry the shipped wording",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openTooltip }) => {
+        await openTooltip(shownVariant);
+        await expectShippedWording(page, shownVariant);
+      },
+    );
+  });
+}
 
 describe("test pattern", () => {
   test(

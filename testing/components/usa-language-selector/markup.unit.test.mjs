@@ -104,74 +104,28 @@ describe("default variant", () => {
   });
 });
 
-describe("three-or-more variant", () => {
-  test("[LN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("three-or-more"));
-  });
+for (const variant of ["three-or-more", "unstyled", "in-header"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[LN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "three-or-more");
-  });
+    test("[LN-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
 
-  test("[LN-M02] Each button controls one unique list that directly follows it", async () => {
-    expect(
-      listReferenceProblems(await rawMarkupFor("three-or-more")),
-      "List reference problems",
-    ).toEqual([]);
-  });
+    test("[LN-M02] Each button controls one unique list that directly follows it", async () => {
+      expect(
+        listReferenceProblems(await rawMarkupFor(variant)),
+        "List reference problems",
+      ).toEqual([]);
+    });
 
-  test("[LN-M03] Every lang attribute names a known language", async () => {
-    expect(
-      languageTagProblems(await rawMarkupFor("three-or-more")),
-      "Language tag problems",
-    ).toEqual([]);
+    test("[LN-M03] Every lang attribute names a known language", async () => {
+      expect(
+        languageTagProblems(await rawMarkupFor(variant)),
+        "Language tag problems",
+      ).toEqual([]);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("unstyled"));
-  });
-
-  test("[LN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "unstyled");
-  });
-
-  test("[LN-M02] Each button controls one unique list that directly follows it", async () => {
-    expect(
-      listReferenceProblems(await rawMarkupFor("unstyled")),
-      "List reference problems",
-    ).toEqual([]);
-  });
-
-  test("[LN-M03] Every lang attribute names a known language", async () => {
-    expect(
-      languageTagProblems(await rawMarkupFor("unstyled")),
-      "Language tag problems",
-    ).toEqual([]);
-  });
-});
-
-describe("in-header variant", () => {
-  test("[LN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("in-header"));
-  });
-
-  test("[LN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "in-header");
-  });
-
-  test("[LN-M02] Each button controls one unique list that directly follows it", async () => {
-    expect(
-      listReferenceProblems(await rawMarkupFor("in-header")),
-      "List reference problems",
-    ).toEqual([]);
-  });
-
-  test("[LN-M03] Every lang attribute names a known language", async () => {
-    expect(
-      languageTagProblems(await rawMarkupFor("in-header")),
-      "Language tag problems",
-    ).toEqual([]);
-  });
-});
+}

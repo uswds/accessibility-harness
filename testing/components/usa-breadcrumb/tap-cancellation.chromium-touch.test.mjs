@@ -64,33 +64,21 @@ async function expectReleaseDecides(page, variant, moveOff) {
   ).toEqual(moveOff ? [] : [parent]);
 }
 
-describe("default variant", () => {
-  test("[BC-T02] A touch press activates nothing until release on the parent link", async () => {
-    await withDevicePage("default", (page) =>
-      expectReleaseDecides(page, "default", false),
-    );
-  });
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BC-T02] A touch press activates nothing until release on the parent link", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectReleaseDecides(page, shownVariant, false),
+      );
+    });
 
-  test("[BC-T02] Moving off the parent link before release cancels it", async () => {
-    await withDevicePage("default", (page) =>
-      expectReleaseDecides(page, "default", true),
-    );
+    test("[BC-T02] Moving off the parent link before release cancels it", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectReleaseDecides(page, shownVariant, true),
+      );
+    });
   });
-});
-
-describe("truncate variant", () => {
-  test("[BC-T02] A touch press activates nothing until release on the parent link", async () => {
-    await withDevicePage("truncate", (page) =>
-      expectReleaseDecides(page, "truncate", false),
-    );
-  });
-
-  test("[BC-T02] Moving off the parent link before release cancels it", async () => {
-    await withDevicePage("truncate", (page) =>
-      expectReleaseDecides(page, "truncate", true),
-    );
-  });
-});
+}
 
 describe("metadata integration", () => {
   test("[BC-T02] A touch press activates nothing until release on the parent link", async () => {

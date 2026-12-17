@@ -10,45 +10,17 @@ const server = useFixtureServer(startFixtureServer);
 
 // Each shipped story is checked twice: the original Twig string before any DOM
 // parser can repair it, then the HTTP response the browser tests load.
-describe("default variant", () => {
-  test("[SN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "one-level", "two-levels", "three-levels"]) {
+  describe(`${variant} variant`, () => {
+    test("[SN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("one-level variant", () => {
-  test("[SN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("one-level"));
-  });
-
-  test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "one-level");
-  });
-});
-
-describe("two-levels variant", () => {
-  test("[SN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("two-levels"));
-  });
-
-  test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "two-levels");
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("three-levels"));
-  });
-
-  test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "three-levels");
-  });
-});
+}
 
 describe("grid-container integration", () => {
   test("[SN-M01] The rendered response has valid structure and unique IDs", async () => {

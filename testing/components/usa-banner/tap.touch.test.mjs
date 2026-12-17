@@ -40,33 +40,19 @@ async function expectTapsToggle(page, variant) {
   expect(await touches.events(), "Touch starts").toMatchObject([touch, touch]);
 }
 
-describe("default variant", () => {
-  test("[BN-T01] A tap opens the guidance and a second tap closes it", async () => {
-    await withDevicePage("default", (page) =>
-      expectTapsToggle(page, "default"),
-    );
+for (const shownVariant of ["default", "default-spanish", "mil-spanish"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BN-T01] A tap opens the guidance and a second tap closes it", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectTapsToggle(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  test("[BN-T01] A tap opens the guidance and a second tap closes it", async () => {
-    await withDevicePage("default-spanish", (page) =>
-      expectTapsToggle(page, "default-spanish"),
-    );
-  });
-});
+}
 
 describe("mil variant", () => {
   test("[BN-T01] A tap opens the guidance and a second tap closes it", async () => {
     await withDevicePage("mil", (page) => expectTapsToggle(page, "mil"));
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-T01] A tap opens the guidance and a second tap closes it", async () => {
-    await withDevicePage("mil-spanish", (page) =>
-      expectTapsToggle(page, "mil-spanish"),
-    );
   });
 });
 

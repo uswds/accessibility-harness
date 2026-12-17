@@ -33,25 +33,17 @@ async function expectShippedWording(page, openModal, variant) {
   expect(await close.locator('svg[aria-hidden="true"]').count()).toBe(expected);
 }
 
-describe("default variant", () => {
-  test(
-    "[MD-C01] The opener, heading, actions and close button carry the shipped names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openModal }) => {
-      await expectShippedWording(page, openModal, "default");
-    },
-  );
-});
-
-describe("large variant", () => {
-  test(
-    "[MD-C01] The opener, heading, actions and close button carry the shipped names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openModal }) => {
-      await expectShippedWording(page, openModal, "large");
-    },
-  );
-});
+for (const shownVariant of ["default", "large", "nested-form"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[MD-C01] The opener, heading, actions and close button carry the shipped names",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openModal }) => {
+        await expectShippedWording(page, openModal, shownVariant);
+      },
+    );
+  });
+}
 
 describe("forced-action variant", () => {
   test(
@@ -59,16 +51,6 @@ describe("forced-action variant", () => {
     { tags: ["reviewed-copy"] },
     async ({ page, openModal }) => {
       await expectShippedWording(page, openModal, "forced-action");
-    },
-  );
-});
-
-describe("nested-form variant", () => {
-  test(
-    "[MD-C01] The opener, heading, actions and close button carry the shipped names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openModal }) => {
-      await expectShippedWording(page, openModal, "nested-form");
     },
   );
 });

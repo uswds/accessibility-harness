@@ -73,17 +73,13 @@ describe("default variant", () => {
   );
 });
 
-describe("buttons variant", () => {
-  test("[PG-Z01] Items fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("buttons", resizeFactors);
+for (const shownVariant of ["buttons", "spanish"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[PG-Z01] Items fit and keyboard use works from 125% to 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, resizeFactors);
+    });
   });
-});
-
-describe("spanish variant", () => {
-  test("[PG-Z01] Items fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("spanish", resizeFactors);
-  });
-});
+}
 
 describe("test variant", () => {
   test("[PG-Z01] Items fit and keyboard use works at 200% zoom", async () => {

@@ -11,65 +11,35 @@ const server = useFixtureServer(startFixtureServer);
 const expectValidTemplate = async (name) =>
   expectValidMarkup(await rawMarkupFor(name), name);
 
-describe("default variant", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("default");
-  });
+for (const variant of ["default", "disabled", "aria-disabled", "multiple"]) {
+  describe(`${variant} variant`, () => {
+    test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidTemplate(variant);
+    });
 
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
-describe("disabled variant", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("disabled");
-  });
+for (const variant of [
+  "preset",
+  "placeholder",
+  "required",
+  "no-filtering",
+  "diacritics",
+]) {
+  describe(`${variant} configuration`, () => {
+    test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidTemplate(variant);
+    });
 
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
+    test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("aria-disabled");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
-  });
-});
-
-describe("multiple variant", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("multiple");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "multiple");
-  });
-});
-
-describe("preset configuration", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("preset");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "preset");
-  });
-});
-
-describe("placeholder configuration", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("placeholder");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "placeholder");
-  });
-});
+}
 
 describe("disabled preset configuration", () => {
   test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
@@ -91,16 +61,6 @@ describe("aria-disabled preset configuration", () => {
   });
 });
 
-describe("required configuration", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("required");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "required");
-  });
-});
-
 describe("custom filter configuration", () => {
   test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
     await expectValidTemplate("custom-filter");
@@ -108,26 +68,6 @@ describe("custom filter configuration", () => {
 
   test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "custom-filter");
-  });
-});
-
-describe("no-filtering configuration", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("no-filtering");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "no-filtering");
-  });
-});
-
-describe("diacritics configuration", () => {
-  test("[CX-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidTemplate("diacritics");
-  });
-
-  test("[CX-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "diacritics");
   });
 });
 

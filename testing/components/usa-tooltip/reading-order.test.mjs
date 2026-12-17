@@ -43,25 +43,17 @@ async function expectTooltipReadAfterItsTrigger(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[TT-O01] Each tooltip reads right after its trigger, and only while shown, without CSS", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTooltipReadAfterItsTrigger(page, "default");
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-O01] Each tooltip reads right after its trigger, and only while shown, without CSS", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTooltipReadAfterItsTrigger(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-O01] Each tooltip reads right after its trigger, and only while shown, without CSS", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTooltipReadAfterItsTrigger(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-O01] Each tooltip reads right after its trigger, and only while shown, without CSS", async ({

@@ -34,22 +34,14 @@ async function expectStackedLabelsExposed(page) {
     }
 }
 
-describe("stacked variant", () => {
-  test("[TB-S08] The accessibility tree exposes each stacked cell's column label before its value", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked");
-    await expectStackedLabelsExposed(page);
+for (const variant of ["stacked", "stacked-header"]) {
+  describe(`${variant} variant`, () => {
+    test("[TB-S08] The accessibility tree exposes each stacked cell's column label before its value", async ({
+      page,
+      openTable,
+    }) => {
+      await openTable(variant);
+      await expectStackedLabelsExposed(page);
+    });
   });
-});
-
-describe("stacked-header variant", () => {
-  test("[TB-S08] The accessibility tree exposes each stacked cell's column label before its value", async ({
-    page,
-    openTable,
-  }) => {
-    await openTable("stacked-header");
-    await expectStackedLabelsExposed(page);
-  });
-});
+}

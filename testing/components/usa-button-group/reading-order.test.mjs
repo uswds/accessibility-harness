@@ -55,59 +55,23 @@ describe("default variant", () => {
   });
 });
 
-describe("segmented variant", () => {
-  test("[BG-O01] Controls are read in the order they are shown at 1280px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented");
-    await expectReadingOrderMatchesLayout(page);
-  });
+for (const variant of ["segmented", "text-wrapping", "nested"]) {
+  describe(`${variant} variant`, () => {
+    test("[BG-O01] Controls are read in the order they are shown at 1280px", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(variant);
+      await expectReadingOrderMatchesLayout(page);
+    });
 
-  test("[BG-O01] Controls are read in the order they are shown at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("segmented");
-    await expectReadingOrderMatchesLayout(page);
+    test("[BG-O01] Controls are read in the order they are shown at 320px", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openButtonGroup(variant);
+      await expectReadingOrderMatchesLayout(page);
+    });
   });
-});
-
-describe("text-wrapping variant", () => {
-  test("[BG-O01] Controls are read in the order they are shown at 1280px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("text-wrapping");
-    await expectReadingOrderMatchesLayout(page);
-  });
-
-  test("[BG-O01] Controls are read in the order they are shown at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("text-wrapping");
-    await expectReadingOrderMatchesLayout(page);
-  });
-});
-
-describe("nested variant", () => {
-  test("[BG-O01] Controls are read in the order they are shown at 1280px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("nested");
-    await expectReadingOrderMatchesLayout(page);
-  });
-
-  test("[BG-O01] Controls are read in the order they are shown at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButtonGroup("nested");
-    await expectReadingOrderMatchesLayout(page);
-  });
-});
+}

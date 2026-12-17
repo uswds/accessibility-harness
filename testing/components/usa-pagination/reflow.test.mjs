@@ -64,130 +64,39 @@ async function expectTextSpacingKeepsItemsReadable(page, variant) {
   });
 }
 
-describe("default variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("default");
-      await expectEveryItemFits(page, "default");
-    },
-  );
+for (const shownVariant of [
+  "default",
+  "unbounded",
+  "buttons",
+  "spanish",
+  "spanish-unbounded",
+  "test-elements",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    /**
+     * Scenario: at 320px, where the arrows are hidden, measure the seven items
+     * of the pagination.
+     * Expected: every item stays inside the viewport, so the first and last
+     * pages and their focus outlines are not cut off.
+     */
+    test(
+      "[PG-R01] Every item fits inside the viewport at 320px",
+      { tags: ["PG-PAGE-LIST-CLIPPED"] },
+      async ({ page, openPagination }) => {
+        await openPagination(shownVariant);
+        await expectEveryItemFits(page, shownVariant);
+      },
+    );
 
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await expectTextSpacingKeepsItemsReadable(page, "default");
+    test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
+      page,
+      openPagination,
+    }) => {
+      await openPagination(shownVariant);
+      await expectTextSpacingKeepsItemsReadable(page, shownVariant);
+    });
   });
-});
-
-describe("unbounded variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("unbounded");
-      await expectEveryItemFits(page, "unbounded");
-    },
-  );
-
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("unbounded");
-    await expectTextSpacingKeepsItemsReadable(page, "unbounded");
-  });
-});
-
-describe("buttons variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("buttons");
-      await expectEveryItemFits(page, "buttons");
-    },
-  );
-
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("buttons");
-    await expectTextSpacingKeepsItemsReadable(page, "buttons");
-  });
-});
-
-describe("spanish variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("spanish");
-      await expectEveryItemFits(page, "spanish");
-    },
-  );
-
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish");
-    await expectTextSpacingKeepsItemsReadable(page, "spanish");
-  });
-});
-
-describe("spanish-unbounded variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("spanish-unbounded");
-      await expectEveryItemFits(page, "spanish-unbounded");
-    },
-  );
-
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("spanish-unbounded");
-    await expectTextSpacingKeepsItemsReadable(page, "spanish-unbounded");
-  });
-});
+}
 
 describe("test variant", () => {
   test("[PG-R01] The single-page and four-page lists fit inside the viewport at 320px", async ({
@@ -228,30 +137,5 @@ describe("test variant", () => {
     await openPagination("test");
     await page.addStyleTag({ content: textSpacingCss() });
     await expectShortListsFitNarrow(page);
-  });
-});
-
-describe("test-elements variant", () => {
-  /**
-   * Scenario: at 320px, where the arrows are hidden, measure the seven items
-   * of the pagination.
-   * Expected: every item stays inside the viewport, so the first and last
-   * pages and their focus outlines are not cut off.
-   */
-  test(
-    "[PG-R01] Every item fits inside the viewport at 320px",
-    { tags: ["PG-PAGE-LIST-CLIPPED"] },
-    async ({ page, openPagination }) => {
-      await openPagination("test-elements");
-      await expectEveryItemFits(page, "test-elements");
-    },
-  );
-
-  test("[PG-R02] Text spacing keeps every item readable at 1280px", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("test-elements");
-    await expectTextSpacingKeepsItemsReadable(page, "test-elements");
   });
 });

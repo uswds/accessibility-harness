@@ -79,45 +79,17 @@ const itemsReflowWithIcons = (count) => async (page) => {
   await expectIconsVisible(page, count, { screenshot: zoomedCapture });
 };
 
-describe("default variant", () => {
-  test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, itemsGrowAndFit(3));
-  });
+for (const shownVariant of ["default", "custom-rich", "custom-size", "rich"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {
+      await atEachZoom(shownVariant, resizeFactors, itemsGrowAndFit(3));
+    });
 
-  test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
-    await atEachZoom("default", [4], itemsReflowWithIcons(3));
+    test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
+      await atEachZoom(shownVariant, [4], itemsReflowWithIcons(3));
+    });
   });
-});
-
-describe("custom-rich variant", () => {
-  test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {
-    await atEachZoom("custom-rich", resizeFactors, itemsGrowAndFit(3));
-  });
-
-  test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
-    await atEachZoom("custom-rich", [4], itemsReflowWithIcons(3));
-  });
-});
-
-describe("custom-size variant", () => {
-  test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {
-    await atEachZoom("custom-size", resizeFactors, itemsGrowAndFit(3));
-  });
-
-  test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
-    await atEachZoom("custom-size", [4], itemsReflowWithIcons(3));
-  });
-});
-
-describe("rich variant", () => {
-  test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {
-    await atEachZoom("rich", resizeFactors, itemsGrowAndFit(3));
-  });
-
-  test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
-    await atEachZoom("rich", [4], itemsReflowWithIcons(3));
-  });
-});
+}
 
 describe("simple variant", () => {
   test("[IL-Z01] Icons and text grow together and fit from 125% to 200% zoom", async () => {

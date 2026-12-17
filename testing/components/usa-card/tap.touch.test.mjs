@@ -39,34 +39,12 @@ async function expectEachTapActivatesOnce(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[CD-T01] A single-finger tap activates each card link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-T01] A single-finger tap activates each card link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-T01] A single-finger tap activates each card link once", async () => {
-    await withDevicePage("flag", (page) =>
-      expectEachTapActivatesOnce(page, "flag"),
-    );
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-T01] A single-finger tap activates each card link once", async () => {
-    await withDevicePage("media", (page) =>
-      expectEachTapActivatesOnce(page, "media"),
-    );
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-T01] A single-finger tap activates each card link once", async () => {
-    await withDevicePage("test", (page) =>
-      expectEachTapActivatesOnce(page, "test"),
-    );
-  });
-});
+}

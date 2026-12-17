@@ -16,91 +16,52 @@ async function expectItemsReflow(page, count) {
   await expectIconsBesideText(page, count);
 }
 
-describe("default variant", () => {
-  test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("default");
-    await expectItemsReflow(page, 3);
-  });
+for (const variant of ["default", "custom-size"]) {
+  describe(`${variant} variant`, () => {
+    test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openIconList(variant);
+      await expectItemsReflow(page, 3);
+    });
 
-  test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("default");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectItemsReflow(page, 3);
+    test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openIconList(variant);
+      await page.addStyleTag({ content: textSpacingCss() });
+      await expectItemsReflow(page, 3);
+    });
   });
-});
+}
 
-describe("custom-rich variant", () => {
-  test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("custom-rich");
-    await expectItemsReflow(page, 3);
-  });
+for (const variant of ["custom-rich", "rich"]) {
+  describe(`${variant} variant`, () => {
+    test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openIconList(variant);
+      await expectItemsReflow(page, 3);
+    });
 
-  test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("custom-rich");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectItemsReflow(page, 3);
-    await expectTitlesClearOfParagraphs(page);
+    test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
+      page,
+      openIconList,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openIconList(variant);
+      await page.addStyleTag({ content: textSpacingCss() });
+      await expectItemsReflow(page, 3);
+      await expectTitlesClearOfParagraphs(page);
+    });
   });
-});
-
-describe("custom-size variant", () => {
-  test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("custom-size");
-    await expectItemsReflow(page, 3);
-  });
-
-  test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("custom-size");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectItemsReflow(page, 3);
-  });
-});
-
-describe("rich variant", () => {
-  test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("rich");
-    await expectItemsReflow(page, 3);
-  });
-
-  test("[IL-R02] Text spacing keeps every item readable with its icon beside it at 320px", async ({
-    page,
-    openIconList,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openIconList("rich");
-    await page.addStyleTag({ content: textSpacingCss() });
-    await expectItemsReflow(page, 3);
-    await expectTitlesClearOfParagraphs(page);
-  });
-});
+}
 
 describe("simple variant", () => {
   test("[IL-R01] Items wrap with each icon beside its first line at 320px", async ({

@@ -34,46 +34,20 @@ async function expectLabelsDescribePurpose(page, variant) {
     ).toBeNull();
 }
 
-describe("default variant", () => {
-  test(
-    "[SN-C01] The navigation and link labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSideNavigation }) => {
-      await openSideNavigation("default");
-      await expectLabelsDescribePurpose(page, "default");
-    },
-  );
-});
-
-describe("one-level variant", () => {
-  test(
-    "[SN-C01] The navigation and link labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSideNavigation }) => {
-      await openSideNavigation("one-level");
-      await expectLabelsDescribePurpose(page, "one-level");
-    },
-  );
-});
-
-describe("two-levels variant", () => {
-  test(
-    "[SN-C01] The navigation and link labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSideNavigation }) => {
-      await openSideNavigation("two-levels");
-      await expectLabelsDescribePurpose(page, "two-levels");
-    },
-  );
-});
-
-describe("three-levels variant", () => {
-  test(
-    "[SN-C01] The navigation and link labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openSideNavigation }) => {
-      await openSideNavigation("three-levels");
-      await expectLabelsDescribePurpose(page, "three-levels");
-    },
-  );
-});
+for (const shownVariant of [
+  "default",
+  "one-level",
+  "two-levels",
+  "three-levels",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[SN-C01] The navigation and link labels describe their purpose",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openSideNavigation }) => {
+        await openSideNavigation(shownVariant);
+        await expectLabelsDescribePurpose(page, shownVariant);
+      },
+    );
+  });
+}

@@ -68,15 +68,17 @@ async function expectUsableAtEachZoom(variant, factors) {
     });
 }
 
-describe("default variant", () => {
-  test("[BG-Z01] Controls fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("default", resizeFactors);
-  });
+for (const shownVariant of ["default", "text-wrapping"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BG-Z01] Controls fit and keyboard use works from 125% to 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, resizeFactors);
+    });
 
-  test("[BG-Z02] Controls fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("default", [4]);
+    test("[BG-Z02] Controls fit and keyboard use works at 400% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [4]);
+    });
   });
-});
+}
 
 describe("segmented variant", () => {
   test("[BG-Z01] Controls fit and keyboard use works from 125% to 200% zoom", async () => {
@@ -96,16 +98,6 @@ describe("segmented variant", () => {
       await expectUsableAtEachZoom("segmented", [4]);
     },
   );
-});
-
-describe("text-wrapping variant", () => {
-  test("[BG-Z01] Controls fit and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("text-wrapping", resizeFactors);
-  });
-
-  test("[BG-Z02] Controls fit and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("text-wrapping", [4]);
-  });
 });
 
 describe("nested variant", () => {

@@ -94,138 +94,38 @@ async function expectCardLinks(page, variant) {
     ).toBe(linkLabel);
 }
 
-describe("default variant", () => {
-  test("[CD-S01] The card group is a list with one item per card holding its heading, image and link", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardList(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-S01] The card group is a list with one item per card holding its heading, image and link", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardList(page, shownVariant);
+    });
 
-  test("[CD-S02] Card headings are level 2 and named by the card titles", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardHeadings(page, "default");
-  });
+    test("[CD-S02] Card headings are level 2 and named by the card titles", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardHeadings(page, shownVariant);
+    });
 
-  test("[CD-S03] Each card image has its alt text as its accessible name", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectImageAlternatives(page, "default");
-  });
+    test("[CD-S03] Each card image has its alt text as its accessible name", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectImageAlternatives(page, shownVariant);
+    });
 
-  test("[CD-S04] Each card link has a link role, its visible text as its name and a destination", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardLinks(page, "default");
+    test("[CD-S04] Each card link has a link role, its visible text as its name and a destination", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardLinks(page, shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-S01] The card group is a list with one item per card holding its heading, image and link", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardList(page, "flag");
-  });
-
-  test("[CD-S02] Card headings are level 2 and named by the card titles", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardHeadings(page, "flag");
-  });
-
-  test("[CD-S03] Each card image has its alt text as its accessible name", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectImageAlternatives(page, "flag");
-  });
-
-  test("[CD-S04] Each card link has a link role, its visible text as its name and a destination", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardLinks(page, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-S01] The card group is a list with one item per card holding its heading, image and link", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardList(page, "media");
-  });
-
-  test("[CD-S02] Card headings are level 2 and named by the card titles", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardHeadings(page, "media");
-  });
-
-  test("[CD-S03] Each card image has its alt text as its accessible name", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectImageAlternatives(page, "media");
-  });
-
-  test("[CD-S04] Each card link has a link role, its visible text as its name and a destination", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardLinks(page, "media");
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-S01] The card group is a list with one item per card holding its heading, image and link", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardList(page, "test");
-  });
-
-  test("[CD-S02] Card headings are level 2 and named by the card titles", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardHeadings(page, "test");
-  });
-
-  test("[CD-S03] Each card image has its alt text as its accessible name", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectImageAlternatives(page, "test");
-  });
-
-  test("[CD-S04] Each card link has a link role, its visible text as its name and a destination", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardLinks(page, "test");
-  });
-});
+}

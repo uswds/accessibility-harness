@@ -110,114 +110,32 @@ async function expectCardsShownInOrder(page, variant) {
   await expectCardsInOneColumn(page, variant);
 }
 
-describe("default variant", () => {
-  test("[CD-O01] Each card reads its heading, image, text and link in that order", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardsReadInOrder(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-O01] Each card reads its heading, image, text and link in that order", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardsReadInOrder(page, shownVariant);
+    });
 
-  test("[CD-O02] Cards are shown in reading order in rows at 1280px and stacked at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardsShownInOrder(page, "default");
-  });
+    test("[CD-O02] Cards are shown in reading order in rows at 1280px and stacked at 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardsShownInOrder(page, shownVariant);
+    });
 
-  test("[CD-O03] Each card stacks its heading, text and link in reading order at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectCardSequence(page, "default", { flagApplies: true });
-    await page.setViewportSize(narrowViewport);
-    await expectCardSequence(page, "default", { flagApplies: false });
+    test("[CD-O03] Each card stacks its heading, text and link in reading order at 1280px and 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectCardSequence(page, shownVariant, { flagApplies: true });
+      await page.setViewportSize(narrowViewport);
+      await expectCardSequence(page, shownVariant, { flagApplies: false });
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-O01] Each card reads its heading, image, text and link in that order", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardsReadInOrder(page, "flag");
-  });
-
-  test("[CD-O02] Cards are shown in reading order in rows at 1280px and stacked at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardsShownInOrder(page, "flag");
-  });
-
-  test("[CD-O03] Each card stacks its heading, text and link in reading order at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectCardSequence(page, "flag", { flagApplies: true });
-    await page.setViewportSize(narrowViewport);
-    await expectCardSequence(page, "flag", { flagApplies: false });
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-O01] Each card reads its heading, image, text and link in that order", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardsReadInOrder(page, "media");
-  });
-
-  test("[CD-O02] Cards are shown in reading order in rows at 1280px and stacked at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardsShownInOrder(page, "media");
-  });
-
-  test("[CD-O03] Each card stacks its heading, text and link in reading order at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectCardSequence(page, "media", { flagApplies: true });
-    await page.setViewportSize(narrowViewport);
-    await expectCardSequence(page, "media", { flagApplies: false });
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-O01] Each card reads its heading, image, text and link in that order", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardsReadInOrder(page, "test");
-  });
-
-  test("[CD-O02] Cards are shown in reading order in rows at 1280px and stacked at 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardsShownInOrder(page, "test");
-  });
-
-  test("[CD-O03] Each card stacks its heading, text and link in reading order at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectCardSequence(page, "test", { flagApplies: true });
-    await page.setViewportSize(narrowViewport);
-    await expectCardSequence(page, "test", { flagApplies: false });
-  });
-});
+}

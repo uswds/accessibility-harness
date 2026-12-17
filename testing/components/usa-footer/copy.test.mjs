@@ -63,35 +63,15 @@ async function expectLabelsDescribePurpose(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test(
-    "[FT-C01] The navigation, link, heading and sign-up labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openFooter }) => {
-      await openFooter("default");
-      await expectLabelsDescribePurpose(page, "default");
-    },
-  );
-});
-
-describe("big variant", () => {
-  test(
-    "[FT-C01] The navigation, link, heading and sign-up labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openFooter }) => {
-      await openFooter("big");
-      await expectLabelsDescribePurpose(page, "big");
-    },
-  );
-});
-
-describe("slim variant", () => {
-  test(
-    "[FT-C01] The navigation, link, heading and sign-up labels describe their purpose",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openFooter }) => {
-      await openFooter("slim");
-      await expectLabelsDescribePurpose(page, "slim");
-    },
-  );
-});
+for (const shownVariant of ["default", "big", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[FT-C01] The navigation, link, heading and sign-up labels describe their purpose",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openFooter }) => {
+        await openFooter(shownVariant);
+        await expectLabelsDescribePurpose(page, shownVariant);
+      },
+    );
+  });
+}

@@ -62,22 +62,14 @@ async function expectSingleTapsSelectExactlyOne({ page, ids }) {
   );
 }
 
-describe("default variant", () => {
-  test("[RB-T01] Rotation preserves selection, readable labels and usable controls", async () => {
-    await withDevicePage("default", expectRotationRetainsSelection);
-  });
+for (const shownVariant of ["default", "tile"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[RB-T01] Rotation preserves selection, readable labels and usable controls", async () => {
+      await withDevicePage(shownVariant, expectRotationRetainsSelection);
+    });
 
-  test("[RB-T02] A single-finger tap selects only the tapped radio", async () => {
-    await withDevicePage("default", expectSingleTapsSelectExactlyOne);
+    test("[RB-T02] A single-finger tap selects only the tapped radio", async () => {
+      await withDevicePage(shownVariant, expectSingleTapsSelectExactlyOne);
+    });
   });
-});
-
-describe("tile variant", () => {
-  test("[RB-T01] Rotation preserves selection, readable labels and usable controls", async () => {
-    await withDevicePage("tile", expectRotationRetainsSelection);
-  });
-
-  test("[RB-T02] A single-finger tap selects only the tapped radio", async () => {
-    await withDevicePage("tile", expectSingleTapsSelectExactlyOne);
-  });
-});
+}

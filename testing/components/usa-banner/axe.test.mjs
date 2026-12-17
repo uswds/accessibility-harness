@@ -42,35 +42,17 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[BN-A01] Axe reports no violations with the guidance closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectNoAxeViolationsClosedAndOpen(page);
+for (const variant of ["default-spanish", "mil", "mil-spanish"]) {
+  describe(`${variant} variant`, () => {
+    test("[BN-A01] Axe reports no violations with the guidance closed or open", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectNoAxeViolationsClosedAndOpen(page);
+    });
   });
-});
-
-describe("mil variant", () => {
-  test("[BN-A01] Axe reports no violations with the guidance closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectNoAxeViolationsClosedAndOpen(page);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-A01] Axe reports no violations with the guidance closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectNoAxeViolationsClosedAndOpen(page);
-  });
-});
+}
 
 describe("consumer web component example", () => {
   test("[BN-A01] Axe reports no violations with the guidance closed or open", async ({

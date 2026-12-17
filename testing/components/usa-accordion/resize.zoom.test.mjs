@@ -67,29 +67,21 @@ async function expectReflowAtQuadrupleZoom(variant, prefix = "") {
   }
 }
 
-describe("default variant", () => {
-  test("[AC-Z01] Titles and panels fit and the keyboard toggles at 200% zoom", async () => {
-    await expectUsableAtDoubleZoom("default");
-  });
+for (const shownVariant of ["default", "icon-end"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AC-Z01] Titles and panels fit and the keyboard toggles at 200% zoom", async () => {
+      await expectUsableAtDoubleZoom(shownVariant);
+    });
 
-  test("[AC-Z02] Titles and panels fit and the keyboard toggles at 400% zoom", async () => {
-    await expectReflowAtQuadrupleZoom("default");
+    test("[AC-Z02] Titles and panels fit and the keyboard toggles at 400% zoom", async () => {
+      await expectReflowAtQuadrupleZoom(shownVariant);
+    });
   });
-});
+}
 
 describe("bordered variant", () => {
   test("[AC-Z01] Titles and panels fit and the keyboard toggles at 200% zoom", async () => {
     await expectUsableAtDoubleZoom("bordered", "b-");
-  });
-});
-
-describe("icon-end variant", () => {
-  test("[AC-Z01] Titles and panels fit and the keyboard toggles at 200% zoom", async () => {
-    await expectUsableAtDoubleZoom("icon-end");
-  });
-
-  test("[AC-Z02] Titles and panels fit and the keyboard toggles at 400% zoom", async () => {
-    await expectReflowAtQuadrupleZoom("icon-end");
   });
 });
 

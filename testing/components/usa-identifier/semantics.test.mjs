@@ -53,130 +53,41 @@ async function expectLogosNamedByImages(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectIdentifierTree(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "multiple-logos",
+  "multiple-logos-spanish",
+  "taxpayer-disclaimer",
+  "taxpayer-disclaimer-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-S01] The regions, landmark and list expose every part and link", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectIdentifierTree(page, shownVariant);
+    });
 
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectLogosNamedByImages(page, "default");
+    test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectLogosNamedByImages(page, shownVariant);
+    });
   });
-});
+}
 
-describe("default-spanish variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectIdentifierTree(page, "default-spanish");
+for (const shownVariant of ["no-logos", "no-logos-spanish"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-S01] The regions, landmark and list expose every part and link", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectIdentifierTree(page, shownVariant);
+    });
   });
-
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectLogosNamedByImages(page, "default-spanish");
-  });
-});
-
-describe("multiple-logos variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectIdentifierTree(page, "multiple-logos");
-  });
-
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectLogosNamedByImages(page, "multiple-logos");
-  });
-});
-
-describe("multiple-logos-spanish variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectIdentifierTree(page, "multiple-logos-spanish");
-  });
-
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectLogosNamedByImages(page, "multiple-logos-spanish");
-  });
-});
-
-describe("no-logos variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectIdentifierTree(page, "no-logos");
-  });
-});
-
-describe("no-logos-spanish variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos-spanish");
-    await expectIdentifierTree(page, "no-logos-spanish");
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectIdentifierTree(page, "taxpayer-disclaimer");
-  });
-
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectLogosNamedByImages(page, "taxpayer-disclaimer");
-  });
-});
-
-describe("taxpayer-disclaimer-spanish variant", () => {
-  test("[ID-S01] The regions, landmark and list expose every part and link", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectIdentifierTree(page, "taxpayer-disclaimer-spanish");
-  });
-
-  test("[ID-S02] Each logo link is named by its image, which names its agency", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectLogosNamedByImages(page, "taxpayer-disclaimer-spanish");
-  });
-});
+}

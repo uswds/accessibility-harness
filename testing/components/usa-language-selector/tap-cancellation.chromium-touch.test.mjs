@@ -143,44 +143,18 @@ async function expectLinkMoveOffCancels({
   ).toEqual(linkNames.map(() => 0));
 }
 
-describe("three-or-more variant", () => {
-  test("[LN-T03] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("three-or-more", expectReleaseOpens);
-  });
+for (const shownVariant of ["three-or-more", "unstyled", "in-header"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[LN-T03] A touch press opens nothing until release on the button", async () => {
+      await withTouchPage(shownVariant, expectReleaseOpens);
+    });
 
-  test("[LN-T03] Moving off the button before release cancels it", async () => {
-    await withTouchPage("three-or-more", expectButtonMoveOffCancels);
-  });
+    test("[LN-T03] Moving off the button before release cancels it", async () => {
+      await withTouchPage(shownVariant, expectButtonMoveOffCancels);
+    });
 
-  test("[LN-T03] Moving off a link before release cancels it", async () => {
-    await withTouchPage("three-or-more", expectLinkMoveOffCancels);
+    test("[LN-T03] Moving off a link before release cancels it", async () => {
+      await withTouchPage(shownVariant, expectLinkMoveOffCancels);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-T03] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("unstyled", expectReleaseOpens);
-  });
-
-  test("[LN-T03] Moving off the button before release cancels it", async () => {
-    await withTouchPage("unstyled", expectButtonMoveOffCancels);
-  });
-
-  test("[LN-T03] Moving off a link before release cancels it", async () => {
-    await withTouchPage("unstyled", expectLinkMoveOffCancels);
-  });
-});
-
-describe("in-header variant", () => {
-  test("[LN-T03] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("in-header", expectReleaseOpens);
-  });
-
-  test("[LN-T03] Moving off the button before release cancels it", async () => {
-    await withTouchPage("in-header", expectButtonMoveOffCancels);
-  });
-
-  test("[LN-T03] Moving off a link before release cancels it", async () => {
-    await withTouchPage("in-header", expectLinkMoveOffCancels);
-  });
-});
+}

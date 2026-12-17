@@ -37,61 +37,35 @@ async function expectTextSpacingFits(page) {
   await expectFitsClosedAndOpen(page);
 }
 
-describe("default variant", () => {
-  test("[BN-R01] Text spacing keeps the banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default");
-    await expectTextSpacingFits(page);
-  });
+for (const variant of ["default", "default-spanish", "mil-spanish"]) {
+  describe(`${variant} variant`, () => {
+    test("[BN-R01] Text spacing keeps the banner text readable, closed and open", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectTextSpacingFits(page);
+    });
 
-  test("[BN-R01-mobile] Text spacing keeps the mobile banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("default");
-    await expectTextSpacingFits(page);
-  });
+    test("[BN-R01-mobile] Text spacing keeps the mobile banner text readable, closed and open", async ({
+      page,
+      openBanner,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openBanner(variant);
+      await expectTextSpacingFits(page);
+    });
 
-  test("[BN-R02] The banner fits at 320px, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("default");
-    await expectFitsClosedAndOpen(page);
+    test("[BN-R02] The banner fits at 320px, closed and open", async ({
+      page,
+      openBanner,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openBanner(variant);
+      await expectFitsClosedAndOpen(page);
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  test("[BN-R01] Text spacing keeps the banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectTextSpacingFits(page);
-  });
-
-  test("[BN-R01-mobile] Text spacing keeps the mobile banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("default-spanish");
-    await expectTextSpacingFits(page);
-  });
-
-  test("[BN-R02] The banner fits at 320px, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("default-spanish");
-    await expectFitsClosedAndOpen(page);
-  });
-});
+}
 
 describe("mil variant", () => {
   test("[BN-R01] Text spacing keeps the banner text readable, closed and open", async ({
@@ -108,34 +82,6 @@ describe("mil variant", () => {
   }) => {
     await page.setViewportSize(narrowViewport);
     await openBanner("mil");
-    await expectFitsClosedAndOpen(page);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-R01] Text spacing keeps the banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectTextSpacingFits(page);
-  });
-
-  test("[BN-R01-mobile] Text spacing keeps the mobile banner text readable, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("mil-spanish");
-    await expectTextSpacingFits(page);
-  });
-
-  test("[BN-R02] The banner fits at 320px, closed and open", async ({
-    page,
-    openBanner,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openBanner("mil-spanish");
     await expectFitsClosedAndOpen(page);
   });
 });

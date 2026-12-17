@@ -34,35 +34,17 @@ async function expectFocusedControlsUncovered(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[HD-V07] An open submenu never covers the focused control", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("default");
-    await expectFocusedControlsUncovered(page, "default");
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-V07] An open submenu never covers the focused control", async ({
+      page,
+      openHeader,
+    }) => {
+      await openHeader(shownVariant);
+      await expectFocusedControlsUncovered(page, shownVariant);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-V07] An open submenu never covers the focused control", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("megamenu");
-    await expectFocusedControlsUncovered(page, "megamenu");
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-V07] An open submenu never covers the focused control", async ({
-    page,
-    openHeader,
-  }) => {
-    await openHeader("extended");
-    await expectFocusedControlsUncovered(page, "extended");
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-V07] An open submenu never covers the focused control", async ({

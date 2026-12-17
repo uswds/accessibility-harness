@@ -30,32 +30,14 @@ describe("default variant", () => {
   });
 });
 
-describe("large variant", () => {
-  test("[MD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("large"));
-  });
+for (const variant of ["large", "forced-action", "nested-form"]) {
+  describe(`${variant} variant`, () => {
+    test("[MD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[MD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "large");
+    test("[MD-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("forced-action variant", () => {
-  test("[MD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("forced-action"));
-  });
-
-  test("[MD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "forced-action");
-  });
-});
-
-describe("nested-form variant", () => {
-  test("[MD-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("nested-form"));
-  });
-
-  test("[MD-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "nested-form");
-  });
-});
+}

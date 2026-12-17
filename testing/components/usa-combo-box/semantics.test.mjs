@@ -152,23 +152,25 @@ describe("required configuration", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[CX-S01] Input and icon buttons expose names and roles", async ({
-    page,
-    openComboBox,
-  }) => {
-    await openComboBox("disabled");
-    await expectNamesAndRoles(page);
-  });
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[CX-S01] Input and icon buttons expose names and roles", async ({
+      page,
+      openComboBox,
+    }) => {
+      await openComboBox(variant);
+      await expectNamesAndRoles(page);
+    });
 
-  test("[CX-S04] Input and buttons are exposed as disabled", async ({
-    page,
-    openComboBox,
-  }) => {
-    await openComboBox("disabled");
-    await expectUnavailable(page, "disabled");
+    test("[CX-S04] Input and buttons are exposed as disabled", async ({
+      page,
+      openComboBox,
+    }) => {
+      await openComboBox(variant);
+      await expectUnavailable(page, variant);
+    });
   });
-});
+}
 
 describe("disabled preset configuration", () => {
   test("[CX-S04] Input and buttons are exposed as disabled", async ({
@@ -177,24 +179,6 @@ describe("disabled preset configuration", () => {
   }) => {
     await openComboBox("disabled-preset");
     await expectUnavailable(page, "disabled");
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[CX-S01] Input and icon buttons expose names and roles", async ({
-    page,
-    openComboBox,
-  }) => {
-    await openComboBox("aria-disabled");
-    await expectNamesAndRoles(page);
-  });
-
-  test("[CX-S04] Input and buttons are exposed as disabled", async ({
-    page,
-    openComboBox,
-  }) => {
-    await openComboBox("aria-disabled");
-    await expectUnavailable(page, "aria-disabled");
   });
 });
 

@@ -40,27 +40,18 @@ async function expectLabelsDescribeTrail(page, variant) {
   ).toBe(trails[variant].current);
 }
 
-describe("default variant", () => {
-  test(
-    "[BC-C01] The navigation, link and current page labels describe the trail",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBreadcrumb }) => {
-      await openBreadcrumb("default");
-      await expectLabelsDescribeTrail(page, "default");
-    },
-  );
-});
-
-describe("truncate variant", () => {
-  test(
-    "[BC-C01] The navigation, link and current page labels describe the trail",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openBreadcrumb }) => {
-      await openBreadcrumb("truncate");
-      await expectLabelsDescribeTrail(page, "truncate");
-    },
-  );
-});
+for (const shownVariant of ["default", "truncate"]) {
+  describe(`${shownVariant} variant`, () => {
+    test(
+      "[BC-C01] The navigation, link and current page labels describe the trail",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openBreadcrumb }) => {
+        await openBreadcrumb(shownVariant);
+        await expectLabelsDescribeTrail(page, shownVariant);
+      },
+    );
+  });
+}
 
 describe("metadata integration", () => {
   test(

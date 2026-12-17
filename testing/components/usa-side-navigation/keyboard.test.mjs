@@ -61,40 +61,42 @@ async function expectFocusKeepsContext(page, variant) {
   await expectNoContextChange(page, () => walkLinks(page, variant));
 }
 
-describe("default variant", () => {
-  test("[SN-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectTabOrder(page, "default");
-  });
+for (const shownVariant of ["default", "three-levels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-K01] Tab reaches every link in order and then leaves", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
 
-  test("[SN-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectReverseTabOrder(page, "default");
-  });
+    test("[SN-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectReverseTabOrder(page, shownVariant);
+    });
 
-  test("[SN-K03] Enter activates each focused link once", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("default");
-    await expectEnterActivates(page, "default");
-  });
+    test("[SN-K03] Enter activates each focused link once", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await openSideNavigation(shownVariant);
+      await expectEnterActivates(page, shownVariant);
+    });
 
-  test("[SN-K04] Focusing each link leaves the page context unchanged", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await observeWindowRequests(page);
-    await openSideNavigation("default");
-    await expectFocusKeepsContext(page, "default");
+    test("[SN-K04] Focusing each link leaves the page context unchanged", async ({
+      page,
+      openSideNavigation,
+    }) => {
+      await observeWindowRequests(page);
+      await openSideNavigation(shownVariant);
+      await expectFocusKeepsContext(page, shownVariant);
+    });
   });
-});
+}
 
 describe("one-level variant", () => {
   test("[SN-K01] Tab reaches every link in order and then leaves", async ({
@@ -129,40 +131,5 @@ describe("two-levels variant", () => {
   }) => {
     await openSideNavigation("two-levels");
     await expectEnterActivates(page, "two-levels");
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectTabOrder(page, "three-levels");
-  });
-
-  test("[SN-K02] Shift+Tab reaches every link in reverse order and then leaves", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectReverseTabOrder(page, "three-levels");
-  });
-
-  test("[SN-K03] Enter activates each focused link once", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await expectEnterActivates(page, "three-levels");
-  });
-
-  test("[SN-K04] Focusing each link leaves the page context unchanged", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await observeWindowRequests(page);
-    await openSideNavigation("three-levels");
-    await expectFocusKeepsContext(page, "three-levels");
   });
 });

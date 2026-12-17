@@ -86,27 +86,18 @@ async function expectKeyboardSelectionKeepsTextFit(page, count) {
   }
 }
 
-describe("default variant", () => {
-  test("[CB-Z03] Legend and labels fit and keyboard selection works at 200% text-only zoom", async () => {
-    await withCheckbox(openZoomed, "default", async (page) => {
-      await expectDoubledText(page, "default");
-      await expectTextBlocksFit(page, 5);
-      await expectIndicatorsClearOfText(page);
-      await expectKeyboardSelectionKeepsTextFit(page, 5);
+for (const shownVariant of ["default", "tile"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CB-Z03] Legend and labels fit and keyboard selection works at 200% text-only zoom", async () => {
+      await withCheckbox(openZoomed, shownVariant, async (page) => {
+        await expectDoubledText(page, shownVariant);
+        await expectTextBlocksFit(page, 5);
+        await expectIndicatorsClearOfText(page);
+        await expectKeyboardSelectionKeepsTextFit(page, 5);
+      });
     });
   });
-});
-
-describe("tile variant", () => {
-  test("[CB-Z03] Legend and labels fit and keyboard selection works at 200% text-only zoom", async () => {
-    await withCheckbox(openZoomed, "tile", async (page) => {
-      await expectDoubledText(page, "tile");
-      await expectTextBlocksFit(page, 5);
-      await expectIndicatorsClearOfText(page);
-      await expectKeyboardSelectionKeepsTextFit(page, 5);
-    });
-  });
-});
+}
 
 describe("aria-disabled tile variant", () => {
   test("[CB-Z03] Legend and labels fit at 200% text-only zoom", async () => {

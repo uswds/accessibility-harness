@@ -28,45 +28,29 @@ describe("default variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[RS-A01] Axe reports no violations", async ({
-    page,
-    openRangeSlider,
-  }) => {
-    await openRangeSlider("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[RS-A01] Axe reports no violations", async ({
+      page,
+      openRangeSlider,
+    }) => {
+      await openRangeSlider(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
-describe("aria-disabled variant", () => {
-  test("[RS-A01] Axe reports no violations", async ({
-    page,
-    openRangeSlider,
-  }) => {
-    await openRangeSlider("aria-disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["unit", "preposition"]) {
+  describe(`${variant} configuration`, () => {
+    test("[RS-A01] Axe reports no violations", async ({
+      page,
+      openRangeSlider,
+    }) => {
+      await openRangeSlider(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("unit configuration", () => {
-  test("[RS-A01] Axe reports no violations", async ({
-    page,
-    openRangeSlider,
-  }) => {
-    await openRangeSlider("unit");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("preposition configuration", () => {
-  test("[RS-A01] Axe reports no violations", async ({
-    page,
-    openRangeSlider,
-  }) => {
-    await openRangeSlider("preposition");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("consumer sticky header example", () => {
   test("[RS-A02] Axe reports no violations", async ({

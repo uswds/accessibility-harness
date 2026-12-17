@@ -25,22 +25,24 @@ async function expectTextSpacingFits(page) {
   await expectButtonsFit(page);
 }
 
-describe("default variant", () => {
-  test("[BG-R01] Every control fits at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await expectNarrowLayoutFits(page, "default", openButtonGroup);
-  });
+for (const shownVariant of ["default", "text-wrapping"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[BG-R01] Every control fits at 320px", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await expectNarrowLayoutFits(page, shownVariant, openButtonGroup);
+    });
 
-  test("[BG-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await expectTextSpacingFits(page);
+    test("[BG-R02] Text spacing keeps labels readable", async ({
+      page,
+      openButtonGroup,
+    }) => {
+      await openButtonGroup(shownVariant);
+      await expectTextSpacingFits(page);
+    });
   });
-});
+}
 
 describe("segmented variant", () => {
   /**
@@ -62,23 +64,6 @@ describe("segmented variant", () => {
     openButtonGroup,
   }) => {
     await openButtonGroup("segmented");
-    await expectTextSpacingFits(page);
-  });
-});
-
-describe("text-wrapping variant", () => {
-  test("[BG-R01] Every control fits at 320px", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await expectNarrowLayoutFits(page, "text-wrapping", openButtonGroup);
-  });
-
-  test("[BG-R02] Text spacing keeps labels readable", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("text-wrapping");
     await expectTextSpacingFits(page);
   });
 });

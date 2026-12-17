@@ -61,106 +61,30 @@ async function expectNamesContainLabels(page) {
   await expectLabelsInNames(page, { fields: [], buttons: page.locator(links) });
 }
 
-describe("default variant", () => {
-  test("[CD-P01] Card links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectLinksLargeEnough(page, "default");
-  });
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-P01] Card links are at least 24px or spaced apart at 1280px and 320px", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectLinksLargeEnough(page, shownVariant);
+    });
 
-  test("[CD-P02] A card link activates only when the mouse is released on it", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectPressCancels(page, "default");
-  });
+    test("[CD-P02] A card link activates only when the mouse is released on it", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectPressCancels(page, shownVariant);
+    });
 
-  test("[CD-P03] Card link names contain the visible labels", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await expectNamesContainLabels(page);
+    test("[CD-P03] Card link names contain the visible labels", async ({
+      page,
+      openCard,
+    }) => {
+      await openCard(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-P01] Card links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectLinksLargeEnough(page, "flag");
-  });
-
-  test("[CD-P02] A card link activates only when the mouse is released on it", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectPressCancels(page, "flag");
-  });
-
-  test("[CD-P03] Card link names contain the visible labels", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-P01] Card links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectLinksLargeEnough(page, "media");
-  });
-
-  test("[CD-P02] A card link activates only when the mouse is released on it", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectPressCancels(page, "media");
-  });
-
-  test("[CD-P03] Card link names contain the visible labels", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-P01] Card links are at least 24px or spaced apart at 1280px and 320px", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectLinksLargeEnough(page, "test");
-  });
-
-  test("[CD-P02] A card link activates only when the mouse is released on it", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectPressCancels(page, "test");
-  });
-
-  test("[CD-P03] Card link names contain the visible labels", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("test");
-    await expectNamesContainLabels(page);
-  });
-});
+}

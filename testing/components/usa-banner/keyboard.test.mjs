@@ -171,134 +171,50 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[BN-K01] Enter opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectKeyTogglesGuidance(page, "Enter");
-  });
+for (const variant of ["default-spanish", "mil", "mil-spanish"]) {
+  describe(`${variant} variant`, () => {
+    test("[BN-K01] Enter opens the guidance and closes it again", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectKeyTogglesGuidance(page, "Enter");
+    });
 
-  test("[BN-K02] Space opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectKeyTogglesGuidance(page, "Space");
-  });
+    test("[BN-K02] Space opens the guidance and closes it again", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectKeyTogglesGuidance(page, "Space");
+    });
 
-  test("[BN-K03] Tab moves from the button past the guidance, closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectTabPassesThrough(page);
-  });
+    test("[BN-K03] Tab moves from the button past the guidance, closed or open", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectTabPassesThrough(page);
+    });
 
-  test("[BN-K04] Shift+Tab moves back past the open guidance to the button, then before the banner", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("default-spanish");
-    await expectShiftTabPassesThrough(page);
-  });
+    test("[BN-K04] Shift+Tab moves back past the open guidance to the button, then before the banner", async ({
+      page,
+      openBanner,
+    }) => {
+      await openBanner(variant);
+      await expectShiftTabPassesThrough(page);
+    });
 
-  test("[BN-K05] Focus alone opens nothing and moves nothing", async ({
-    page,
-    openBanner,
-  }) => {
-    await observeWindowRequests(page);
-    await openBanner("default-spanish");
-    await expectFocusChangesNothing(page);
+    test("[BN-K05] Focus alone opens nothing and moves nothing", async ({
+      page,
+      openBanner,
+    }) => {
+      await observeWindowRequests(page);
+      await openBanner(variant);
+      await expectFocusChangesNothing(page);
+    });
   });
-});
-
-describe("mil variant", () => {
-  test("[BN-K01] Enter opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectKeyTogglesGuidance(page, "Enter");
-  });
-
-  test("[BN-K02] Space opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectKeyTogglesGuidance(page, "Space");
-  });
-
-  test("[BN-K03] Tab moves from the button past the guidance, closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectTabPassesThrough(page);
-  });
-
-  test("[BN-K04] Shift+Tab moves back past the open guidance to the button, then before the banner", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil");
-    await expectShiftTabPassesThrough(page);
-  });
-
-  test("[BN-K05] Focus alone opens nothing and moves nothing", async ({
-    page,
-    openBanner,
-  }) => {
-    await observeWindowRequests(page);
-    await openBanner("mil");
-    await expectFocusChangesNothing(page);
-  });
-});
-
-describe("mil-spanish variant", () => {
-  test("[BN-K01] Enter opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectKeyTogglesGuidance(page, "Enter");
-  });
-
-  test("[BN-K02] Space opens the guidance and closes it again", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectKeyTogglesGuidance(page, "Space");
-  });
-
-  test("[BN-K03] Tab moves from the button past the guidance, closed or open", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectTabPassesThrough(page);
-  });
-
-  test("[BN-K04] Shift+Tab moves back past the open guidance to the button, then before the banner", async ({
-    page,
-    openBanner,
-  }) => {
-    await openBanner("mil-spanish");
-    await expectShiftTabPassesThrough(page);
-  });
-
-  test("[BN-K05] Focus alone opens nothing and moves nothing", async ({
-    page,
-    openBanner,
-  }) => {
-    await observeWindowRequests(page);
-    await openBanner("mil-spanish");
-    await expectFocusChangesNothing(page);
-  });
-});
+}
 
 describe("consumer web component example", () => {
   test("[BN-K01] Enter opens the guidance and closes it again", async ({

@@ -15,42 +15,14 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[CL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of ["default", "fancy-date", "media", "only-headers"]) {
+  describe(`${variant} variant`, () => {
+    test("[CL-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openCollection,
+    }) => {
+      await openCollection(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("fancy-date variant", () => {
-  test("[CL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("fancy-date");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("media variant", () => {
-  test("[CL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("media");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("only-headers variant", () => {
-  test("[CL-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openCollection,
-  }) => {
-    await openCollection("only-headers");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}

@@ -52,11 +52,13 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[ID-Z01] Every part fits and keyboard use works at 200% zoom", async () => {
-    await expectUsableAtEachZoom("default-spanish", [2]);
+for (const shownVariant of ["default-spanish", "no-logos"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-Z01] Every part fits and keyboard use works at 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [2]);
+    });
   });
-});
+}
 
 describe("multiple-logos variant", () => {
   test("[ID-Z01] Both logos and every part fit and keyboard use works from 125% to 200% zoom", async () => {
@@ -71,12 +73,6 @@ describe("multiple-logos variant", () => {
 describe("multiple-logos-spanish variant", () => {
   test("[ID-Z02] Long labels wrap and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("multiple-logos-spanish", [4], lengthenLinks);
-  });
-});
-
-describe("no-logos variant", () => {
-  test("[ID-Z01] Every part fits and keyboard use works at 200% zoom", async () => {
-    await expectUsableAtEachZoom("no-logos", [2]);
   });
 });
 

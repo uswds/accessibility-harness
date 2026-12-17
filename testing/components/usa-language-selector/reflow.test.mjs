@@ -46,43 +46,26 @@ describe("default variant", () => {
   });
 });
 
-describe("three-or-more variant", () => {
-  test("[LN-R01] Text spacing keeps the button and every link readable", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectTextSpacingFits(page, "three-or-more");
-  });
+for (const shownVariant of ["three-or-more", "unstyled"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[LN-R01] Text spacing keeps the button and every link readable", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(shownVariant);
+      await expectTextSpacingFits(page, shownVariant);
+    });
 
-  test("[LN-R02] The button and open list fit at 320px", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openLanguageSelector("three-or-more");
-    await expectOpenSelectorFits(page, "three-or-more");
+    test("[LN-R02] The button and open list fit at 320px", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await page.setViewportSize(narrowViewport);
+      await openLanguageSelector(shownVariant);
+      await expectOpenSelectorFits(page, shownVariant);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-R01] Text spacing keeps the button and every link readable", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectTextSpacingFits(page, "unstyled");
-  });
-
-  test("[LN-R02] The button and open list fit at 320px", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openLanguageSelector("unstyled");
-    await expectOpenSelectorFits(page, "unstyled");
-  });
-});
+}
 
 describe("in-header variant", () => {
   test("[LN-R01] Text spacing keeps the button and every link readable", async ({

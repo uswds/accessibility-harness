@@ -204,12 +204,16 @@ const skippingIssues = (test, knownBugsEnabled) =>
 const absentFeatures = (test) =>
   issueTags(test).filter((tag) => issuesByName[tag].kind === "absent-feature");
 
-// One entry per test in the code (file and line), with the environments that
-// ran it and the first line of each distinct error.
+// A test in the code: its file, line and name, since one line in a variant
+// loop registers a test per variant.
+const testKey = ({ file, line, fullName }) => `${file}#${line}#${fullName}`;
+
+// One entry per test in the code, with the environments that ran it and the
+// first line of each distinct error.
 function byTestCode(tests) {
   const entries = new Map();
   for (const test of tests) {
-    const key = `${test.file}#${test.line ?? test.fullName}`;
+    const key = testKey(test);
     const entry = entries.get(key) ?? {
       file: test.file,
       line: test.line ?? null,
@@ -533,7 +537,7 @@ export function buildReport(
         // switched-off test the same check ID as a passing sibling.
         const outcomeRank = new Map();
         for (const test of componentTests) {
-          const key = `${test.file}#${test.line}`;
+          const key = testKey(test);
           const rank =
             test.state === "failed"
               ? 0
@@ -542,8 +546,14 @@ export function buildReport(
                 : 2;
           outcomeRank.set(key, Math.min(outcomeRank.get(key) ?? 2, rank));
         }
-        const rankOf = ({ file, line }) =>
-          outcomeRank.get(`${file}#${line}`) ?? 2;
+        // Vitest's fullName joins the describes and the title with " > ".
+        const rankOf = (test) =>
+          outcomeRank.get(
+            testKey({
+              ...test,
+              fullName: [...test.describePath, test.title].join(" > "),
+            }),
+          ) ?? 2;
         const checkIds = [
           ...new Set(requirements.flatMap(({ checkIds: ids }) => ids)),
         ];

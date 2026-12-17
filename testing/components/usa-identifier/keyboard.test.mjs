@@ -94,15 +94,17 @@ describe("default variant", () => {
   });
 });
 
-describe("default-spanish variant", () => {
-  test("[ID-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectTabOrder(page, "default-spanish");
+for (const shownVariant of ["default-spanish", "taxpayer-disclaimer"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-K01] Tab reaches every link in order and then leaves", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectTabOrder(page, shownVariant);
+    });
   });
-});
+}
 
 describe("multiple-logos variant", () => {
   test("[ID-K01] Tab reaches both logos and every link in order and then leaves", async ({
@@ -182,16 +184,6 @@ describe("no-logos-spanish variant", () => {
   }) => {
     await openIdentifier("no-logos-spanish");
     await expectEnterActivates(page, "no-logos-spanish");
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-K01] Tab reaches every link in order and then leaves", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectTabOrder(page, "taxpayer-disclaimer");
   });
 });
 

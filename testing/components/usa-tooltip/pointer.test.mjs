@@ -128,113 +128,61 @@ async function expectMouseActivatesOnRelease(page, variant) {
 /** Triggers that show text; the icon trigger shows none, so innerText is empty. */
 const textTriggers = (page) => page.locator(".usa-tooltip__trigger:not(svg)");
 
-describe("default variant", () => {
-  test("[TT-P01] The pointer moves onto each tooltip without hiding it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectEachHoverable(page, "default");
-  });
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-P01] The pointer moves onto each tooltip without hiding it", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectEachHoverable(page, shownVariant);
+    });
 
-  test("[TT-P02] Each tooltip stays shown while the pointer rests on it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await pauseClock(page);
-    await openTooltip("default");
-    await expectHoverPersists(page, "default");
-  });
+    test("[TT-P02] Each tooltip stays shown while the pointer rests on it", async ({
+      page,
+      openTooltip,
+    }) => {
+      await pauseClock(page);
+      await openTooltip(shownVariant);
+      await expectHoverPersists(page, shownVariant);
+    });
 
-  test("[TT-P03] Escape hides each tooltip without moving the pointer", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectEscapeHidesUnderPointer(page, "default");
-  });
+    test("[TT-P03] Escape hides each tooltip without moving the pointer", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectEscapeHidesUnderPointer(page, shownVariant);
+    });
 
-  test("[TT-P04] Every trigger is at least 24px or spaced apart", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTargetsMeetMinimumSize(page, ".usa-tooltip__trigger");
-  });
+    test("[TT-P04] Every trigger is at least 24px or spaced apart", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTargetsMeetMinimumSize(page, ".usa-tooltip__trigger");
+    });
 
-  test("[TT-P05] Mouse activation happens on release and moving off cancels it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectMouseActivatesOnRelease(page, "default");
-  });
+    test("[TT-P05] Mouse activation happens on release and moving off cancels it", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectMouseActivatesOnRelease(page, shownVariant);
+    });
 
-  test("[TT-P06] Visible labels are part of the trigger names", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectLabelsInNames(page, {
-      fields: [],
-      buttons: textTriggers(page),
+    test("[TT-P06] Visible labels are part of the trigger names", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectLabelsInNames(page, {
+        fields: [],
+        buttons: textTriggers(page),
+      });
     });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-P01] The pointer moves onto each tooltip without hiding it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectEachHoverable(page, "utility");
-  });
-
-  test("[TT-P02] Each tooltip stays shown while the pointer rests on it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await pauseClock(page);
-    await openTooltip("utility");
-    await expectHoverPersists(page, "utility");
-  });
-
-  test("[TT-P03] Escape hides each tooltip without moving the pointer", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectEscapeHidesUnderPointer(page, "utility");
-  });
-
-  test("[TT-P04] Every trigger is at least 24px or spaced apart", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTargetsMeetMinimumSize(page, ".usa-tooltip__trigger");
-  });
-
-  test("[TT-P05] Mouse activation happens on release and moving off cancels it", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectMouseActivatesOnRelease(page, "utility");
-  });
-
-  test("[TT-P06] Visible labels are part of the trigger names", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectLabelsInNames(page, {
-      fields: [],
-      buttons: textTriggers(page),
-    });
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-P01] The pointer moves onto each tooltip without hiding it", async ({

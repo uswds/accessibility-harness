@@ -63,41 +63,25 @@ async function expectClosedListUnread(page) {
     );
 }
 
-describe("three-or-more variant", () => {
-  test("[LN-O01] The button and links read in the order they are shown", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectOpenListReadsInOrder(page);
-  });
+for (const variant of ["three-or-more", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test("[LN-O01] The button and links read in the order they are shown", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(variant);
+      await expectOpenListReadsInOrder(page);
+    });
 
-  test("[LN-O02] The closed list stays out of the reading order", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("three-or-more");
-    await expectClosedListUnread(page);
+    test("[LN-O02] The closed list stays out of the reading order", async ({
+      page,
+      openLanguageSelector,
+    }) => {
+      await openLanguageSelector(variant);
+      await expectClosedListUnread(page);
+    });
   });
-});
-
-describe("unstyled variant", () => {
-  test("[LN-O01] The button and links read in the order they are shown", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectOpenListReadsInOrder(page);
-  });
-
-  test("[LN-O02] The closed list stays out of the reading order", async ({
-    page,
-    openLanguageSelector,
-  }) => {
-    await openLanguageSelector("unstyled");
-    await expectClosedListUnread(page);
-  });
-});
+}
 
 describe("in-header variant", () => {
   test("[LN-O01] The button and links read in the order they are shown", async ({

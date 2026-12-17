@@ -15,95 +15,27 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await inBothLayouts(page, () => expectNoAxeViolations(page));
 }
 
-describe("default variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of [
+  "default",
+  "center-counters-sm",
+  "center-counters",
+  "center-no-labels",
+  "center",
+  "counters-sm",
+  "counters",
+  "no-labels",
+  "short",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openStepIndicator,
+    }) => {
+      await openStepIndicator(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("center-counters-sm variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters-sm");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("center-counters variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-counters");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("center-no-labels variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center-no-labels");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("center variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("center");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("counters-sm variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters-sm");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("counters variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("counters");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("no-labels variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("no-labels");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("short variant", () => {
-  test("[SI-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("short");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}
 
 describe("consumer multi-step form example", () => {
   /**

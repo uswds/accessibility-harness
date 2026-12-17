@@ -68,134 +68,51 @@ async function expectNamesContainLabels(page) {
   });
 }
 
-describe("default variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("default");
-    await expectLinksInline(page, "default");
+for (const shownVariant of [
+  "default",
+  "emergency",
+  "info",
+  "no-header",
+  "no-icon",
+  "slim",
+  "success",
+  "warning",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectLinksInline(page, shownVariant);
+    });
   });
-});
+}
 
-describe("emergency variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectLinksInline(page, "emergency");
-  });
-});
+for (const shownVariant of ["error", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectLinksInline(page, shownVariant);
+    });
 
-describe("error variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectLinksInline(page, "error");
-  });
+    test("[AL-P02] The alert's link activates only when the mouse is released on it", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectPressCancels(page);
+    });
 
-  test("[AL-P02] The alert's link activates only when the mouse is released on it", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectPressCancels(page);
+    test("[AL-P03] Accessible names contain the visible labels", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectNamesContainLabels(page);
+    });
   });
-
-  test("[AL-P03] Accessible names contain the visible labels", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectNamesContainLabels(page);
-  });
-});
-
-describe("info variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectLinksInline(page, "info");
-  });
-});
-
-describe("no-header variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectLinksInline(page, "no-header");
-  });
-});
-
-describe("no-icon variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-icon");
-    await expectLinksInline(page, "no-icon");
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectLinksInline(page, "slim");
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectLinksInline(page, "success");
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectLinksInline(page, "warning");
-  });
-});
-
-describe("test variant", () => {
-  test("[AL-P01] Links sit inline in their text and take the pointer on every line at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await expectLinksInline(page, "test");
-  });
-
-  test("[AL-P02] The alert's link activates only when the mouse is released on it", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await expectPressCancels(page);
-  });
-
-  test("[AL-P03] Accessible names contain the visible labels", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await expectNamesContainLabels(page);
-  });
-});
+}

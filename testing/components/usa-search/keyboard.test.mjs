@@ -133,266 +133,55 @@ async function expectTypingChangesNothing(page) {
   await expectFocus(page, id);
 }
 
-describe("default variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectTabOrder(page);
-  });
+for (const variant of [
+  "default",
+  "big",
+  "small",
+  "lang-es",
+  "big-lang-es",
+  "small-lang-es",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectTabOrder(page);
+    });
 
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectEnterSubmitsOnce(page);
-  });
+    test("[SR-K02] Enter in the field submits the query once", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectEnterSubmitsOnce(page);
+    });
 
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectButtonKeysSubmit(page);
-  });
+    test("[SR-K03] Enter and Space on the button each submit the query once", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(variant);
+      await expectButtonKeysSubmit(page);
+    });
 
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("default");
-    await expectFocusChangesNothing(page);
-  });
+    test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
+      page,
+      openSearch,
+    }) => {
+      await observeWindowRequests(page);
+      await openSearch(variant);
+      await expectFocusChangesNothing(page);
+    });
 
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("default");
-    await expectTypingChangesNothing(page);
+    test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
+      page,
+      openSearch,
+    }) => {
+      await observeWindowRequests(page);
+      await openSearch(variant);
+      await expectTypingChangesNothing(page);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectTabOrder(page);
-  });
-
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectEnterSubmitsOnce(page);
-  });
-
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectButtonKeysSubmit(page);
-  });
-
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("big");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("big");
-    await expectTypingChangesNothing(page);
-  });
-});
-
-describe("small variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small");
-    await expectTabOrder(page);
-  });
-
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small");
-    await expectEnterSubmitsOnce(page);
-  });
-
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small");
-    await expectButtonKeysSubmit(page);
-  });
-
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("small");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("small");
-    await expectTypingChangesNothing(page);
-  });
-});
-
-describe("lang-es variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("lang-es");
-    await expectTabOrder(page);
-  });
-
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("lang-es");
-    await expectEnterSubmitsOnce(page);
-  });
-
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("lang-es");
-    await expectButtonKeysSubmit(page);
-  });
-
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("lang-es");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("lang-es");
-    await expectTypingChangesNothing(page);
-  });
-});
-
-describe("big-lang-es variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big-lang-es");
-    await expectTabOrder(page);
-  });
-
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big-lang-es");
-    await expectEnterSubmitsOnce(page);
-  });
-
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big-lang-es");
-    await expectButtonKeysSubmit(page);
-  });
-
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("big-lang-es");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("big-lang-es");
-    await expectTypingChangesNothing(page);
-  });
-});
-
-describe("small-lang-es variant", () => {
-  test("[SR-K01] Tab and Shift+Tab move from the field to the button and out of the form", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small-lang-es");
-    await expectTabOrder(page);
-  });
-
-  test("[SR-K02] Enter in the field submits the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small-lang-es");
-    await expectEnterSubmitsOnce(page);
-  });
-
-  test("[SR-K03] Enter and Space on the button each submit the query once", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small-lang-es");
-    await expectButtonKeysSubmit(page);
-  });
-
-  test("[SR-K04] Focusing the field or the button does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("small-lang-es");
-    await expectFocusChangesNothing(page);
-  });
-
-  test("[SR-K05] Typing in the field does not submit, navigate or move focus", async ({
-    page,
-    openSearch,
-  }) => {
-    await observeWindowRequests(page);
-    await openSearch("small-lang-es");
-    await expectTypingChangesNothing(page);
-  });
-});
+}

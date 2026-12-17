@@ -42,151 +42,77 @@ async function expectIconDecorative(page) {
   expect(icon.content, "The alert icon's generated text").toBe('""');
 }
 
-describe("default variant", () => {
-  test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("default");
-    await expectAlertTree(page, "default");
+for (const shownVariant of ["default", "no-icon"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectAlertTree(page, shownVariant);
+    });
   });
-});
+}
 
-describe("emergency variant", () => {
-  test("[AL-S01] The alert role holds the level 4 heading, then the text and its link", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectAlertTree(page, "emergency");
-  });
+for (const shownVariant of ["emergency", "error"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-S01] The alert role holds the level 4 heading, then the text and its link", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectAlertTree(page, shownVariant);
+    });
 
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectIconDecorative(page);
+    test("[AL-S02] The type icon is generated content without text", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectIconDecorative(page);
+    });
   });
-});
+}
 
-describe("error variant", () => {
-  test("[AL-S01] The alert role holds the level 4 heading, then the text and its link", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectAlertTree(page, "error");
-  });
+for (const shownVariant of ["info", "success", "warning"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-S01] The level 4 heading comes before the text and its link", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectAlertTree(page, shownVariant);
+    });
 
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectIconDecorative(page);
+    test("[AL-S02] The type icon is generated content without text", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectIconDecorative(page);
+    });
   });
-});
+}
 
-describe("info variant", () => {
-  test("[AL-S01] The level 4 heading comes before the text and its link", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectAlertTree(page, "info");
-  });
+for (const shownVariant of ["no-header", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectAlertTree(page, shownVariant);
+    });
 
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectIconDecorative(page);
+    test("[AL-S02] The type icon is generated content without text", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectIconDecorative(page);
+    });
   });
-});
-
-describe("no-header variant", () => {
-  test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectAlertTree(page, "no-header");
-  });
-
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-header");
-    await expectIconDecorative(page);
-  });
-});
-
-describe("no-icon variant", () => {
-  test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("no-icon");
-    await expectAlertTree(page, "no-icon");
-  });
-});
-
-describe("slim variant", () => {
-  test("[AL-S01] The alert exposes its text and link without a role of its own", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectAlertTree(page, "slim");
-  });
-
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("slim");
-    await expectIconDecorative(page);
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-S01] The level 4 heading comes before the text and its link", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectAlertTree(page, "success");
-  });
-
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectIconDecorative(page);
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-S01] The level 4 heading comes before the text and its link", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectAlertTree(page, "warning");
-  });
-
-  test("[AL-S02] The type icon is generated content without text", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectIconDecorative(page);
-  });
-});
+}
 
 describe("test variant", () => {
   test("[AL-S01] The text, its link and the three nested list levels keep their structure", async ({

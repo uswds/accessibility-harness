@@ -56,15 +56,17 @@ describe("headings variant", () => {
   );
 });
 
-describe("line-length variant", () => {
-  test("[TY-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("line-length"), "line-length");
-  });
+for (const variant of ["line-length", "spacing"]) {
+  describe(`${variant} variant`, () => {
+    test("[TY-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant), variant);
+    });
 
-  test("[TY-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "line-length");
+    test("[TY-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
 describe("line length partial", () => {
   /**
@@ -74,16 +76,6 @@ describe("line length partial", () => {
    */
   test("[TY-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
     await expectValidMarkup(await rawPartialMarkup(), "line length partial");
-  });
-});
-
-describe("spacing variant", () => {
-  test("[TY-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("spacing"), "spacing");
-  });
-
-  test("[TY-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "spacing");
   });
 });
 

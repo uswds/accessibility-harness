@@ -51,90 +51,30 @@ function panelReferenceProblems(html) {
   }
 }
 
-describe("default variant", () => {
-  test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of [
+  "default",
+  "bordered",
+  "multiselectable",
+  "icon-start",
+  "icon-end",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
-  });
+    test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
 
-  test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
-    expect(
-      panelReferenceProblems(await rawMarkupFor("default")),
-      "Panel reference problems",
-    ).toEqual([]);
+    test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
+      expect(
+        panelReferenceProblems(await rawMarkupFor(variant)),
+        "Panel reference problems",
+      ).toEqual([]);
+    });
   });
-});
-
-describe("bordered variant", () => {
-  test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("bordered"));
-  });
-
-  test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "bordered");
-  });
-
-  test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
-    expect(
-      panelReferenceProblems(await rawMarkupFor("bordered")),
-      "Panel reference problems",
-    ).toEqual([]);
-  });
-});
-
-describe("multiselectable variant", () => {
-  test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("multiselectable"));
-  });
-
-  test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "multiselectable");
-  });
-
-  test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
-    expect(
-      panelReferenceProblems(await rawMarkupFor("multiselectable")),
-      "Panel reference problems",
-    ).toEqual([]);
-  });
-});
-
-describe("icon-start variant", () => {
-  test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("icon-start"));
-  });
-
-  test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "icon-start");
-  });
-
-  test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
-    expect(
-      panelReferenceProblems(await rawMarkupFor("icon-start")),
-      "Panel reference problems",
-    ).toEqual([]);
-  });
-});
-
-describe("icon-end variant", () => {
-  test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("icon-end"));
-  });
-
-  test("[AC-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "icon-end");
-  });
-
-  test("[AC-M02] Each button controls one unique panel that follows its heading", async () => {
-    expect(
-      panelReferenceProblems(await rawMarkupFor("icon-end")),
-      "Panel reference problems",
-    ).toEqual([]);
-  });
-});
+}
 
 describe("consumer panel link example", () => {
   test("[AC-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {

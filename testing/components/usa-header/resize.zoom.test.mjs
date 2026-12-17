@@ -166,47 +166,21 @@ async function expectPanelReflows(page, variant) {
   expect(visited.size, "Tab must visit every panel control").toBe(expected);
 }
 
-describe("default variant", () => {
-  test("[HD-Z01] Header and submenu labels fit and the submenu works by keyboard at 125% zoom", async () => {
-    await withZoomedHeader("default", 1.25, expectDesktopUsable);
-  });
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-Z01] Header and submenu labels fit and the submenu works by keyboard at 125% zoom", async () => {
+      await withZoomedHeader(shownVariant, 1.25, expectDesktopUsable);
+    });
 
-  test("[HD-Z01] Panel and submenu labels fit and Escape closes the panel at 200% zoom", async () => {
-    await withZoomedHeader("default", 2, expectPanelUsable);
-  });
+    test("[HD-Z01] Panel and submenu labels fit and Escape closes the panel at 200% zoom", async () => {
+      await withZoomedHeader(shownVariant, 2, expectPanelUsable);
+    });
 
-  test("[HD-Z02] The panel fits at 400% zoom with every control reachable by Tab", async () => {
-    await withZoomedHeader("default", 4, expectPanelReflows);
+    test("[HD-Z02] The panel fits at 400% zoom with every control reachable by Tab", async () => {
+      await withZoomedHeader(shownVariant, 4, expectPanelReflows);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-Z01] Header and submenu labels fit and the submenu works by keyboard at 125% zoom", async () => {
-    await withZoomedHeader("megamenu", 1.25, expectDesktopUsable);
-  });
-
-  test("[HD-Z01] Panel and submenu labels fit and Escape closes the panel at 200% zoom", async () => {
-    await withZoomedHeader("megamenu", 2, expectPanelUsable);
-  });
-
-  test("[HD-Z02] The panel fits at 400% zoom with every control reachable by Tab", async () => {
-    await withZoomedHeader("megamenu", 4, expectPanelReflows);
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-Z01] Header and submenu labels fit and the submenu works by keyboard at 125% zoom", async () => {
-    await withZoomedHeader("extended", 1.25, expectDesktopUsable);
-  });
-
-  test("[HD-Z01] Panel and submenu labels fit and Escape closes the panel at 200% zoom", async () => {
-    await withZoomedHeader("extended", 2, expectPanelUsable);
-  });
-
-  test("[HD-Z02] The panel fits at 400% zoom with every control reachable by Tab", async () => {
-    await withZoomedHeader("extended", 4, expectPanelReflows);
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-Z01] Header and submenu labels fit and the submenu works by keyboard at 125% zoom", async () => {

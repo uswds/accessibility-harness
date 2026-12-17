@@ -140,35 +140,17 @@ async function expectPanelFitsBothOrientations({ page, variant }) {
   await expectOpenPanelFits(page, variant);
 }
 
-describe("default variant", () => {
-  test("[HD-T02] Single taps open the menu, toggle each submenu and close the menu", async () => {
-    await withDevicePage("default", expectTapsOperateMenu);
-  });
+for (const shownVariant of ["default", "megamenu", "extended"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[HD-T02] Single taps open the menu, toggle each submenu and close the menu", async () => {
+      await withDevicePage(shownVariant, expectTapsOperateMenu);
+    });
 
-  test("[HD-T03] The open panel fits the device in portrait and landscape", async () => {
-    await withDevicePage("default", expectPanelFitsBothOrientations);
+    test("[HD-T03] The open panel fits the device in portrait and landscape", async () => {
+      await withDevicePage(shownVariant, expectPanelFitsBothOrientations);
+    });
   });
-});
-
-describe("megamenu variant", () => {
-  test("[HD-T02] Single taps open the menu, toggle each submenu and close the menu", async () => {
-    await withDevicePage("megamenu", expectTapsOperateMenu);
-  });
-
-  test("[HD-T03] The open panel fits the device in portrait and landscape", async () => {
-    await withDevicePage("megamenu", expectPanelFitsBothOrientations);
-  });
-});
-
-describe("extended variant", () => {
-  test("[HD-T02] Single taps open the menu, toggle each submenu and close the menu", async () => {
-    await withDevicePage("extended", expectTapsOperateMenu);
-  });
-
-  test("[HD-T03] The open panel fits the device in portrait and landscape", async () => {
-    await withDevicePage("extended", expectPanelFitsBothOrientations);
-  });
-});
+}
 
 describe("extended megamenu variant", () => {
   test("[HD-T02] Single taps open the menu, toggle each submenu and close the menu", async () => {

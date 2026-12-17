@@ -24,38 +24,24 @@ async function expectLiteralNonsensoryCopy(page) {
   }
 }
 
-describe("default variant", () => {
-  test(
-    "[RB-C01] The example retains its selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await expectLiteralNonsensoryCopy(page);
-    },
-  );
-});
-
-describe("tile variant", () => {
-  test(
-    "[RB-C01] The example retains its selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openRadio }) => {
-      await openRadio("tile");
-      await expectLiteralNonsensoryCopy(page);
-    },
-  );
-});
-
-describe("disabled variant", () => {
-  test(
-    "[RB-C01] The example retains its selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openRadio }) => {
-      await openRadio("disabled");
-      await expectLiteralNonsensoryCopy(page);
-    },
-  );
-});
+for (const variant of [
+  "default",
+  "tile",
+  "disabled",
+  "aria-disabled",
+  "unselected",
+]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[RB-C01] The example retains its selection instruction and historical-figure names",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openRadio }) => {
+        await openRadio(variant);
+        await expectLiteralNonsensoryCopy(page);
+      },
+    );
+  });
+}
 
 describe("disabled tile variant", () => {
   test(
@@ -68,34 +54,12 @@ describe("disabled tile variant", () => {
   );
 });
 
-describe("aria-disabled variant", () => {
-  test(
-    "[RB-C01] The example retains its selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openRadio }) => {
-      await openRadio("aria-disabled");
-      await expectLiteralNonsensoryCopy(page);
-    },
-  );
-});
-
 describe("aria-disabled tile variant", () => {
   test(
     "[RB-C01] The example retains its selection instruction and historical-figure names",
     { tags: ["reviewed-copy"] },
     async ({ page, openRadio }) => {
       await openRadio("aria-disabled-tile");
-      await expectLiteralNonsensoryCopy(page);
-    },
-  );
-});
-
-describe("unselected variant", () => {
-  test(
-    "[RB-C01] The example retains its selection instruction and historical-figure names",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openRadio }) => {
-      await openRadio("unselected");
       await expectLiteralNonsensoryCopy(page);
     },
   );

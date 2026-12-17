@@ -31,62 +31,21 @@ async function expectFieldReadsFirst(page, variant) {
   ]);
 }
 
-describe("default variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("default");
-    await expectFieldReadsFirst(page, "default");
+for (const shownVariant of [
+  "default",
+  "big",
+  "small",
+  "lang-es",
+  "big-lang-es",
+  "small-lang-es",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SR-O01] The field reads before the button, which is shown after it", async ({
+      page,
+      openSearch,
+    }) => {
+      await openSearch(shownVariant);
+      await expectFieldReadsFirst(page, shownVariant);
+    });
   });
-});
-
-describe("big variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big");
-    await expectFieldReadsFirst(page, "big");
-  });
-});
-
-describe("small variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small");
-    await expectFieldReadsFirst(page, "small");
-  });
-});
-
-describe("lang-es variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("lang-es");
-    await expectFieldReadsFirst(page, "lang-es");
-  });
-});
-
-describe("big-lang-es variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("big-lang-es");
-    await expectFieldReadsFirst(page, "big-lang-es");
-  });
-});
-
-describe("small-lang-es variant", () => {
-  test("[SR-O01] The field reads before the button, which is shown after it", async ({
-    page,
-    openSearch,
-  }) => {
-    await openSearch("small-lang-es");
-    await expectFieldReadsFirst(page, "small-lang-es");
-  });
-});
+}

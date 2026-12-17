@@ -54,21 +54,15 @@ async function expectEachTapShowsTooltip(page, variant) {
   expect(await clicks(page), "Clicks").toEqual(labels);
 }
 
-describe("default variant", () => {
-  test("[TT-T01] A single-finger tap shows each trigger's tooltip and activates it once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapShowsTooltip(page, "default"),
-    );
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-T01] A single-finger tap shows each trigger's tooltip and activates it once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapShowsTooltip(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-T01] A single-finger tap shows each trigger's tooltip and activates it once", async () => {
-    await withDevicePage("utility", (page) =>
-      expectEachTapShowsTooltip(page, "utility"),
-    );
-  });
-});
+}
 
 describe("test pattern", () => {
   /**

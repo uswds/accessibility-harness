@@ -41,44 +41,38 @@ async function updateSelectionStatus(page) {
     .toBe("Selection saved: Frederick Douglass selected.");
 }
 
-describe("default variant", () => {
-  test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
-    await openCheckbox("default");
-    await expectNoAxeViolations(page);
-  });
+for (const variant of ["default", "tile"]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-A01] Axe reports no violations", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectNoAxeViolations(page);
+    });
 
-  test("[CB-A02] Axe reports no violations after every enabled checkbox is checked by keyboard", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("default");
-    await checkEveryEnabledCheckboxByKeyboard(page);
-    await expectNoAxeViolations(page);
+    test("[CB-A02] Axe reports no violations after every enabled checkbox is checked by keyboard", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await checkEveryEnabledCheckboxByKeyboard(page);
+      await expectNoAxeViolations(page);
+    });
   });
-});
+}
 
-describe("tile variant", () => {
-  test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
-    await openCheckbox("tile");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled", "indeterminate"]) {
+  describe(`${variant} variant`, () => {
+    test("[CB-A01] Axe reports no violations", async ({
+      page,
+      openCheckbox,
+    }) => {
+      await openCheckbox(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-
-  test("[CB-A02] Axe reports no violations after every enabled checkbox is checked by keyboard", async ({
-    page,
-    openCheckbox,
-  }) => {
-    await openCheckbox("tile");
-    await checkEveryEnabledCheckboxByKeyboard(page);
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("disabled variant", () => {
-  test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
-    await openCheckbox("disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("disabled tile variant", () => {
   test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
@@ -87,23 +81,9 @@ describe("disabled tile variant", () => {
   });
 });
 
-describe("aria-disabled variant", () => {
-  test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
-    await openCheckbox("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
-
 describe("aria-disabled tile variant", () => {
   test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
     await openCheckbox("aria-disabled-tile");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("indeterminate variant", () => {
-  test("[CB-A01] Axe reports no violations", async ({ page, openCheckbox }) => {
-    await openCheckbox("indeterminate");
     await expectNoAxeViolations(page);
   });
 });

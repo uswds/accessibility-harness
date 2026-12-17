@@ -30,72 +30,30 @@ async function expectBlocksShownInReadingOrder(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[SA-O01] The heading, message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("default");
-    await expectBlocksShownInReadingOrder(page, "default");
+for (const shownVariant of ["default", "info", "emergency", "emergency-list"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-O01] The heading, message and page content are shown in reading order at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectBlocksShownInReadingOrder(page, shownVariant);
+    });
   });
-});
+}
 
-describe("info variant", () => {
-  test("[SA-O01] The heading, message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("info");
-    await expectBlocksShownInReadingOrder(page, "info");
+for (const shownVariant of [
+  "emergency-no-header",
+  "emergency-no-icon",
+  "emergency-slim",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SA-O01] The message and page content are shown in reading order at 1280px and 320px", async ({
+      page,
+      openSiteAlert,
+    }) => {
+      await openSiteAlert(shownVariant);
+      await expectBlocksShownInReadingOrder(page, shownVariant);
+    });
   });
-});
-
-describe("emergency variant", () => {
-  test("[SA-O01] The heading, message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await expectBlocksShownInReadingOrder(page, "emergency");
-  });
-});
-
-describe("emergency-list variant", () => {
-  test("[SA-O01] The heading, message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await expectBlocksShownInReadingOrder(page, "emergency-list");
-  });
-});
-
-describe("emergency-no-header variant", () => {
-  test("[SA-O01] The message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-header");
-    await expectBlocksShownInReadingOrder(page, "emergency-no-header");
-  });
-});
-
-describe("emergency-no-icon variant", () => {
-  test("[SA-O01] The message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-no-icon");
-    await expectBlocksShownInReadingOrder(page, "emergency-no-icon");
-  });
-});
-
-describe("emergency-slim variant", () => {
-  test("[SA-O01] The message and page content are shown in reading order at 1280px and 320px", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await expectBlocksShownInReadingOrder(page, "emergency-slim");
-  });
-});
+}

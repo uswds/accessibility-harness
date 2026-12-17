@@ -51,55 +51,23 @@ async function expectListLevelsIndentedInBothLayouts(page) {
   }
 }
 
-describe("emergency variant", () => {
-  test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("emergency");
-    await expectTextShownInReadingOrder(page, "emergency");
+for (const shownVariant of [
+  "emergency",
+  "error",
+  "info",
+  "success",
+  "warning",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
+      page,
+      openAlert,
+    }) => {
+      await openAlert(shownVariant);
+      await expectTextShownInReadingOrder(page, shownVariant);
+    });
   });
-});
-
-describe("error variant", () => {
-  test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await expectTextShownInReadingOrder(page, "error");
-  });
-});
-
-describe("info variant", () => {
-  test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("info");
-    await expectTextShownInReadingOrder(page, "info");
-  });
-});
-
-describe("success variant", () => {
-  test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("success");
-    await expectTextShownInReadingOrder(page, "success");
-  });
-});
-
-describe("warning variant", () => {
-  test("[AL-O01] The heading and then the text are shown in reading order at 1280px and 320px", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("warning");
-    await expectTextShownInReadingOrder(page, "warning");
-  });
-});
+}
 
 describe("test variant", () => {
   test("[AL-O01] The issue paragraph, text and list are shown in reading order at 1280px and 320px", async ({

@@ -58,27 +58,18 @@ describe("default variant", () => {
   );
 });
 
-describe("three-or-more variant", () => {
-  test(
-    "[LN-C02] The button and links name the languages on offer",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("three-or-more");
-      await expectLabelsNameLanguages(page);
-    },
-  );
-});
-
-describe("unstyled variant", () => {
-  test(
-    "[LN-C02] The button and links name the languages on offer",
-    { tags: ["reviewed-copy"] },
-    async ({ page, openLanguageSelector }) => {
-      await openLanguageSelector("unstyled");
-      await expectLabelsNameLanguages(page);
-    },
-  );
-});
+for (const variant of ["three-or-more", "unstyled"]) {
+  describe(`${variant} variant`, () => {
+    test(
+      "[LN-C02] The button and links name the languages on offer",
+      { tags: ["reviewed-copy"] },
+      async ({ page, openLanguageSelector }) => {
+        await openLanguageSelector(variant);
+        await expectLabelsNameLanguages(page);
+      },
+    );
+  });
+}
 
 describe("in-header variant", () => {
   test(

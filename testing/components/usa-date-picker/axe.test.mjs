@@ -64,22 +64,14 @@ describe("restricted-date variant", () => {
   });
 });
 
-describe("disabled variant", () => {
-  test("[DP-A01] Axe reports no violations", async ({
-    page,
-    openDatePicker,
-  }) => {
-    await openDatePicker("disabled");
-    await expectNoAxeViolations(page);
+for (const variant of ["disabled", "aria-disabled"]) {
+  describe(`${variant} variant`, () => {
+    test("[DP-A01] Axe reports no violations", async ({
+      page,
+      openDatePicker,
+    }) => {
+      await openDatePicker(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("aria-disabled variant", () => {
-  test("[DP-A01] Axe reports no violations", async ({
-    page,
-    openDatePicker,
-  }) => {
-    await openDatePicker("aria-disabled");
-    await expectNoAxeViolations(page);
-  });
-});
+}

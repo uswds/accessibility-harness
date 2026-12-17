@@ -18,45 +18,17 @@ const { expectValidMarkup, expectValidResponse } = createMarkupChecks({
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[SL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "disabled", "aria-disabled", "multiple"]) {
+  describe(`${variant} variant`, () => {
+    test("[SL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[SL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[SL-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("disabled variant", () => {
-  test("[SL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("disabled"));
-  });
-
-  test("[SL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
-  });
-});
-
-describe("aria-disabled variant", () => {
-  test("[SL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("aria-disabled"));
-  });
-
-  test("[SL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "aria-disabled");
-  });
-});
-
-describe("multiple variant", () => {
-  test("[SL-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("multiple"));
-  });
-
-  test("[SL-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "multiple");
-  });
-});
+}
 
 describe("consumer review example", () => {
   test("[SL-M01-consumer] The composed page has valid structure and unique IDs", async () => {

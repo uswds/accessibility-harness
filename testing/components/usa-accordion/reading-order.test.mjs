@@ -40,25 +40,17 @@ async function expectReadingOrderWithoutCss(page, open) {
       ).toBe(-1);
 }
 
-describe("default variant", () => {
-  test("[AC-O01] Headings, buttons and open panels read in order without CSS", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("default");
-    await expectReadingOrderWithoutCss(page, [0]);
+for (const variant of ["default", "bordered"]) {
+  describe(`${variant} variant`, () => {
+    test("[AC-O01] Headings, buttons and open panels read in order without CSS", async ({
+      page,
+      openAccordion,
+    }) => {
+      await openAccordion(variant);
+      await expectReadingOrderWithoutCss(page, [0]);
+    });
   });
-});
-
-describe("bordered variant", () => {
-  test("[AC-O01] Headings, buttons and open panels read in order without CSS", async ({
-    page,
-    openAccordion,
-  }) => {
-    await openAccordion("bordered");
-    await expectReadingOrderWithoutCss(page, [0]);
-  });
-});
+}
 
 describe("multiselectable variant", () => {
   test("[AC-O01] Headings, buttons and open panels read in order without CSS", async ({

@@ -37,26 +37,12 @@ async function expectEachTapActivatesOnce(page, variant) {
   expect(await clicks(page)).toEqual(layout.map((_, index) => index));
 }
 
-describe("default variant", () => {
-  test("[SN-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("default", (page) =>
-      expectEachTapActivatesOnce(page, "default"),
-    );
+for (const shownVariant of ["default", "two-levels", "three-levels"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[SN-T01] A single-finger tap activates each link once", async () => {
+      await withDevicePage(shownVariant, (page) =>
+        expectEachTapActivatesOnce(page, shownVariant),
+      );
+    });
   });
-});
-
-describe("two-levels variant", () => {
-  test("[SN-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("two-levels", (page) =>
-      expectEachTapActivatesOnce(page, "two-levels"),
-    );
-  });
-});
-
-describe("three-levels variant", () => {
-  test("[SN-T01] A single-finger tap activates each link once", async () => {
-    await withDevicePage("three-levels", (page) =>
-      expectEachTapActivatesOnce(page, "three-levels"),
-    );
-  });
-});
+}

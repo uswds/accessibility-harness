@@ -15,33 +15,27 @@ async function expectNoAxeViolationsAfterKeyboardSort(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("default");
-    await expectNoAxeViolations(page);
+for (const variant of [
+  "default",
+  "borderless",
+  "striped",
+  "sticky-header",
+  "scrollable",
+  "scrollable-striped",
+  "scrollable-compact",
+  "scrollable-compact-striped",
+  "stacked",
+  "stacked-borderless",
+  "stacked-header",
+  "stacked-header-borderless",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
+      await openTable(variant);
+      await expectNoAxeViolations(page);
+    });
   });
-});
-
-describe("borderless variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("borderless");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("striped variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("striped");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("sticky-header variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("sticky-header");
-    await expectNoAxeViolations(page);
-  });
-});
+}
 
 describe("sortable variant", () => {
   test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
@@ -55,62 +49,6 @@ describe("sortable variant", () => {
   }) => {
     await openTable("sortable");
     await expectNoAxeViolationsAfterKeyboardSort(page);
-  });
-});
-
-describe("scrollable variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("scrollable");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("scrollable-striped variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("scrollable-striped");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("scrollable-compact variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("scrollable-compact");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("scrollable-compact-striped variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("scrollable-compact-striped");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("stacked variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("stacked");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("stacked-borderless variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("stacked-borderless");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("stacked-header variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("stacked-header");
-    await expectNoAxeViolations(page);
-  });
-});
-
-describe("stacked-header-borderless variant", () => {
-  test("[TB-A01] Axe reports no violations", async ({ page, openTable }) => {
-    await openTable("stacked-header-borderless");
-    await expectNoAxeViolations(page);
   });
 });
 

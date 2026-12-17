@@ -53,15 +53,17 @@ async function expectUsableAtEachZoom(
   }
 }
 
-describe("default variant", () => {
-  test("[FT-Z01] Footer content fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("default", resizeFactors);
-  });
+for (const shownVariant of ["default", "slim"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[FT-Z01] Footer content fits and keyboard use works from 125% to 200% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, resizeFactors);
+    });
 
-  test("[FT-Z02] Footer content fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("default", [4]);
+    test("[FT-Z02] Footer content fits and keyboard use works at 400% zoom", async () => {
+      await expectUsableAtEachZoom(shownVariant, [4]);
+    });
   });
-});
+}
 
 describe("big variant", () => {
   test("[FT-Z01] Footer content fits and keyboard use works from 125% to 200% zoom", async () => {
@@ -70,15 +72,5 @@ describe("big variant", () => {
 
   test("[FT-Z02] Sections open, content fits and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("big", [4]);
-  });
-});
-
-describe("slim variant", () => {
-  test("[FT-Z01] Footer content fits and keyboard use works from 125% to 200% zoom", async () => {
-    await expectUsableAtEachZoom("slim", resizeFactors);
-  });
-
-  test("[FT-Z02] Footer content fits and keyboard use works at 400% zoom", async () => {
-    await expectUsableAtEachZoom("slim", [4]);
   });
 });

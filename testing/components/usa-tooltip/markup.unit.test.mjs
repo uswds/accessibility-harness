@@ -8,25 +8,17 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-describe("default variant", () => {
-  test("[TT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("default"));
-  });
+for (const variant of ["default", "utility"]) {
+  describe(`${variant} variant`, () => {
+    test("[TT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[TT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "default");
+    test("[TT-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("utility"));
-  });
-
-  test("[TT-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "utility");
-  });
-});
+}
 
 /**
  * Scenario: validate the footer and utility test pattern's raw markup and

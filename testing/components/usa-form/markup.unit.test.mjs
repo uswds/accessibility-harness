@@ -18,15 +18,17 @@ describe("mailing address variant", () => {
   });
 });
 
-describe("name variant", () => {
-  test("[FM-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("name"));
-  });
+for (const variant of ["name", "disabled", "error"]) {
+  describe(`${variant} variant`, () => {
+    test("[FM-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
+      await expectValidMarkup(await rawMarkupFor(variant));
+    });
 
-  test("[FM-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "name");
+    test("[FM-M01] The rendered response has valid structure and unique IDs", async () => {
+      await expectValidResponse(server.url, variant);
+    });
   });
-});
+}
 
 describe("reset password variant", () => {
   /**
@@ -154,26 +156,6 @@ describe("spanish multiple sign in variant", () => {
       });
     },
   );
-});
-
-describe("disabled variant", () => {
-  test("[FM-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("disabled"));
-  });
-
-  test("[FM-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "disabled");
-  });
-});
-
-describe("error variant", () => {
-  test("[FM-M01-template] Original Twig markup has valid structure and unique IDs before DOM parsing", async () => {
-    await expectValidMarkup(await rawMarkupFor("error"));
-  });
-
-  test("[FM-M01] The rendered response has valid structure and unique IDs", async () => {
-    await expectValidResponse(server.url, "error");
-  });
 });
 
 describe("consumer validation example", () => {

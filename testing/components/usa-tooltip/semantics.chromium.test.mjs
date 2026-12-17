@@ -49,25 +49,17 @@ async function expectTreeFollowsTooltips(page, variant) {
   });
 }
 
-describe("default variant", () => {
-  test("[TT-S03] The accessibility tree exposes each tooltip only while shown", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("default");
-    await expectTreeFollowsTooltips(page, "default");
+for (const shownVariant of ["default", "utility"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[TT-S03] The accessibility tree exposes each tooltip only while shown", async ({
+      page,
+      openTooltip,
+    }) => {
+      await openTooltip(shownVariant);
+      await expectTreeFollowsTooltips(page, shownVariant);
+    });
   });
-});
-
-describe("utility variant", () => {
-  test("[TT-S03] The accessibility tree exposes each tooltip only while shown", async ({
-    page,
-    openTooltip,
-  }) => {
-    await openTooltip("utility");
-    await expectTreeFollowsTooltips(page, "utility");
-  });
-});
+}
 
 describe("test pattern", () => {
   test("[TT-S03] The accessibility tree exposes each tooltip only while shown", async ({

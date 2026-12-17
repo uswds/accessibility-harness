@@ -19,46 +19,15 @@ async function expectEachFocusedLinkBelowStickyHeader(page, variant) {
   );
 }
 
-describe("default variant", () => {
-  test("[CD-V05] Each focused card link stays visible below the sticky header", async ({
-    page,
-    openCard,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCard("default", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "default");
+for (const shownVariant of ["default", "flag", "media", "test"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[CD-V05] Each focused card link stays visible below the sticky header", async ({
+      page,
+      openCard,
+    }) => {
+      await page.setViewportSize(stickyViewport);
+      await openCard(shownVariant, { layout: "sticky" });
+      await expectEachFocusedLinkBelowStickyHeader(page, shownVariant);
+    });
   });
-});
-
-describe("flag variant", () => {
-  test("[CD-V05] Each focused card link stays visible below the sticky header", async ({
-    page,
-    openCard,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCard("flag", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "flag");
-  });
-});
-
-describe("media variant", () => {
-  test("[CD-V05] Each focused card link stays visible below the sticky header", async ({
-    page,
-    openCard,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCard("media", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "media");
-  });
-});
-
-describe("test variant", () => {
-  test("[CD-V05] Each focused card link stays visible below the sticky header", async ({
-    page,
-    openCard,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCard("test", { layout: "sticky" });
-    await expectEachFocusedLinkBelowStickyHeader(page, "test");
-  });
-});
+}

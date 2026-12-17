@@ -53,99 +53,42 @@ async function expectTextSpacingKeepsTextReadable(page, variant) {
   }
 }
 
-describe("default variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectLongLinksReflow(page, "default");
-  });
+for (const shownVariant of ["default", "multiple-logos-spanish", "no-logos"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectLongLinksReflow(page, shownVariant);
+    });
 
-  test("[ID-R02] Text spacing keeps every part readable at 1280px, 640px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectTextSpacingKeepsTextReadable(page, "default");
+    test("[ID-R02] Text spacing keeps every part readable at 1280px, 640px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectTextSpacingKeepsTextReadable(page, shownVariant);
+    });
   });
-});
+}
 
-describe("default-spanish variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectLongLinksReflow(page, "default-spanish");
+for (const shownVariant of [
+  "default-spanish",
+  "multiple-logos",
+  "no-logos-spanish",
+  "taxpayer-disclaimer",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectLongLinksReflow(page, shownVariant);
+    });
   });
-});
-
-describe("multiple-logos variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectLongLinksReflow(page, "multiple-logos");
-  });
-});
-
-describe("multiple-logos-spanish variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectLongLinksReflow(page, "multiple-logos-spanish");
-  });
-
-  test("[ID-R02] Text spacing keeps every part readable at 1280px, 640px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectTextSpacingKeepsTextReadable(page, "multiple-logos-spanish");
-  });
-});
-
-describe("no-logos variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectLongLinksReflow(page, "no-logos");
-  });
-
-  test("[ID-R02] Text spacing keeps every part readable at 1280px, 640px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectTextSpacingKeepsTextReadable(page, "no-logos");
-  });
-});
-
-describe("no-logos-spanish variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos-spanish");
-    await expectLongLinksReflow(page, "no-logos-spanish");
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectLongLinksReflow(page, "taxpayer-disclaimer");
-  });
-});
+}
 
 describe("taxpayer-disclaimer-spanish variant", () => {
   test("[ID-R01] Long labels wrap inside the viewport at 320px", async ({

@@ -15,82 +15,23 @@ async function expectNoAxeViolationsInBothLayouts(page) {
   await expectNoAxeViolations(page);
 }
 
-describe("default variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectNoAxeViolationsInBothLayouts(page);
+for (const variant of [
+  "default",
+  "default-spanish",
+  "multiple-logos",
+  "multiple-logos-spanish",
+  "no-logos",
+  "no-logos-spanish",
+  "taxpayer-disclaimer",
+  "taxpayer-disclaimer-spanish",
+]) {
+  describe(`${variant} variant`, () => {
+    test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(variant);
+      await expectNoAxeViolationsInBothLayouts(page);
+    });
   });
-});
-
-describe("default-spanish variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("multiple-logos variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("multiple-logos-spanish variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("no-logos variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("no-logos-spanish variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("no-logos-spanish");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("taxpayer-disclaimer variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-describe("taxpayer-disclaimer-spanish variant", () => {
-  test("[ID-A01] Axe reports no violations at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
+}

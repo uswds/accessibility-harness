@@ -103,61 +103,41 @@ async function expectRequiredLinksReadDownColumns(page) {
   }
 }
 
-describe("default variant", () => {
-  test("[ID-O01] The logo, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectPartsShownInReadingOrder(page, "default");
-  });
+for (const shownVariant of [
+  "default",
+  "default-spanish",
+  "taxpayer-disclaimer-spanish",
+]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-O01] The logo, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectPartsShownInReadingOrder(page, shownVariant);
+    });
 
-  test("[ID-O02] Required links read down one, two and four columns at 320px, 640px and 1280px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await expectRequiredLinksReadDownColumns(page);
+    test("[ID-O02] Required links read down one, two and four columns at 320px, 640px and 1280px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectRequiredLinksReadDownColumns(page);
+    });
   });
-});
+}
 
-describe("default-spanish variant", () => {
-  test("[ID-O01] The logo, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectPartsShownInReadingOrder(page, "default-spanish");
+for (const shownVariant of ["multiple-logos", "multiple-logos-spanish"]) {
+  describe(`${shownVariant} variant`, () => {
+    test("[ID-O01] Both logos, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
+      page,
+      openIdentifier,
+    }) => {
+      await openIdentifier(shownVariant);
+      await expectPartsShownInReadingOrder(page, shownVariant);
+    });
   });
-
-  test("[ID-O02] Required links read down one, two and four columns at 320px, 640px and 1280px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default-spanish");
-    await expectRequiredLinksReadDownColumns(page);
-  });
-});
-
-describe("multiple-logos variant", () => {
-  test("[ID-O01] Both logos, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await expectPartsShownInReadingOrder(page, "multiple-logos");
-  });
-});
-
-describe("multiple-logos-spanish variant", () => {
-  test("[ID-O01] Both logos, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos-spanish");
-    await expectPartsShownInReadingOrder(page, "multiple-logos-spanish");
-  });
-});
+}
 
 describe("no-logos variant", () => {
   test("[ID-O01] The disclaimer and each section are shown in reading order at 1280px and 320px", async ({
@@ -194,23 +174,5 @@ describe("taxpayer-disclaimer variant", () => {
   }) => {
     await openIdentifier("taxpayer-disclaimer");
     await expectPartsShownInReadingOrder(page, "taxpayer-disclaimer");
-  });
-});
-
-describe("taxpayer-disclaimer-spanish variant", () => {
-  test("[ID-O01] The logo, the disclaimer and each section are shown in reading order at 1280px and 320px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectPartsShownInReadingOrder(page, "taxpayer-disclaimer-spanish");
-  });
-
-  test("[ID-O02] Required links read down one, two and four columns at 320px, 640px and 1280px", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("taxpayer-disclaimer-spanish");
-    await expectRequiredLinksReadDownColumns(page);
   });
 });
