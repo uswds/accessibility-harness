@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Reruns the failed jobs of an accessibility.yml run when every failure is a
-// screen reader job whose hosted machine refused VoiceOver setup: the job
-// printed VOICEOVER_SETUP_UNAVAILABLE (testing/support/native/setup-attempts.mjs)
-// and only a fresh machine can help. Any other failure, a test that failed or
-// a job that ran out of time, leaves the run alone for a person to read.
+// screen reader job that its hosted machine failed, where only a fresh machine
+// can help: the machine refused VoiceOver setup (the job printed
+// VOICEOVER_SETUP_UNAVAILABLE, testing/support/native/setup-attempts.mjs), or
+// the reader would not start or hung (see machineFailure) and no assertion
+// failed. Any other failure, an assertion that failed or a job that ran out of
+// time, leaves the run alone for a person to read.
 //
 //   node testing/support/setup-unavailable-rerun.mjs <run-id> [--attempt n]
 //     [--attempts 5] [--rerun]
@@ -30,10 +32,31 @@ export const readerJob = /^screen-reader \(/;
 export const watchedWorkflow = ".github/workflows/accessibility.yml";
 export const trustedEvents = ["push", "workflow_dispatch"];
 
+// What a reader job prints when the machine, not the page, failed it:
+// Guidepup could not start VoiceOver, or a reader command or its cleanup hung
+// (Aloud stops the desktop then, and every later test in the job refuses to
+// start a reader).
+export const machineFailures = [
+  "VoiceOver cannot be started",
+  "disposable desktop needs recovery",
+  "refusing to start another reader in this process",
+];
+
+// Whether a failed reader job's log shows only a machine failure: it printed
+// `marker`, or a machine failure and no failed assertion, so no test reached a
+// verdict about the component.
+export function machineFailure(log = "", marker = SETUP_UNAVAILABLE) {
+  if (log.includes(marker)) return true;
+  return (
+    machineFailures.some((text) => log.includes(text)) &&
+    !log.includes("AssertionError")
+  );
+}
+
 // jobs: { name, conclusion, log } for every job of the attempt, where `log`
 // is the text of a failed reader job's log. Rerun only when at least one job
-// failed, every failed job is a reader job that printed `marker`, and the
-// attempt is not the last one allowed.
+// failed, every failed job is a reader job the machine failed (see
+// machineFailure), and the attempt is not the last one allowed.
 export function rerunDecision({
   attempt,
   attempts,
@@ -50,7 +73,7 @@ export function rerunDecision({
       (job) =>
         readerJob.test(job.name) &&
         job.conclusion === "failure" &&
-        (job.log ?? "").includes(marker),
+        machineFailure(job.log ?? "", marker),
     )
     .map((job) => job.name);
   const other = failed
@@ -59,11 +82,11 @@ export function rerunDecision({
   let reason;
   if (failed.length === 0) reason = "no job failed";
   else if (other.length)
-    reason = `${other.length} of ${failed.length} failed jobs did not print ${marker}`;
+    reason = `${other.length} of ${failed.length} failed jobs were not reader jobs the machine failed`;
   else if (attempt >= attempts)
     reason = `attempt ${attempt} is the last of ${attempts}`;
   else
-    reason = `every failed job printed ${marker}, and attempt ${attempt} of ${attempts} leaves room`;
+    reason = `every failed job is a reader job the machine failed, and attempt ${attempt} of ${attempts} leaves room`;
   return {
     rerun: failed.length > 0 && other.length === 0 && attempt < attempts,
     reason,
@@ -165,7 +188,7 @@ export function summary(decision) {
     "",
     `${decision.rerun ? "Rerunning the failed jobs" : "Not rerunning"}: ${decision.reason}.`,
     "",
-    `- Reader jobs that printed ${SETUP_UNAVAILABLE}: ${list(decision.refused)}`,
+    `- Reader jobs the machine failed (${SETUP_UNAVAILABLE}, or a reader that would not start or hung): ${list(decision.refused)}`,
     `- Other failed jobs: ${list(decision.other)}`,
     "",
   ].join("\n");

@@ -42,7 +42,7 @@ describe("rerun decision", () => {
       }),
     ).toEqual({
       rerun: true,
-      reason: `every failed job printed ${SETUP_UNAVAILABLE}, and attempt 1 of 3 leaves room`,
+      reason: `every failed job is a reader job the machine failed, and attempt 1 of 3 leaves room`,
       refused: [
         "screen-reader (modal, macos-voiceover)",
         "screen-reader (card, macos-voiceover)",
@@ -63,7 +63,7 @@ describe("rerun decision", () => {
     });
     expect(decision.rerun).toBe(false);
     expect(decision.reason).toBe(
-      `1 of 2 failed jobs did not print ${SETUP_UNAVAILABLE}`,
+      `1 of 2 failed jobs were not reader jobs the machine failed`,
     );
     expect(decision.other).toEqual(["browser (alert)"]);
   });
@@ -109,6 +109,42 @@ describe("rerun decision", () => {
     });
     expect(decision.rerun).toBe(false);
     expect(decision.other).toEqual(["browser (alert)"]);
+  });
+
+  // From real runs: Guidepup could not start VoiceOver for one test, and a
+  // key press hung, after which every later test refused to start a reader.
+  test("reruns a reader job whose reader would not start or hung, with no failed assertion", () => {
+    const wouldNotStart =
+      " ×  [CB-N10] Returning to an invalid checkbox announces the error\n   → VoiceOver cannot be started\n Tests  1 failed | 18 passed\n";
+    const hung =
+      " ×  [CX-N03] ArrowDown announces the option\n   → Test timed out in 180000ms.\n ×  [CX-N04] Enter announces the value\n   → VoiceOver press timed out; capture is incomplete\n   → VoiceOver cleanup failed; disposable desktop needs recovery\n ×  [CX-N02] Tab announces the value\n   → a native operation timed out; refusing to start another reader in this process\n";
+    const decision = rerunDecision({
+      attempt: 1,
+      attempts: 3,
+      jobs: [
+        failed("screen-reader (checkbox, macos-voiceover)", wouldNotStart),
+        failed("screen-reader (combo-box, macos-voiceover)", hung),
+      ],
+    });
+    expect(decision.rerun).toBe(true);
+    expect(decision.refused).toEqual([
+      "screen-reader (checkbox, macos-voiceover)",
+      "screen-reader (combo-box, macos-voiceover)",
+    ]);
+  });
+
+  test("leaves a reader job alone when an assertion failed beside the machine failure", () => {
+    const mixed =
+      " ×  [CX-N03] ArrowDown announces the option\n   → AssertionError: After ArrowDown, expected Apple to be spoken\n ×  [CX-N04] Enter announces the value\n   → VoiceOver cannot be started\n";
+    const decision = rerunDecision({
+      attempt: 1,
+      attempts: 3,
+      jobs: [failed("screen-reader (combo-box, macos-voiceover)", mixed)],
+    });
+    expect(decision.rerun).toBe(false);
+    expect(decision.other).toEqual([
+      "screen-reader (combo-box, macos-voiceover)",
+    ]);
   });
 
   test("stops at the last allowed attempt", () => {
@@ -202,7 +238,7 @@ describe("reading a run", () => {
       attempt: 2,
       latest: 2,
       rerun: true,
-      reason: `every failed job printed ${SETUP_UNAVAILABLE}, and attempt 2 of 3 leaves room`,
+      reason: `every failed job is a reader job the machine failed, and attempt 2 of 3 leaves room`,
       refused: ["screen-reader (modal, macos-voiceover)"],
       other: [],
     });
@@ -281,7 +317,7 @@ describe("reading a run", () => {
         run: 42,
         attempt: 1,
         rerun: false,
-        reason: `1 of 2 failed jobs did not print ${SETUP_UNAVAILABLE}`,
+        reason: `1 of 2 failed jobs were not reader jobs the machine failed`,
         refused: ["screen-reader (modal, macos-voiceover)"],
         other: ["browser (alert)"],
       }),
@@ -289,9 +325,9 @@ describe("reading a run", () => {
       [
         "## Rerun decision for run 42, attempt 1",
         "",
-        `Not rerunning: 1 of 2 failed jobs did not print ${SETUP_UNAVAILABLE}.`,
+        `Not rerunning: 1 of 2 failed jobs were not reader jobs the machine failed.`,
         "",
-        `- Reader jobs that printed ${SETUP_UNAVAILABLE}: \`screen-reader (modal, macos-voiceover)\``,
+        `- Reader jobs the machine failed (${SETUP_UNAVAILABLE}, or a reader that would not start or hung): \`screen-reader (modal, macos-voiceover)\``,
         "- Other failed jobs: `browser (alert)`",
         "",
       ].join("\n"),
