@@ -108,14 +108,22 @@ async function jobLog(api, id) {
   }
 }
 
+// Whether `error` is an answer GitHub may not give again: a 5xx, a reset or
+// a timeout.
+const isTransient = (error) =>
+  /HTTP 5\d\d|Server Error|ECONNRESET|ETIMEDOUT/.test(error.message ?? "");
+
 // GitHub answers the jobs listing of a large run with a 502 or 504 now and
-// then. `retrying` wraps `gh` so such an answer is tried again after `pauseMs`,
-// up to `attempts` times in all; any other failure is thrown at once.
+// then, sometimes for a minute or more. `retrying` wraps `gh` so such an
+// answer is tried again, up to `attempts` times in all, after a pause that
+// starts at `pauseMs` and doubles each time up to `maxPauseMs`; any other
+// failure is thrown at once.
 export function retrying(
   gh,
   {
     attempts = 6,
     pauseMs = 5000,
+    maxPauseMs = 60000,
     sleep = (ms) => new Promise((done) => setTimeout(done, ms)),
   } = {},
 ) {
@@ -124,11 +132,8 @@ export function retrying(
       try {
         return await gh(args);
       } catch (error) {
-        const transient = /HTTP 5\d\d|Server Error|ECONNRESET|ETIMEDOUT/.test(
-          error.message ?? "",
-        );
-        if (!transient || attempt >= attempts) throw error;
-        await sleep(pauseMs);
+        if (!isTransient(error) || attempt >= attempts) throw error;
+        await sleep(Math.min(pauseMs * 2 ** (attempt - 1), maxPauseMs));
       }
     }
   };
@@ -158,12 +163,23 @@ export async function decide({ gh, repository, run, attempt, attempts }) {
       rerun: false,
       reason: `run ${run} is not ${watchedWorkflow} from ${repository} on ${trustedEvents.join(" or ")}`,
     };
-  const listed = await api(
-    `actions/runs/${run}/attempts/${inspected}/jobs?per_page=100`,
-    "--paginate",
-    "--jq",
-    ".jobs[] | {id, name, conclusion}",
-  );
+  // Each job's id, name and conclusion, a page of `perPage` jobs at a time.
+  const listJobs = (perPage) =>
+    api(
+      `actions/runs/${run}/attempts/${inspected}/jobs?per_page=${perPage}`,
+      "--paginate",
+      "--jq",
+      ".jobs[] | {id, name, conclusion}",
+    );
+  let listed;
+  try {
+    listed = await listJobs(100);
+  } catch (error) {
+    // A run of about 180 jobs listed 100 at a time can keep failing while
+    // smaller pages still answer.
+    if (!isTransient(error)) throw error;
+    listed = await listJobs(30);
+  }
   const jobs = listed
     .split("\n")
     .filter((line) => line.trim())

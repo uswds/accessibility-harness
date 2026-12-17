@@ -194,7 +194,7 @@ describe("reading a run", () => {
         );
       if (/^repos\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(route))
         return JSON.stringify({ run_attempt: latest, ...trustedRun });
-      const listed = route.match(/\/attempts\/(\d+)\/jobs\?per_page=100$/);
+      const listed = route.match(/\/attempts\/(\d+)\/jobs\?per_page=\d+$/);
       if (listed)
         return jobs[Number(listed[1])]
           .map((job) => JSON.stringify(job))
@@ -373,7 +373,47 @@ describe("transient GitHub errors", () => {
       attempts: 3,
     });
     expect(decision.rerun).toBe(true);
-    expect(slept).toEqual([5000, 5000]);
+    expect(slept).toEqual([5000, 10000]);
+  });
+
+  test("doubles the pause between tries up to its limit", async () => {
+    const slept = [];
+    const always = retrying(
+      async () => {
+        throw serverError(502);
+      },
+      { sleep: async (ms) => slept.push(ms) },
+    );
+    await expect(always(["api", "x"])).rejects.toThrow("HTTP 502");
+    expect(slept).toEqual([5000, 10000, 20000, 40000, 60000]);
+  });
+
+  test("lists the jobs in smaller pages when the 100 job pages keep failing", async () => {
+    const routes = [];
+    const gh = async (args) => {
+      const route = args[1];
+      routes.push(route);
+      if (/\/actions\/runs\/\d+$/.test(route))
+        return JSON.stringify({ run_attempt: 1, ...trustedRun });
+      if (route.endsWith("per_page=100")) throw serverError(502);
+      if (route.endsWith("per_page=30"))
+        return JSON.stringify({
+          id: 2,
+          name: "screen-reader (modal, macos-voiceover)",
+          conclusion: "failure",
+        });
+      return refusedLog;
+    };
+    const decision = await decide({
+      gh,
+      repository: "example/project",
+      run: "42",
+      attempts: 3,
+    });
+    expect(decision.rerun).toBe(true);
+    expect(routes).toContain(
+      "repos/example/project/actions/runs/42/attempts/1/jobs?per_page=30",
+    );
   });
 
   test("gives up after the last attempt and throws any other error at once", async () => {
