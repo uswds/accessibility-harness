@@ -28,6 +28,10 @@ macOS WebKit cannot Tab through links like Linux WebKit, so run WebKit with `npm
 
 `.github/workflows/accessibility.yml` runs on each push to `main` that changes the harness or the USWDS pin, and when dispatched by hand. It never runs on a pull request, because the screen reader jobs take up to an hour on macOS and Windows runners. Each run joins every job's evidence into one requirements report and drafts an OpenACR per component; a draft is a starting point for a Section 508 office, not a conformance claim.
 
+## Using it in another project
+
+Another project tests its own components by pinning a harness release, `github:uswds/accessibility-harness#<release>`, and calling the same lanes, `.github/workflows/test.yml@<release>`, from its own CI on its own runners. See [`docs/adopting.md`](docs/adopting.md).
+
 ## License
 
 See [LICENSE.md](LICENSE.md).

@@ -16,6 +16,7 @@
   "files": [
     "testing/support/",
     "!testing/support/**/node_modules/",
+    "docs/adopting.md",
     "docs/harness-conventions.md",
     "docs/native-readers.md",
     "docs/engine-boundary.md",
