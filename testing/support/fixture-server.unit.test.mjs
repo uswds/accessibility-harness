@@ -3,10 +3,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import {
-  runFixtureServerCli,
-  useFixtureServer,
-} from "#support/fixture-server.mjs";
+import { runFixtureServerCli, useFixtureServer } from "./fixture-server.mjs";
 
 // Records the hooks a helper registers, so a test can run them in order.
 function recordHooks() {

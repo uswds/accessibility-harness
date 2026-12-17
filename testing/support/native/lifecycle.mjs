@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-import { useFixtureServer } from "#support/fixture-server.mjs";
-import { fixtureUrl } from "#support/isolation.mjs";
-import { assertHostedReader, startReader } from "#support/native/driver.mjs";
+import { useFixtureServer } from "../fixture-server.mjs";
+import { fixtureUrl } from "../isolation.mjs";
+import { assertHostedReader, startReader } from "./driver.mjs";
 
 // The fixture server and screen reader a native suite runs against. Before the
 // file's tests it refuses to run outside a hosted reader runner, then starts

@@ -31,11 +31,12 @@ const specifiers = (source) =>
     ),
   ].map((match) => match.slice(1).find(Boolean));
 
-// The specifier when it leaves the engine, otherwise nothing.
+// The specifier when it leaves the engine, otherwise nothing. A `#` import,
+// `#support/*` included, resolves against the package.json nearest the
+// importing file, which for an installed engine is its own package's, so the
+// engine reaches its own modules by relative path only.
 function outsideEngine(specifier, file) {
-  if (specifier.startsWith("#")) {
-    return specifier.startsWith("#support/") ? undefined : specifier;
-  }
+  if (specifier.startsWith("#")) return specifier;
   if (!specifier.startsWith(".")) return undefined;
   const target = path.relative(
     engine,
@@ -49,8 +50,12 @@ function outsideEngine(specifier, file) {
 describe("engine boundary", () => {
   test("no engine module imports outside testing/support", async () => {
     const leaks = [];
-    // This file's own samples import outside the engine on purpose.
-    for (const file of (await sources(engine)).filter((one) => one !== self))
+    // This file's samples, and the project the installed engine test
+    // writes, import outside the engine on purpose.
+    const samples = [self, path.join(engine, "installed-engine.unit.test.mjs")];
+    for (const file of (await sources(engine)).filter(
+      (one) => !samples.includes(one),
+    ))
       for (const specifier of specifiers(await readFile(file, "utf8")))
         if (outsideEngine(specifier, file))
           leaks.push(`${path.relative(engine, file)}: ${specifier}`);
@@ -65,22 +70,20 @@ describe("engine boundary", () => {
         "../../components/usa-list/fixture.mjs",
         "../../../testing/uswds/adapter.mjs",
         "#uswds/adapter.mjs",
+        "#support/axe.mjs",
       ].map((specifier) => outsideEngine(specifier, file)),
     ).toEqual([
       "#components/usa-list/speech.mjs",
       "../../components/usa-list/fixture.mjs",
       "../../../testing/uswds/adapter.mjs",
       "#uswds/adapter.mjs",
+      "#support/axe.mjs",
     ]);
     expect(
-      [
-        "#support/axe.mjs",
-        "./speech.mjs",
-        "../axe.mjs",
-        "node:fs",
-        "vitest",
-      ].map((specifier) => outsideEngine(specifier, file)),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined]);
+      ["./speech.mjs", "../axe.mjs", "node:fs", "vitest"].map((specifier) =>
+        outsideEngine(specifier, file),
+      ),
+    ).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   test("finds every import form", () => {

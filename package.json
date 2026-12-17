@@ -1,5 +1,5 @@
 {
-  "name": "accessibility-harness",
+  "name": "@uswds/accessibility-harness",
   "version": "0.1.0",
   "private": true,
   "description": "Accessibility test harness for design system components. Runs real browsers and screen readers and records evidence for each WCAG and Section 508 criterion.",
@@ -9,6 +9,18 @@
     "url": "git+https://github.com/uswds/accessibility-harness.git"
   },
   "type": "module",
+  "exports": {
+    "./testing/support/*": "./testing/support/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "testing/support/",
+    "!testing/support/**/node_modules/",
+    "docs/harness-conventions.md",
+    "docs/native-readers.md",
+    "docs/engine-boundary.md",
+    "LICENSE.md"
+  ],
   "engines": {
     "node": ">=24"
   },
@@ -47,23 +59,29 @@
       "uswds/accessibility-harness"
     ]
   },
-  "devDependencies": {
-    "@eslint/js": "10.0.1",
+  "dependencies": {
     "@uswds/aloud": "github:uswds/aloud#bcd3ac306eb03569bd650c11a82c59e2ac977038",
     "axe-core": "4.11.4",
+    "espree": "11.2.0",
+    "html-validate": "11.16.1",
+    "pngjs": "7.0.0",
+    "sass-embedded": "1.100.0"
+  },
+  "peerDependencies": {
+    "playwright": "1.63.0",
+    "vitest": "5.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
     "esbuild": "0.28.1",
     "eslint": "10.8.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-import-x": "4.17.1",
     "eslint-plugin-no-unsanitized": "4.1.5",
-    "espree": "11.2.0",
     "globals": "17.8.0",
-    "html-validate": "11.16.1",
     "jsdom": "22.1.0",
     "playwright": "1.63.0",
-    "pngjs": "7.0.0",
     "prettier": "3.9.6",
-    "sass-embedded": "1.100.0",
     "twig": "3.0.0",
     "vitest": "5.0.5"
   }

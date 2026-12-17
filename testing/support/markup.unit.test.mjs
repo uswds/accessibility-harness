@@ -1,6 +1,6 @@
 import http from "node:http";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { createMarkupChecks, expectValidResponse } from "#support/markup.mjs";
+import { createMarkupChecks, expectValidResponse } from "./markup.mjs";
 
 const validPage = (body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page</title></head><body>${body}</body></html>`;

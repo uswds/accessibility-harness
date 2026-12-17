@@ -7,7 +7,7 @@ import {
   namesSentinel,
   startNvdaReader,
   startReader,
-} from "#support/native/driver.mjs";
+} from "./driver.mjs";
 
 // Native capture context, not a component accessibility pass. Each Aloud
 // driver settles before its own commands and is tested there; nothing here
