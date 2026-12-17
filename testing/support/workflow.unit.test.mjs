@@ -76,7 +76,8 @@ describe("hosted workflow", () => {
       expect(inputs(step)).toMatchObject({
         repository: "${{ env.ALOUD_REPOSITORY }}",
         ref: "${{ env.ALOUD_COMMIT }}",
-        path: ALOUD_DIRECTORY,
+        // Under the project's directory, where the driver loads it from.
+        path: `\${{ inputs.working_directory }}/${ALOUD_DIRECTORY}`,
       });
     // Aloud's VoiceOver driver has a guard of its own, which the screen
     // reader job opts into beside the harness's.

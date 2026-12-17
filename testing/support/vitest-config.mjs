@@ -40,6 +40,18 @@ export function browserConfig() {
             tags: projectTags("unit"),
           },
         },
+        // The suite conventions and requirement traceability alone, which a
+        // project that installs the engine runs on its own suites. Vitest
+        // leaves node_modules out unless a project's exclude lets it in.
+        {
+          test: {
+            ...shared,
+            name: "harness/conventions",
+            include: [`${engine}/traceability.unit.test.mjs`],
+            exclude: [],
+            tags: projectTags("unit"),
+          },
+        },
         {
           test: {
             ...shared,

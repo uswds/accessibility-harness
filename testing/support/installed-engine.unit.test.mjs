@@ -167,6 +167,29 @@ describe("installed engine", () => {
   });
 
   test(
+    "offers the project the conventions check from inside node_modules",
+    async () => {
+      const { stdout } = await inProject("node", [
+        path.join("node_modules", "vitest", "vitest.mjs"),
+        "list",
+        "--config",
+        "vitest.config.mjs",
+        "--project",
+        "harness/conventions",
+        "--filesOnly",
+      ]);
+      expect(stdout).toContain(
+        path.join(
+          "node_modules",
+          packageName,
+          "testing/support/traceability.unit.test.mjs",
+        ),
+      );
+    },
+    installTimeout,
+  );
+
+  test(
     "runs the project's suite through its #support alias and records the project's commit",
     async () => {
       await inProject("node", [
