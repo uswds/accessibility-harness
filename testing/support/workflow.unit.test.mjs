@@ -23,10 +23,15 @@ const rerunWorkflow = await readFile(
   path.join(workflows, "rerun-unavailable-readers.yml"),
   "utf8",
 );
+const followWorkflow = await readFile(
+  path.join(workflows, "follow-uswds.yml"),
+  "utf8",
+);
 // The harness's own workflows, which may start hosted readers.
 const harnessWorkflows = {
   "accessibility.yml": workflow,
   "rerun-unavailable-readers.yml": rerunWorkflow,
+  "follow-uswds.yml": followWorkflow,
 };
 // A workflow-level setting, from the top-level env block.
 const setting = (name) =>

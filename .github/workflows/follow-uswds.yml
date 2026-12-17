@@ -1,0 +1,47 @@
+name: Follow USWDS develop
+# The harness tests the USWDS commit pinned in testing/uswds/source.json. When
+# uswds/uswds develop moves past it, this workflow commits the new head to the
+# uswds/develop branch, opens or updates a pull request into main and
+# dispatches the full accessibility run on that branch, so the pull request
+# shows what the new USWDS changed before the pin moves. While the pull
+# request is open, later develop commits are added to it. The hourly schedule
+# is the fallback; uswds/uswds can trigger it at once with a
+# repository_dispatch of type uswds-develop-updated, and it can be run by hand.
+# testing/support/follow-upstream.mjs does the work.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  repository_dispatch:
+    types: [uswds-develop-updated]
+  workflow_dispatch:
+# One check at a time, and a check that starts while another runs waits.
+concurrency:
+  group: follow-uswds
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  follow:
+    if: github.repository == 'uswds/accessibility-harness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .nvmrc
+      # Needs only Node and gh, so no npm install.
+      - name: Propose the develop head
+        run: >-
+          node testing/support/follow-upstream.mjs
+          --source testing/uswds/source.json
+          --branch develop
+          --proposal uswds/develop
