@@ -46,10 +46,3 @@ export async function lengthenLabels(page) {
     });
   await fontsSettled(page);
 }
-
-/**
- * The repair the truncate example needs: its list wraps between crumbs, as
- * the default list does, instead of cutting the trail off.
- */
-export const wrappingTruncateCss =
-  ".usa-breadcrumb--truncate .usa-breadcrumb__list { white-space: normal !important; overflow: visible !important; } .usa-breadcrumb--truncate .usa-breadcrumb__list-item { display: inline-block !important; }";

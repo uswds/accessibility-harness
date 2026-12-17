@@ -49,21 +49,6 @@ export async function countFormSubmissions(page, { form }) {
 export const formSubmissions = (page) =>
   page.evaluate(() => window.observedFormSubmissions);
 
-// Test-only fixture defect: the element at `locator` opens and immediately
-// closes a window the next time `event` fires on it.
-export async function openTransientWindowOn(locator, event) {
-  await locator.evaluate((element, type) => {
-    element.addEventListener(
-      type,
-      () => {
-        const popup = window.open("about:blank", "_blank");
-        popup?.close();
-      },
-      { once: true },
-    );
-  }, event);
-}
-
 // Runs `interact` and returns what it changed: `initialURL` and `url`,
 // main-frame `navigations` (including same-document ones), `hasFocus`,
 // `windowRequests` (see observeWindowRequests), the `opened` pages and the

@@ -11,18 +11,6 @@ const extensionPath = fileURLToPath(new URL("./extension", import.meta.url));
 // The browser zoom levels a Z01 check covers, from 125% up to 200%.
 export const resizeFactors = [1.25, 1.5, 1.75, 2];
 
-// Runs `run` on a test-only page in a fresh Chromium browser, `viewport` sized
-// when given. Test-only pages, never the product fixture, prove a zoom or fit
-// check rejects the failure it exists to catch.
-export async function withPage(viewport, run) {
-  const browser = await chromium.launch({ channel: "chromium" });
-  try {
-    await run(await browser.newPage(viewport ? { viewport } : {}));
-  } finally {
-    await browser.close();
-  }
-}
-
 // `name` labels errors and temporary profiles. `labelSelector` is the element
 // whose computed font size shows that zoom reached the component; set
 // `labelScales: false` when responsive breakpoints shrink that font size, so
