@@ -22,11 +22,14 @@ import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { SETUP_UNAVAILABLE } from "./native/setup-attempts.mjs";
 
-// The job that fails whenever another job failed; it says nothing about why.
-const aggregateJobs = ["accessibility-gate"];
+// A job of the lanes, which a calling workflow names "<its job> / <job>".
+const laneJob = (name) => new RegExp(`^(?:[^/]+ / )?${name}`);
+// The gates, which fail whenever another job failed; they say nothing about
+// why.
+const gateJob = laneJob("accessibility-gate$");
 const failedConclusions = ["failure", "cancelled", "timed_out"];
 // Only a reader job's setup prints the marker; it counts nowhere else.
-export const readerJob = /^screen-reader \(/;
+export const readerJob = laneJob("screen-reader \\(");
 
 // The workflow whose runs may be rerun, and the events that may start them.
 export const watchedWorkflow = ".github/workflows/accessibility.yml";
@@ -65,8 +68,7 @@ export function rerunDecision({
 }) {
   const failed = jobs.filter(
     (job) =>
-      failedConclusions.includes(job.conclusion) &&
-      !aggregateJobs.includes(job.name),
+      failedConclusions.includes(job.conclusion) && !gateJob.test(job.name),
   );
   const refused = failed
     .filter(

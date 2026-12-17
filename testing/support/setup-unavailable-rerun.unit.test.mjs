@@ -169,6 +169,23 @@ describe("rerun decision", () => {
     });
   });
 
+  test("reads the job names of lanes a workflow calls", () => {
+    const decision = rerunDecision({
+      attempt: 1,
+      attempts: 3,
+      jobs: [
+        refused("test / screen-reader (modal, macos-voiceover)"),
+        { ...gate("failure"), name: "test / accessibility-gate" },
+        gate("failure"),
+      ],
+    });
+    expect(decision).toMatchObject({
+      rerun: true,
+      refused: ["test / screen-reader (modal, macos-voiceover)"],
+      other: [],
+    });
+  });
+
   test("never counts the gate as a failure of its own", () => {
     const decision = rerunDecision({
       attempt: 1,
