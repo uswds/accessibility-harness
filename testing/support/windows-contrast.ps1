@@ -8,12 +8,13 @@ $ErrorActionPreference = 'Stop'
 
 # The trusted repositories from the harness configuration, read as
 # harness-config.mjs reads them: the first package.json at or above this
-# script with an accessibilityHarness field. A missing or malformed list, or no
-# configuration at all, trusts no repository.
+# script, outside node_modules, with an accessibilityHarness field. A missing
+# or malformed list, or no configuration at all, trusts no repository.
 function Get-TrustedRepositories {
   for ($directory = $PSScriptRoot; $directory; $directory = Split-Path -Parent $directory) {
     $manifest = Join-Path $directory 'package.json'
     if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { continue }
+    if (($directory -split '[\\/]') -contains 'node_modules') { continue }
     $harness = (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).accessibilityHarness
     if (-not $harness) { continue }
     $listed = $harness.trustedRepositories

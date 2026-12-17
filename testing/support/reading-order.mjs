@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { normalizeSpace } from "#support/text.mjs";
+import { normalizeSpace } from "./text.mjs";
 
 // Sub-pixel rounding allowed where one box meets the next.
 const edgeTolerance = 1;

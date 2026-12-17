@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { assertHostedReader, loadAloud } from "#support/native/driver.mjs";
-import { SETUP_UNAVAILABLE } from "#support/native/setup-attempts.mjs";
+import { assertHostedReader, loadAloud } from "./driver.mjs";
+import { SETUP_UNAVAILABLE } from "./setup-attempts.mjs";
 
 // This entrypoint changes desktop preferences. It must reject local execution
 // before running Guidepup or observing/stopping any native reader processes.

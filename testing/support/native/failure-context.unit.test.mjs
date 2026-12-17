@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { expectAfter } from "#support/native/failure-context.mjs";
+import { expectAfter } from "./failure-context.mjs";
 
 // Native failure messages, not a component accessibility pass. A stub stands
 // in for the reader; nothing starts Guidepup or a browser.

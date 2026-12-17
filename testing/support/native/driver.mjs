@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isTrustedRepository, root } from "#support/harness-config.mjs";
-import { normalize } from "#support/native/speech.mjs";
+import { isTrustedRepository, root } from "../harness-config.mjs";
+import { normalize } from "./speech.mjs";
 
 // The reviewed Aloud source. The screen reader jobs check this commit out into
 // ALOUD_DIRECTORY under the project root, and loadAloud refuses anything else.

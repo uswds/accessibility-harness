@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { useNativeReader } from "#support/native/lifecycle.mjs";
+import { useNativeReader } from "./lifecycle.mjs";
 
 const origin = "http://127.0.0.1:1";
 

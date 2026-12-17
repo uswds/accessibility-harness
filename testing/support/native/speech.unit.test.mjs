@@ -18,7 +18,7 @@ import {
   timesSpoken,
   unavailable,
   wordsFrom,
-} from "#support/native/speech.mjs";
+} from "./speech.mjs";
 
 // Native speech parsing controls, not component accessibility passes. Each
 // suite's speech.unit.test.mjs pins the names and state words it adds.

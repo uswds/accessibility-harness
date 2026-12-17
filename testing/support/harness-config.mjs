@@ -10,8 +10,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The first directory at or above `from` whose package.json has the field,
-// and the field's value.
+// The first directory at or above `from`, outside node_modules, whose
+// package.json has the field, and the field's value.
 export function findConfig(from) {
   for (let directory = from; ; directory = path.dirname(directory)) {
     let manifest;
@@ -22,7 +22,13 @@ export function findConfig(from) {
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
-    if (manifest?.accessibilityHarness)
+    // An installed engine sits in node_modules inside its own package, whose
+    // package.json may carry a configuration of its own: the project's is
+    // the first one outside node_modules.
+    if (
+      manifest?.accessibilityHarness &&
+      !directory.split(path.sep).includes("node_modules")
+    )
       return { root: directory, config: manifest.accessibilityHarness };
     if (path.dirname(directory) === directory)
       throw new Error(

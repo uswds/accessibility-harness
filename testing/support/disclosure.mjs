@@ -1,6 +1,6 @@
 import { expect } from "vitest";
-import { tabTo } from "#support/focus.mjs";
-import { fontsSettled } from "#support/isolation.mjs";
+import { tabTo } from "./focus.mjs";
+import { fontsSettled } from "./isolation.mjs";
 
 /** The element a disclosure button's aria-controls names. */
 export const controlledBy = async (button) =>
