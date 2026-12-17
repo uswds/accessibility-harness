@@ -1,10 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomed: openZoomedCharacterCount,
-} = createZoomDriver({
+export const { atEachZoom } = createZoomDriver({
   name: "character-count",
   labelSelector: 'label[for="with-hint-input"]',
 });

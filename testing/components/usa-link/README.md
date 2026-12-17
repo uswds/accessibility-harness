@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The link's known issues. |
 | `links.mjs` | Each example's links with their labels, hidden labels, backgrounds, hrefs and sentences, the expected accessibility tree and sentence text, the shared Tab walk run over the link's own links, per-sentence selectors, and the offline routes for the external site with the record of new-tab link clicks and the barrier tab that `LK-K04` checks. |
 | `speech.mjs` | The native speech parser for the link role and the hidden external and new tab labels. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

@@ -9,29 +9,9 @@ import {
   expectTabOrder,
   focusableSelector,
 } from "#components/usa-button-group/assertions.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedButtonGroup,
-} from "#components/usa-button-group/zoom.mjs";
+import { atEachZoom } from "#components/usa-button-group/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens `variant` in a fresh browser profile at `factor` tab zoom, runs
- * `run` and closes it, prefixing any failure with the zoom level.
- */
-async function withZoomedButtonGroup(variant, factor, run) {
-  const zoomed = await openZoomedButtonGroup(server.url, { variant, factor });
-  try {
-    await run(zoomed);
-  } catch (error) {
-    error.message = `${factor * 100}%: ${error.message}`;
-    throw error;
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /**
  * Tab from the sentinel through every focusable control and back, then Tab
@@ -54,19 +34,15 @@ async function expectKeyboardUseWorks(page) {
  * inside it, unclipped and not overlapping, Tab reaches every control with
  * the layout intact, and Enter activates.
  */
-async function expectUsableAtEachZoom(variant, factors) {
-  for (const factor of factors)
-    await withZoomedButtonGroup(variant, factor, async (zoomed) => {
-      const { page } = zoomed;
-      const current = await expectActualZoom(zoomed, factor);
-      if (factor === 4)
-        expect(current.width, "Zoomed viewport width").toBe(320);
-      await expectButtonsFit(page);
-      await expectKeyboardUseWorks(page);
-      await expectButtonsFit(page);
-      await expectZoomUnchanged(zoomed, factor);
-    });
-}
+const expectUsableAtEachZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    const { page } = zoomed;
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await expectButtonsFit(page);
+    await expectKeyboardUseWorks(page);
+    await expectButtonsFit(page);
+  });
 
 for (const shownVariant of ["default", "text-wrapping"]) {
   describe(`${shownVariant} variant`, () => {

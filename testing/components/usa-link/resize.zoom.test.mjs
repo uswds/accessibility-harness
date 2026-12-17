@@ -4,10 +4,7 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { walkLinks } from "#components/usa-link/links.mjs";
 import { expectLinksFit } from "#components/usa-link/assertions.mjs";
-import {
-  expectActualZoom,
-  openZoomedLink,
-} from "#components/usa-link/zoom.mjs";
+import { atEachZoom } from "#components/usa-link/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -18,24 +15,13 @@ const server = useFixtureServer(startFixtureServer);
  * with its icon beside its last word, nothing scrolls horizontally, and Tab
  * reaches every link in order with the links still fitting.
  */
-async function expectUsableAtEachZoom(
-  variant,
-  factors,
-  prepare = async () => {},
-) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedLink(server.url, { variant, factor });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectLinksFit(zoomed.page, variant);
-      await walkLinks(zoomed.page, variant);
-      await expectLinksFit(zoomed.page, variant);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await prepare(page);
+    await expectLinksFit(page, variant);
+    await walkLinks(page, variant);
+    await expectLinksFit(page, variant);
+  });
 
 describe("default variant", () => {
   test("[LK-Z01] Links fit and keyboard use works from 125% to 200% zoom", async () => {

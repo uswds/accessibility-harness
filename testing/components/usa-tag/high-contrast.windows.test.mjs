@@ -25,46 +25,26 @@ async function expectTagTextReadable(palette, variant) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[TG-W01] Tag text stays readable against its background",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectTagTextReadable("light", "default");
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[TG-W01] Tag text stays readable against its background",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectTagTextReadable(palette, "default");
+        },
+      );
+    });
 
-  describe("big variant", () => {
-    test(
-      "[TG-W01] Tag text stays readable against its background",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectTagTextReadable("light", "big");
-      },
-    );
+    describe("big variant", () => {
+      test(
+        "[TG-W01] Tag text stays readable against its background",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectTagTextReadable(palette, "big");
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[TG-W01] Tag text stays readable against its background",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectTagTextReadable("dark", "default");
-      },
-    );
-  });
-
-  describe("big variant", () => {
-    test(
-      "[TG-W01] Tag text stays readable against its background",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectTagTextReadable("dark", "big");
-      },
-    );
-  });
-});
+}

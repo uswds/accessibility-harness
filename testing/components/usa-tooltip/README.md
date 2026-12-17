@@ -54,7 +54,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `tooltips.mjs` | The shipped triggers of each story with their roles, names, tooltip text and whether an image fills them, the triggers pointing at can show, trigger and tooltip locators, the recorded clicks (`recordsOf` from `#support/activation.mjs`), shown and exposed tooltip readers, and the hover helpers `hoverTrigger`, `moveOntoTooltip` and `expectHoverable`. |
 | `assertions.mjs` | The sentinel locator, the per-trigger focus walk, and the focus ring, ring contrast, tooltip text contrast and tooltip fit assertions. |
 | `speech.mjs` | The native speech check for a trigger's label, role and tooltip text. |
-| `zoom.mjs` | The zoom driver: `openZoomedTooltip`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

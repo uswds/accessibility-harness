@@ -14,47 +14,21 @@ import {
   navLinks,
 } from "#components/usa-in-page-navigation/navigation.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedInPageNavigation,
 } from "#components/usa-in-page-navigation/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
-/** Runs one row of a table and names the row in any failure. */
-async function forRow(label, check) {
-  try {
-    await check();
-  } catch (error) {
-    error.message = `${label}: ${error.message}`;
-    throw error;
-  }
-}
-
 /**
- * Opens a variant in a fresh browser profile at `factor` actual tab zoom, runs
- * `check` with zoom confirmed before and after, and closes the profile.
+ * Opens a variant in a fresh browser profile at each of `factors` in turn and
+ * runs `check` on the page with zoom confirmed before and after.
  */
-async function withZoomedNavigation(variant, factor, check) {
-  const zoomed = await openZoomedInPageNavigation(server.url, {
-    variant,
-    factor,
-  });
-  try {
-    await expectActualZoom(zoomed, factor);
+const forEachZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
     await check(zoomed.page, variant);
     await expectActualZoom(zoomed, factor);
-  } finally {
-    await zoomed.close();
-  }
-}
-
-/** Runs `withZoomedNavigation` at each factor and names the factor on failure. */
-async function forEachZoom(variant, factors, check) {
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, () =>
-      withZoomedNavigation(variant, factor, check),
-    );
-}
+  });
 
 /**
  * Scenario: at the zoom level, check the navigation, then Tab to the fourth

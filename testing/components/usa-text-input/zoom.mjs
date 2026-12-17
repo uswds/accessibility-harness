@@ -1,10 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomed: openZoomedTextInput,
-} = createZoomDriver({
+export const { atEachZoom } = createZoomDriver({
   name: "text-input",
   labelSelector: 'label[for="input-type-text"]',
 });

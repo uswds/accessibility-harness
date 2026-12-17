@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { controlledBy } from "#support/disclosure.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-language-selector/fixture.mjs";
@@ -24,83 +21,61 @@ import {
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
- * Opens `variant` on an emulated Pixel 7, records every touch event with the
- * text of the button or link it touched and hands `run` the center of the
+ * Opens `variant` on an emulated Pixel 7 and hands `run` the page and the
  * closed button.
  */
-async function withTouchPage(variant, run) {
+async function withClosedButton(variant, run) {
   await withDevicePage(variant, async (page) => {
     const button = toggle(page);
     await expectListOpen(button, false);
-    const point = await centerOf(button);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: "button, a",
-      describe: (element) => element.textContent.trim().replace(/\s+/g, " "),
-    });
-    await run({ page, button, point, touches, touch: await cdpTouch(page) });
+    await run(page, button);
   });
 }
+
+// Touch phases are described by the text of the button or link touched.
+const onControl = {
+  offTarget: ".usa-language-container",
+  within: "button, a",
+  describe: (element) => element.textContent.trim().replace(/\s+/g, " "),
+};
+
+/** The button's aria-expanded value and whether its list is shown. */
+const listState = async (page) => ({
+  expanded: await toggle(page).getAttribute("aria-expanded"),
+  visible: await (await controlledBy(toggle(page))).isVisible(),
+});
 
 /**
  * Scenario: trusted Chromium touch down on the closed button, then release
  * on it.
  * Expected: the press leaves the list closed; the release opens it.
  */
-async function expectReleaseOpens({ page, button, point, touches, touch }) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      {
-        type: "touchstart",
-        trusted: true,
-        count: 1,
-        target: "Languages",
-        ...point,
-      },
-    ]);
-  await nextFrames(page);
-  await expectListOpen(button, false);
-  await touch("touchEnd");
-  await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
-  await expectListOpen(button, true);
-  expect((await touches.events())[1], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
+async function expectReleaseOpens(page, button) {
+  await expectTouchReleaseDecides(button, {
+    ...onControl,
     target: "Languages",
+    state: listState,
+    released: { expanded: "true", visible: true },
   });
+  await expectListOpen(button, true);
 }
 
 /**
  * Scenario: trusted Chromium touch down on the closed button, move to the
- * page's left edge, off the selector, then release; then press and release on the button.
+ * page's left edge, off the selector, then release; then press and release
+ * on the button.
  * Expected: the cancelled touch leaves the list closed; the full press and
  * release opens it, so the button was operable all along.
  */
-async function expectButtonMoveOffCancels({
-  page,
-  button,
-  point,
-  touches,
-  touch,
-}) {
-  const outside = await pointOutside(page, point, ".usa-language-container");
-  await touch("touchStart", point);
-  await touch("touchMove", outside);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect(await touches.events()).toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target: "Languages" },
-    { type: "touchmove", trusted: true, count: 1, ...outside },
-    { type: "touchend", trusted: true, count: 0 },
-  ]);
-  await nextFrames(page);
+async function expectButtonMoveOffCancels(page, button) {
+  await expectTouchReleaseDecides(button, {
+    ending: "away",
+    ...onControl,
+    target: "Languages",
+    state: listState,
+  });
   await expectListOpen(button, false);
-  await touch("touchStart", point);
-  await touch("touchEnd");
-  await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
+  await expectReleaseOpens(page, button);
 }
 
 /**
@@ -108,53 +83,34 @@ async function expectButtonMoveOffCancels({
  * the page's left edge and release.
  * Expected: the cancelled touch sends no click to any link.
  */
-async function expectLinkMoveOffCancels({
-  page,
-  button,
-  point,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await touch("touchEnd");
-  await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
+async function expectLinkMoveOffCancels(page, button) {
+  await expectReleaseOpens(page, button);
   const links = await linksFor(button);
   await countLinkClicks(links);
   const chosen = linkNames.findIndex((name) => name.startsWith("Español"));
-  const linkPoint = await centerOf(links.nth(chosen));
-  const outside = await pointOutside(
-    page,
-    linkPoint,
-    ".usa-language-container",
+  const { before } = await expectTouchReleaseDecides(links.nth(chosen), {
+    ending: "away",
+    ...onControl,
+    target: linkNames[chosen],
+    state: () => page.evaluate(() => window.linkClicks),
+  });
+  expect(before, "Link clicks before the touch").toEqual(
+    linkNames.map(() => 0),
   );
-  await touches.clear();
-  await touch("touchStart", linkPoint);
-  await touch("touchMove", outside);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect(
-    (await touches.events()).map((event) => event.target),
-    "Touched link",
-  ).toEqual([linkNames[chosen], linkNames[chosen], linkNames[chosen]]);
-  await nextFrames(page);
-  expect(
-    await page.evaluate(() => window.linkClicks),
-    "Link clicks after moving off",
-  ).toEqual(linkNames.map(() => 0));
 }
 
 for (const shownVariant of ["three-or-more", "unstyled", "in-header"]) {
   describe(`${shownVariant} variant`, () => {
     test("[LN-T03] A touch press opens nothing until release on the button", async () => {
-      await withTouchPage(shownVariant, expectReleaseOpens);
+      await withClosedButton(shownVariant, expectReleaseOpens);
     });
 
     test("[LN-T03] Moving off the button before release cancels it", async () => {
-      await withTouchPage(shownVariant, expectButtonMoveOffCancels);
+      await withClosedButton(shownVariant, expectButtonMoveOffCancels);
     });
 
     test("[LN-T03] Moving off a link before release cancels it", async () => {
-      await withTouchPage(shownVariant, expectLinkMoveOffCancels);
+      await withClosedButton(shownVariant, expectLinkMoveOffCancels);
     });
   });
 }

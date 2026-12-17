@@ -52,7 +52,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The focus ring and border contrast checks from each field's Tab stop, the text parts of a field and the over-limit cue check. |
 | `fit.mjs` | The text and field fit check. |
 | `speech.mjs` | The spoken-text parser for the count status. |
-| `zoom.mjs` | The zoom driver: `openZoomedCharacterCount`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

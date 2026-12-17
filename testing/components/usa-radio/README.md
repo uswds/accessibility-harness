@@ -56,7 +56,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | Pixel crops of circles, selected dots and focus rings, and the boundary, selected dot, focus paint, ring contrast and text contrast checks. |
 | `fit.mjs` | The label and text block fit checks and the indicator overlap check. |
 | `speech.mjs` | The spoken-text parsers for radio speech, spoken state, entry and browse speech. |
-| `zoom.mjs` | The zoom driver: `openZoomedRadio` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 | `themes.scss` | The inverse theme: the `radio-colors("green-80", "green-warm-10v")` mixin example. |
 

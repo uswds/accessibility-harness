@@ -4,7 +4,7 @@ import { nextFrames } from "#support/isolation.mjs";
 import {
   cdpTouch,
   centerOf,
-  pointOutside,
+  expectTouchReleaseDecides,
   recordTouches,
   useDeviceBrowser,
 } from "#support/touch.mjs";
@@ -23,123 +23,65 @@ import { submissions, validEmail } from "#components/usa-footer/signup.mjs";
 // footer; it is not physical-device evidence.
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-// The footer's navigation links and section buttons span the viewport below
-// 480px, so a touch leaves one by moving down onto the agency name, which
-// holds no control. The page starts at the top, so moving down scrolls
-// nothing.
-const agencyName = ".usa-footer__logo-heading";
-const ontoAgencyName = (page) =>
-  centerOf(page.locator(agencyName), { scroll: false });
-
-// The page scrolls down to the Sign up button, so a touch leaves it by moving
-// left to the viewport's edge, off the form; the page cannot scroll sideways.
-// The address is typed first, so a release submits a valid sign-up.
-const signupTouch = {
-  prepare: (page) => page.locator(signupField).fill(validEmail),
-  leave: (page, point) => pointOutside(page, point, ".usa-sign-up"),
-};
-
-/**
- * Opens the variant on Pixel 7, runs `prepare`, and hands `run` the touch
- * target, the center point that hits it, the point `leave` gives (on the
- * agency name by default), a touch recorder and CDP touch input.
- */
-async function withTouchPage(
-  variant,
-  target,
-  run,
-  { prepare = async () => {}, leave = ontoAgencyName } = {},
-) {
+/** Opens the variant on Pixel 7, sizes the footer to it and runs `run`. */
+async function withFooterPage(variant, run) {
   await withDevicePage(variant, async (page) => {
     await resizeFooter(page, page.viewportSize());
-    await prepare(page);
-    const element = target(page);
-    const point = await centerOf(element);
-    const outside = await leave(page, point);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: ".usa-footer :is(a, button)",
-      describe: "class",
-    });
-    await run({
-      page,
-      element,
-      point,
-      outside,
-      touches,
-      touch: await cdpTouch(page),
-    });
+    await run(page);
   });
 }
 
 const firstPrimaryLink = (page) =>
   page.locator(".usa-footer__primary-link").first();
 const firstSectionButton = (page) => sectionButtons(page).first();
-const signupButtonOf = (page) => page.locator(signupButton);
 const clicks = recordsOf("footerClicks");
 
-/**
- * Scenario: trusted Chromium touch down on the first navigation link, then
- * release inside.
- * Expected: nothing happens on the down event; release activates it once.
- */
-async function expectLinkReleaseActivates({ page, point, touches, touch }) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      {
-        type: "touchstart",
-        trusted: true,
-        count: 1,
-        target: "usa-footer__primary-link",
-        ...point,
-      },
-    ]);
-  await nextFrames(page);
-  expect(await clicks(page), "Touch down must not activate the link").toEqual(
-    [],
-  );
-  await touch("touchEnd");
-  await expect.poll(() => clicks(page)).toEqual([1]);
-  expect((await touches.events())[1]).toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: "usa-footer__primary-link",
-  });
-  await nextFrames(page);
-  expect(await clicks(page), "Release must activate the link once").toEqual([
-    1,
-  ]);
-}
+// Touch phases are described by the class of the footer control touched.
+const footerControl = {
+  within: ".usa-footer :is(a, button)",
+  describe: "class",
+};
+
+/** The first section button's aria-expanded and whether its list is shown. */
+const sectionState = async (page) => {
+  const button = firstSectionButton(page);
+  const list = page.locator(`#${await button.getAttribute("aria-controls")}`);
+  return {
+    expanded: await button.getAttribute("aria-expanded"),
+    shown: await list.isVisible(),
+  };
+};
 
 /**
- * Scenario: trusted Chromium touch down on the first navigation link, move
- * down onto the agency name, then release there.
- * Expected: nothing is activated.
+ * Presses the center of `element`, moves onto the agency name and releases
+ * there, expecting every phase trusted on `element`. The footer's navigation
+ * links and section buttons span the viewport below 480px, so a touch leaves
+ * one by moving down onto the agency name, which holds no control. The page
+ * starts at the top, so moving down scrolls nothing.
  */
-async function expectLinkMoveOffCancels({
-  page,
-  point,
-  outside,
-  touches,
-  touch,
-}) {
+async function moveOntoAgencyName(page, element) {
+  const point = await centerOf(element);
+  const outside = await centerOf(page.locator(".usa-footer__logo-heading"), {
+    scroll: false,
+  });
+  const touches = await recordTouches(page, {
+    types: ["touchstart", "touchmove", "touchend"],
+    ...footerControl,
+  });
+  const touch = await cdpTouch(page);
+  const target = await element.getAttribute("class");
   await touch("touchStart", point);
   await expect.poll(() => touches.count()).toBe(1);
   await touch("touchMove", outside);
   await expect.poll(() => touches.count()).toBe(2);
   await touch("touchEnd");
   await expect.poll(() => touches.count()).toBe(3);
-  const target = "usa-footer__primary-link";
-  expect(await touches.events()).toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target },
+  expect(await touches.events(), "Touch phases").toMatchObject([
+    { type: "touchstart", trusted: true, count: 1, target, ...point },
     { type: "touchmove", trusted: true, count: 1, target, ...outside },
     { type: "touchend", trusted: true, count: 0, target },
   ]);
   await nextFrames(page);
-  expect(await clicks(page), "Moving off must cancel the link").toEqual([]);
 }
 
 /**
@@ -148,146 +90,81 @@ async function expectLinkMoveOffCancels({
  * Expected: the section stays closed while the finger is down and opens on
  * release.
  */
-async function expectSectionOpensOnRelease({ page, element, point, touch }) {
-  await touch("touchStart", point);
-  await nextFrames(page);
-  await expectSectionState(page, element, false);
-  await touch("touchEnd");
-  await expect.poll(() => element.getAttribute("aria-expanded")).toBe("true");
-  await expectSectionState(page, element, true);
+async function expectSectionOpensOnRelease(page) {
+  const button = firstSectionButton(page);
+  await expectSectionState(page, button, false);
+  await expectTouchReleaseDecides(button, {
+    ...footerControl,
+    target: await button.getAttribute("class"),
+    state: sectionState,
+    released: { expanded: "true", shown: true },
+  });
+  await expectSectionState(page, button, true);
 }
 
 /**
- * Scenario: trusted Chromium touch down on the big footer's first section
- * button, move down onto the agency name and release; then press and release
- * on the button.
- * Expected: the cancelled touch leaves the section closed; the full press
- * and release opens it, so the button was operable all along.
+ * Scenario: on the consumer sign-up example with an address typed, a trusted
+ * Chromium touch on the Sign up button, released on it or moved left to the
+ * viewport's edge, off the form, first. The page scrolls down to the button
+ * and cannot scroll sideways.
+ * Expected: the press submits nothing; release on the button submits the
+ * form once; release after moving off submits nothing.
  */
-async function expectSectionMoveOffCancels({
-  page,
-  element,
-  point,
-  outside,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await touch("touchMove", outside);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  const buttonClass = await element.getAttribute("class");
-  expect((await touches.events()).map((event) => event.target)).toEqual([
-    buttonClass,
-    buttonClass,
-    buttonClass,
-  ]);
-  await nextFrames(page);
-  await expectSectionState(page, element, false);
-  await touch("touchStart", point);
-  await touch("touchEnd");
-  await expect.poll(() => element.getAttribute("aria-expanded")).toBe("true");
-  await expectSectionState(page, element, true);
-}
-
-/**
- * Scenario: on the consumer sign-up example with an address typed, trusted
- * Chromium touch down on the Sign up button, then release inside.
- * Expected: the form is not submitted while the finger is down; release
- * submits it once.
- */
-async function expectSignupSubmitsOnRelease({ page, point, touch }) {
-  await touch("touchStart", point);
-  await nextFrames(page);
-  expect(
-    await submissions(page),
-    "Touch down must not submit the sign-up form",
-  ).toBe(0);
-  await touch("touchEnd");
-  await expect
-    .poll(() => submissions(page), {
-      message: "Release must submit the sign-up form",
-    })
-    .toBe(1);
-  await nextFrames(page);
-  expect(
-    await submissions(page),
-    "Release must submit the sign-up form once",
-  ).toBe(1);
-}
-
-/**
- * Scenario: on the consumer sign-up example with an address typed, trusted
- * Chromium touch down on the Sign up button, move left to the viewport's
- * edge, off the form, then release there.
- * Expected: the form is not submitted.
- */
-async function expectSignupMoveOffCancels({
-  page,
-  point,
-  outside,
-  touches,
-  touch,
-}) {
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  const target = await page.locator(signupButton).getAttribute("class");
-  expect(await touches.events(), "Touch phases").toMatchObject([
-    { type: "touchstart", trusted: true, count: 1, target },
-    { type: "touchmove", trusted: true, count: 1, target, ...outside },
-    { type: "touchend", trusted: true, count: 0, target },
-  ]);
-  await nextFrames(page);
-  expect(
-    await submissions(page),
-    "Moving off the Sign up button must cancel the submission",
-  ).toBe(0);
+async function expectSignupReleaseDecides(ending) {
+  await withFooterPage("signup", async (page) => {
+    await page.locator(signupField).fill(validEmail);
+    const button = page.locator(signupButton);
+    await expectTouchReleaseDecides(button, {
+      ending,
+      offTarget: ".usa-sign-up",
+      ...footerControl,
+      target: await button.getAttribute("class"),
+      state: submissions,
+      released: 1,
+    });
+  });
 }
 
 describe("default variant", () => {
   test("[FT-T01] Touch down does nothing and release inside activates a navigation link once", async () => {
-    await withTouchPage(
-      "default",
-      firstPrimaryLink,
-      expectLinkReleaseActivates,
+    await withFooterPage("default", (page) =>
+      expectTouchReleaseDecides(firstPrimaryLink(page), {
+        ...footerControl,
+        target: "usa-footer__primary-link",
+        state: clicks,
+        released: [1],
+      }),
     );
   });
 
   test("[FT-T01] Moving off a navigation link before release cancels it", async () => {
-    await withTouchPage("default", firstPrimaryLink, expectLinkMoveOffCancels);
+    await withFooterPage("default", async (page) => {
+      await moveOntoAgencyName(page, firstPrimaryLink(page));
+      expect(await clicks(page), "Moving off must cancel the link").toEqual([]);
+    });
   });
 });
 
 describe("big variant", () => {
   test("[FT-T01] Touching a section button opens its section only on release", async () => {
-    await withTouchPage("big", firstSectionButton, expectSectionOpensOnRelease);
+    await withFooterPage("big", expectSectionOpensOnRelease);
   });
 
   test("[FT-T01] Moving off a section button before release cancels it", async () => {
-    await withTouchPage("big", firstSectionButton, expectSectionMoveOffCancels);
+    await withFooterPage("big", async (page) => {
+      await moveOntoAgencyName(page, firstSectionButton(page));
+      await expectSectionState(page, firstSectionButton(page), false);
+      await expectSectionOpensOnRelease(page);
+    });
   });
 });
 
 describe("consumer sign-up example", () => {
   test("[FT-T01] Touching the Sign up button submits the form only on release", async () => {
-    await withTouchPage(
-      "signup",
-      signupButtonOf,
-      expectSignupSubmitsOnRelease,
-      signupTouch,
-    );
+    await expectSignupReleaseDecides("release");
   });
 
   test("[FT-T01] Moving off the Sign up button before release cancels the submission", async () => {
-    await withTouchPage(
-      "signup",
-      signupButtonOf,
-      expectSignupMoveOffCancels,
-      signupTouch,
-    );
+    await expectSignupReleaseDecides("away");
   });
 });

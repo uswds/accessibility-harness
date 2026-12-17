@@ -7,11 +7,7 @@ import {
   expectButtonsFit,
   focusableLabels,
 } from "#components/usa-button/assertions.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedButton,
-} from "#components/usa-button/zoom.mjs";
+import { atEachZoom } from "#components/usa-button/zoom.mjs";
 import { focusedText } from "#support/text.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 
@@ -51,23 +47,11 @@ async function expectKeyboardUseKeepsButtonsFit(page) {
  * horizontal scrolling, Tab reaches every focusable button with the layout
  * intact, and Enter activates.
  */
-async function expectUsableAtEachZoom(variant, factors) {
-  for (const factor of factors) {
-    const browser = await openZoomedButton(server.url, { variant, factor });
-    try {
-      const { page } = browser;
-      await expectActualZoom(browser, factor);
-      await expectButtonsFit(page);
-      await expectKeyboardUseKeepsButtonsFit(page);
-      await expectZoomUnchanged(browser, factor);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await browser.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await expectButtonsFit(page);
+    await expectKeyboardUseKeepsButtonsFit(page);
+  });
 
 for (const shownVariant of ["default", "big", "links"]) {
   describe(`${shownVariant} variant`, () => {

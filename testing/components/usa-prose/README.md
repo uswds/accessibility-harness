@@ -44,7 +44,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The fit check for every block, the reflow check for the text at 320px and 400% zoom, the table check and the marker check. |
 | `headings.mjs` | The sample's headings and levels, shared by the semantics and screen reader checks. |
 | `speech.mjs` | The native speech parser: the sample headings spoken with their levels, and the end of the example. |
-| `zoom.mjs` | The zoom driver: `openZoomedProse` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

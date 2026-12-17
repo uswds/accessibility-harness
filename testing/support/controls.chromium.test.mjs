@@ -32,6 +32,7 @@ import {
 } from "./layout.mjs";
 import { expectLabelsInNames } from "./pointer.mjs";
 import { expectReadingOrder } from "./reading-order.mjs";
+import { expectTouchReleaseDecides } from "./touch.mjs";
 
 let browser;
 let page;
@@ -211,5 +212,65 @@ describe("forced colors", () => {
     await expect(expectForcedColorsApplied(page)).rejects.toThrow();
     await page.emulateMedia({ forcedColors: "active" });
     await expectForcedColorsApplied(page);
+  });
+});
+
+describe("touch release", () => {
+  /** Shows a button that logs `event` into `window.log`, on a touch page. */
+  async function touchButton(event) {
+    const touchPage = await browser.newPage({
+      hasTouch: true,
+      viewport: { width: 412, height: 800 },
+    });
+    await touchPage.setContent(
+      `<!doctype html><html lang="en"><body style="margin:16px"><button id="b" style="margin-left:100px;padding:16px">Save</button><script>window.log=[];document.querySelector("#b").addEventListener(${JSON.stringify(event)},()=>window.log.push("Save"))</script></body></html>`,
+    );
+    return touchPage;
+  }
+  const check = (touchPage, ending) =>
+    expectTouchReleaseDecides(touchPage.locator("#b"), {
+      ending,
+      offTarget: "button",
+      describe: "id",
+      target: "b",
+      state: (current) => current.evaluate(() => window.log),
+      released: ["Save"],
+    });
+
+  test("A button that acts on release passes the touch release check", async () => {
+    const touchPage = await touchButton("click");
+    try {
+      await check(touchPage, "release");
+      await touchPage.evaluate(() => {
+        window.log = [];
+      });
+      await check(touchPage, "away");
+      await check(touchPage, "cancel");
+    } finally {
+      await touchPage.close();
+    }
+  });
+
+  test("A button that acts on touch down fails the touch release check", async () => {
+    const touchPage = await touchButton("touchstart");
+    try {
+      for (const ending of ["release", "away", "cancel"])
+        await expect(check(touchPage, ending)).rejects.toThrow(
+          "State while the finger is down",
+        );
+    } finally {
+      await touchPage.close();
+    }
+  });
+
+  test("A button that acts on any touch end fails the touch release check", async () => {
+    const touchPage = await touchButton("touchend");
+    try {
+      await expect(check(touchPage, "away")).rejects.toThrow(
+        "State after the away",
+      );
+    } finally {
+      await touchPage.close();
+    }
   });
 });

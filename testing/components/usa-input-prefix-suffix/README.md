@@ -52,7 +52,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The affix check, measured from separate screenshots of the typed value and the affix, the text parts whose contrast is checked, and the ring and group boundary checks that also measure system colors. |
 | `fit.mjs` | The text, field and affix fit check. |
 | `speech.mjs` | The spoken-text parsers for the field's label, edit role, value, error and unavailable state, and for the icon's role or the suffix's unit. |
-| `zoom.mjs` | The zoom driver: `openZoomedInputPrefixSuffix`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

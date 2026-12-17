@@ -1,16 +1,13 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-accordion/fixture.mjs";
 import {
   buttonAt,
   expectOpenPanels,
+  panelStates,
 } from "#components/usa-accordion/assertions.mjs";
 
 /**
@@ -20,100 +17,35 @@ import {
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
- * Opens `variant` on an emulated Pixel 7, records every touch event with the
- * panel its button controls and hands `run` the center of the second button.
+ * Scenario: trusted Chromium touch down on the second button, then release
+ * on it, or first move outside the accordion and release there.
+ * Expected: the press changes nothing; the release on the button opens the
+ * second panel and closes the first; the cancelled touch leaves every panel
+ * as it was.
  */
-async function withTouchPage(variant, run) {
+async function expectReleaseDecides(variant, ending) {
   await withDevicePage(variant, async (page) => {
     const button = buttonAt(page, 1);
-    const point = await centerOf(button);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
+    await expectOpenPanels(page, [0]);
+    await expectTouchReleaseDecides(button, {
+      ending,
+      offTarget: ".usa-accordion",
       within: ".usa-accordion__button",
       describe: "aria-controls",
+      target: await button.getAttribute("aria-controls"),
+      state: panelStates,
+      // The first panel is open, so opening the second swaps their states.
+      released: ([first, second, ...rest]) => [second, first, ...rest],
     });
-    const panel = await button.getAttribute("aria-controls");
-    await run({ page, point, panel, touches, touch: await cdpTouch(page) });
   });
-}
-
-/**
- * Scenario: trusted Chromium touch down on the second button, then release
- * on it.
- * Expected: the press changes nothing; the release opens the second panel.
- */
-async function expectReleaseInsideToggles({
-  page,
-  point,
-  panel,
-  touches,
-  touch,
-}) {
-  await expectOpenPanels(page, [0]);
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      {
-        type: "touchstart",
-        trusted: true,
-        count: 1,
-        target: panel,
-        ...point,
-      },
-    ]);
-  await nextFrames(page);
-  await expectOpenPanels(page, [0]);
-  await touch("touchEnd");
-  await expect
-    .poll(() => buttonAt(page, 1).getAttribute("aria-expanded"))
-    .toBe("true");
-  await expectOpenPanels(page, [1]);
-  expect((await touches.events())[1], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: panel,
-  });
-}
-
-/**
- * Scenario: trusted Chromium touch down on the second button, move outside
- * the accordion, then release.
- * Expected: the cancelled touch leaves every panel as it was.
- */
-async function expectMoveOutsideCancels({ page, point, touches, touch }) {
-  await expectOpenPanels(page, [0]);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await expectOpenPanels(page, [0]);
-  const outside = await pointOutside(page, point, ".usa-accordion");
-  await touch("touchMove", outside);
-  await expect.poll(() => touches.count()).toBe(2);
-  expect((await touches.events())[1], "Touch move").toMatchObject({
-    type: "touchmove",
-    trusted: true,
-    count: 1,
-    ...outside,
-  });
-  await expectOpenPanels(page, [0]);
-  await touch("touchEnd");
-  await expect.poll(() => touches.count()).toBe(3);
-  expect((await touches.events())[2], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-  });
-  await nextFrames(page);
-  await expectOpenPanels(page, [0]);
 }
 
 describe("default variant", () => {
   test("[AC-T02] A touch press toggles nothing until release on the button", async () => {
-    await withTouchPage("default", expectReleaseInsideToggles);
+    await expectReleaseDecides("default", "release");
   });
 
   test("[AC-T02] Moving outside before release cancels the toggle", async () => {
-    await withTouchPage("default", expectMoveOutsideCancels);
+    await expectReleaseDecides("default", "away");
   });
 });

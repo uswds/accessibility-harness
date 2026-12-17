@@ -1,11 +1,10 @@
 import { expect } from "vitest";
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const { expectActualZoom, openZoomed: openZoomedIconList } =
-  createZoomDriver({
-    name: "icon-list",
-    labelSelector: ".usa-icon-list__content",
-  });
+export const { atEachZoom } = createZoomDriver({
+  name: "icon-list",
+  labelSelector: ".usa-icon-list__content",
+});
 
 /**
  * Each item's icon height and the font sizes of its text and title, in CSS

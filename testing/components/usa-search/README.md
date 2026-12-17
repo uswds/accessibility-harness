@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The focus ring, icon contrast and boundary checks, and their forced colors form, shared by the visual and Windows high contrast tests. |
 | `fit.mjs` | The field and button fit check. |
 | `speech.mjs` | The spoken-text parsers for the field's name and edit role and the button's name and role. |
-| `zoom.mjs` | The zoom driver: `openZoomedSearch` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

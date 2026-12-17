@@ -50,7 +50,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `dialog.mjs` | The selectors, shipped copy, open and closed checks and the keyboard walks. |
 | `fixture.mjs` | The modal page server, its variants and integrations, the native prerequisite page and the CLI entry. |
 | `known-issues.mjs` | The suite's known issues. |
-| `zoom.mjs` | The zoom driver: `openZoomedModal`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

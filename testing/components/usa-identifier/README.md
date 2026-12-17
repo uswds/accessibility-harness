@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `assertions.mjs` | The 1280px, 640px and 320px viewports, the focus ring walk over every logo and link (the shared `expectFocusPaintedThroughLinks`, given the identifier's links, sentinel and labels), and the underline check, shared by the visual, reading order, pointer, reflow and Windows high contrast tests. |
 | `fit.mjs` | The text block fit check and the long labels used by reflow and zoom. |
 | `speech.mjs` | The native speech parsers for the masthead region, the link role, the navigation list of seven and VoiceOver group interaction, and the cursor walk to a link with its step budgets, built on the shared navigation link parsers and `readToLink` from `#support/native/link-walk.mjs`. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

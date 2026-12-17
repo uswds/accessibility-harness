@@ -41,7 +41,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `known-issues.mjs` | The list's known issues. |
 | `fit.mjs` | The item fit and marker checks and the long item text (the shared `expectListItemsFit`, `expectMarkersBesideItems` and `lengthenFirstTextNode`, given the list's selectors), and the stacked-column check. |
 | `speech.mjs` | The native speech parsers: the list announcement with its item count, read by `announcesListWithItems` from `#support/native/speech.mjs` with this fixture's text removed, and the speech of one example, which `segmentAwaitsInteraction` from the same module reads for group interaction. |
-| `zoom.mjs` | The zoom driver: `openZoomedList` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

@@ -1,10 +1,6 @@
 import { createZoomDriver } from "#support/zoom/driver.mjs";
 
-export const {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomed: openZoomedButton,
-} = createZoomDriver({
+export const { atEachZoom } = createZoomDriver({
   name: "button",
   labelSelector: ".usa-button",
 });

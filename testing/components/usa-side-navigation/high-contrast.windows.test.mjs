@@ -30,25 +30,20 @@ const expectCurrentVisible = (page) =>
 const expectFocusVisible = (page) =>
   expectFocusPaintedOnEveryLink(page, "three-levels");
 
-describe("installed light palette", () => {
-  describe("three-levels variant", () => {
-    test("[SN-W01] Current links stay bolder than the others", async () => {
-      await withVariantInPalette("light", "three-levels", expectCurrentVisible);
-    });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("three-levels variant", () => {
+      test("[SN-W01] Current links stay bolder than the others", async () => {
+        await withVariantInPalette(
+          palette,
+          "three-levels",
+          expectCurrentVisible,
+        );
+      });
 
-    test("[SN-W02] Keyboard focus stays visible on every link", async () => {
-      await withVariantInPalette("light", "three-levels", expectFocusVisible);
+      test("[SN-W02] Keyboard focus stays visible on every link", async () => {
+        await withVariantInPalette(palette, "three-levels", expectFocusVisible);
+      });
     });
   });
-});
-describe("installed dark palette", () => {
-  describe("three-levels variant", () => {
-    test("[SN-W01] Current links stay bolder than the others", async () => {
-      await withVariantInPalette("dark", "three-levels", expectCurrentVisible);
-    });
-
-    test("[SN-W02] Keyboard focus stays visible on every link", async () => {
-      await withVariantInPalette("dark", "three-levels", expectFocusVisible);
-    });
-  });
-});
+}

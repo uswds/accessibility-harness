@@ -12,34 +12,21 @@ import {
   expectTextFits,
 } from "#components/usa-typography/fit.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
-import {
-  expectActualZoom,
-  openZoomedTypography,
-} from "#components/usa-typography/zoom.mjs";
+import { atEachZoom } from "#components/usa-typography/zoom.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens a fresh browser profile at each factor and runs `check` on the zoomed
- * page. `style` breaks the page for a control.
+ * Runs `check` on the page of `variant` in a fresh browser profile at each
+ * factor, after checking that 400% leaves a 320px viewport.
  */
-async function atEachZoom(variant, factors, check, style) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedTypography(server.url, { variant, factor });
-    try {
-      const { width } = await expectActualZoom(zoomed, factor);
-      if (factor === 4) expect(width, "Zoomed viewport width").toBe(320);
-      if (style) await zoomed.page.addStyleTag({ content: style });
-      await check(zoomed.page);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const atZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await check(zoomed.page);
+  });
 
 /** All text, the table's caption, headers and cells included, fits. */
 const allTextFits = (variant) => (page) =>
@@ -54,7 +41,7 @@ describe("default variant", () => {
    * page cannot be scrolled horizontally.
    */
   test("[TY-Z01] All text, the table included, fits from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, allTextFits("default"));
+    await atZoom("default", resizeFactors, allTextFits("default"));
   });
 
   /**
@@ -62,7 +49,7 @@ describe("default variant", () => {
    * Expected: every heading, paragraph and list item outside the table fits.
    */
   test("[TY-Z02] Heading, paragraph and list text fits at 400% zoom", async () => {
-    await atEachZoom("default", [4], (page) => expectTextFits(page, "default"));
+    await atZoom("default", [4], (page) => expectTextFits(page, "default"));
   });
 
   /**
@@ -75,20 +62,18 @@ describe("default variant", () => {
     "[TY-Z02] Table text is inside the viewport or a scroll container at 400% zoom",
     { tags: ["TY-TABLE-CLIPPED"] },
     async () => {
-      await atEachZoom("default", [4], expectTableTextReachable);
+      await atZoom("default", [4], expectTableTextReachable);
     },
   );
 });
 
 describe("headings variant", () => {
   test("[TY-Z01] All text, the table included, fits from 125% to 200% zoom", async () => {
-    await atEachZoom("headings", resizeFactors, allTextFits("headings"));
+    await atZoom("headings", resizeFactors, allTextFits("headings"));
   });
 
   test("[TY-Z02] Heading, paragraph and list text fits at 400% zoom", async () => {
-    await atEachZoom("headings", [4], (page) =>
-      expectTextFits(page, "headings"),
-    );
+    await atZoom("headings", [4], (page) => expectTextFits(page, "headings"));
   });
 
   /**
@@ -101,20 +86,20 @@ describe("headings variant", () => {
     "[TY-Z02] Table text is inside the viewport or a scroll container at 400% zoom",
     { tags: ["TY-TABLE-CLIPPED"] },
     async () => {
-      await atEachZoom("headings", [4], expectTableTextReachable);
+      await atZoom("headings", [4], expectTableTextReachable);
     },
   );
 });
 
 describe("line-length variant", () => {
   test("[TY-Z01] The paragraph fits from 125% to 200% zoom", async () => {
-    await atEachZoom("line-length", resizeFactors, (page) =>
+    await atZoom("line-length", resizeFactors, (page) =>
       expectTextFits(page, "line-length"),
     );
   });
 
   test("[TY-Z02] The paragraph fits at 400% zoom", async () => {
-    await atEachZoom("line-length", [4], (page) =>
+    await atZoom("line-length", [4], (page) =>
       expectTextFits(page, "line-length"),
     );
   });
@@ -122,7 +107,7 @@ describe("line-length variant", () => {
 
 describe("spacing variant", () => {
   test("[TY-Z01] Column and section text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("spacing", resizeFactors, (page) =>
+    await atZoom("spacing", resizeFactors, (page) =>
       expectTextFits(page, "spacing"),
     );
   });
@@ -133,7 +118,7 @@ describe("spacing variant", () => {
    * order, and their text fits.
    */
   test("[TY-Z02] Columns stack in reading order and their text fits at 400% zoom", async () => {
-    await atEachZoom("spacing", [4], async (page) => {
+    await atZoom("spacing", [4], async (page) => {
       await expectReadingOrder(page.locator(spacingBlocks), {
         count: spacingBlockCount,
         lines: [1, 1, 1, 1, 1, 1, 1, 1],
@@ -145,7 +130,7 @@ describe("spacing variant", () => {
 
 describe("fonts variant", () => {
   test("[TY-Z01] Heading, description and specimen text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("fonts", resizeFactors, (page) =>
+    await atZoom("fonts", resizeFactors, (page) =>
       expectTextFits(page, "fonts"),
     );
   });
@@ -156,7 +141,7 @@ describe("fonts variant", () => {
    * its heading, read in DOM order, and their text fits.
    */
   test("[TY-Z02] Columns stack in reading order and their text fits at 400% zoom", async () => {
-    await atEachZoom("fonts", [4], async (page) => {
+    await atZoom("fonts", [4], async (page) => {
       await expectReadingOrder(page.locator(fontsBlocks), {
         count: fontsBlockCount,
         lines: [1, 1, 1, 1, 1, 1],
@@ -168,25 +153,25 @@ describe("fonts variant", () => {
 
 describe("consumer display example", () => {
   test("[TY-Z01] Display, intro, paragraph and list text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("display", resizeFactors, (page) =>
+    await atZoom("display", resizeFactors, (page) =>
       expectTextFits(page, "display"),
     );
   });
 
   test("[TY-Z02] Display, intro, paragraph and list text fits at 400% zoom", async () => {
-    await atEachZoom("display", [4], (page) => expectTextFits(page, "display"));
+    await atZoom("display", [4], (page) => expectTextFits(page, "display"));
   });
 });
 
 describe("consumer dark background example", () => {
   test("[TY-Z01] Paragraph, link and span text fits from 125% to 200% zoom", async () => {
-    await atEachZoom("dark-background", resizeFactors, (page) =>
+    await atZoom("dark-background", resizeFactors, (page) =>
       expectTextFits(page, "dark-background"),
     );
   });
 
   test("[TY-Z02] Paragraph, link and span text fits at 400% zoom", async () => {
-    await atEachZoom("dark-background", [4], (page) =>
+    await atZoom("dark-background", [4], (page) =>
       expectTextFits(page, "dark-background"),
     );
   });

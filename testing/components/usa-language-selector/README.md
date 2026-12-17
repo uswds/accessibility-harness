@@ -52,7 +52,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs`          | The selector fit check at 320px, under text spacing and under browser zoom. |
 | `paint.mjs`        | The button's focus ring contrast measurement and the forced colors check shared by `LN-V06` and `LN-W01`. |
 | `speech.mjs`       | The Languages button's name and sentinels, which the native test passes to the shared disclosure button and state change checks in `#support/native/speech.mjs`, and the spoken-text parser for a language link. |
-| `zoom.mjs`         | The zoom driver: `openZoomedLanguageSelector` and `expectActualZoom`. |
+| `zoom.mjs`         | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `known-issues.mjs` | The suite's known issues. |
 
 ## Fixtures

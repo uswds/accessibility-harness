@@ -8,10 +8,7 @@ import {
   expectListLevelsIndented,
   lengthenText,
 } from "#components/usa-alert/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedAlert,
-} from "#components/usa-alert/zoom.mjs";
+import { atEachZoom } from "#components/usa-alert/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -23,26 +20,15 @@ const server = useFixtureServer(startFixtureServer);
  * icon and without horizontal scrolling, nested list levels stay indented,
  * and Tab reaches every link in order with the text still fitting.
  */
-async function expectUsableAtEachZoom(
-  variant,
-  factors,
-  prepare = async () => {},
-) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedAlert(server.url, { variant, factor });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectAlertTextFits(zoomed.page, variant);
-      if (alerts[variant].list)
-        await expectListLevelsIndented(zoomed.page, `at ${factor * 100}%`);
-      await walkLinks(zoomed.page, variant);
-      await expectAlertTextFits(zoomed.page, variant);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }, factor) => {
+    await prepare(page);
+    await expectAlertTextFits(page, variant);
+    if (alerts[variant].list)
+      await expectListLevelsIndented(page, `at ${factor * 100}%`);
+    await walkLinks(page, variant);
+    await expectAlertTextFits(page, variant);
+  });
 
 for (const shownVariant of [
   "default",

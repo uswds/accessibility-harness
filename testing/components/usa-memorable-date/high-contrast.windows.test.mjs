@@ -25,36 +25,21 @@ async function expectFieldsPainted(page) {
   await expectMonthShownWhileFocused(page);
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, Tab through the three fields and type a month into the select.
-   * Expected: OS and browser palettes agree, each border and focus ring
-   * contrasts at least 3:1 with the page, and the focused month paints its
-   * value.
-   */
-  test(
-    "[MM-W01] The field borders, focus rings and focused month value stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("light", "default", expectFieldsPainted);
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, Tab through the three fields and type a month into the select.
-   * Expected: OS and browser palettes agree, each border and focus ring
-   * contrasts at least 3:1 with the page, and the focused month paints its
-   * value.
-   */
-  test(
-    "[MM-W01] The field borders, focus rings and focused month value stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("dark", "default", expectFieldsPainted);
-    },
-  );
-});
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, Tab through the three fields and type a month into the select.
+     * Expected: OS and browser palettes agree, each border and focus ring
+     * contrasts at least 3:1 with the page, and the focused month paints its
+     * value.
+     */
+    test(
+      "[MM-W01] The field borders, focus rings and focused month value stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withVariantInPalette(palette, "default", expectFieldsPainted);
+      },
+    );
+  });
+}

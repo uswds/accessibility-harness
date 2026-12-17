@@ -1,10 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
+import { describe, test } from "vitest";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-summary-box/fixture.mjs";
@@ -27,41 +23,15 @@ const withDevicePage = useDeviceBrowser({ startFixtureServer });
  * it once; release after moving off activates nothing.
  */
 async function expectReleaseDecides(page, moveOff) {
-  const link = page.locator(links).first();
-  const point = await centerOf(link);
-  const touches = await recordTouches(page, {
-    types: ["touchstart", "touchmove", "touchend"],
+  await expectTouchReleaseDecides(page.locator(links).first(), {
+    ending: moveOff ? "away" : "release",
+    offTarget: "a, button",
     within: links,
     describe: "text",
+    target: labels[0],
+    state: clicks,
+    released: [0],
   });
-  const touch = await cdpTouch(page);
-  await touch("touchStart", point);
-  await expect.poll(() => touches.count()).toBe(1);
-  await nextFrames(page);
-  expect(await clicks(page), "Activations while touched").toEqual([]);
-  const phases = [
-    { type: "touchstart", trusted: true, count: 1, target: labels[0] },
-  ];
-  if (moveOff) {
-    const outside = await pointOutside(page, point, "a, button");
-    await touch("touchMove", outside);
-    phases.push({
-      type: "touchmove",
-      trusted: true,
-      count: 1,
-      target: labels[0],
-      ...outside,
-    });
-  }
-  await touch("touchEnd");
-  phases.push({ type: "touchend", trusted: true, count: 0, target: labels[0] });
-  await expect.poll(() => touches.count()).toBe(phases.length);
-  expect(await touches.events(), "Touch phases").toMatchObject(phases);
-  await nextFrames(page);
-  expect(
-    await clicks(page),
-    `Activations after release ${moveOff ? "off" : "on"} the link`,
-  ).toEqual(moveOff ? [] : [0]);
 }
 
 describe("default variant", () => {

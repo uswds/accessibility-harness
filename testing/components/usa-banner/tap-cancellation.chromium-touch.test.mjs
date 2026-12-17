@@ -3,6 +3,7 @@ import { nextFrames } from "#support/isolation.mjs";
 import {
   cdpTouch,
   centerOf,
+  expectTouchReleaseDecides,
   recordTouches,
   useDeviceBrowser,
 } from "#support/touch.mjs";
@@ -11,6 +12,7 @@ import {
   copy,
   example,
   expectGuidanceOpen,
+  guidanceFor,
   toggle,
 } from "#components/usa-banner/assertions.mjs";
 
@@ -22,29 +24,37 @@ import {
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
 /**
- * Opens `variant` on an emulated Pixel 7, records every touch event with the
- * text of the button it touched and hands `run` the center of the closed
- * button.
+ * Opens `variant` on an emulated Pixel 7 and hands `run` the page, the
+ * closed button and the button's text.
  */
-async function withTouchPage(variant, run) {
+async function withClosedBanner(variant, run) {
   await withDevicePage(variant, async (page) => {
     const button = toggle(page);
     await expectGuidanceOpen(button, false);
-    const point = await centerOf(button);
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: "button",
-      describe: "text",
-    });
-    await run({
-      page,
-      button,
-      point,
-      touches,
-      touch: await cdpTouch(page),
-      action: copy[variant].action,
-    });
+    await run(page, button, copy[variant].action);
   });
+}
+
+/** The button's aria-expanded value and whether its guidance is shown. */
+const guidanceState = async (page) => ({
+  expanded: await toggle(page).getAttribute("aria-expanded"),
+  visible: await guidanceFor(toggle(page)).isVisible(),
+});
+
+/**
+ * Scenario: trusted Chromium touch down on the closed button, then release
+ * on it.
+ * Expected: the press leaves the guidance closed; the release opens it.
+ */
+async function expectReleaseOpens(button, action) {
+  await expectTouchReleaseDecides(button, {
+    within: "button",
+    describe: "text",
+    target: action,
+    state: guidanceState,
+    released: { expanded: "true", visible: true },
+  });
+  await expectGuidanceOpen(button, true);
 }
 
 /**
@@ -66,52 +76,20 @@ async function pointBelowBanner(page, point) {
 }
 
 /**
- * Scenario: trusted Chromium touch down on the closed button, then release
- * on it.
- * Expected: the press leaves the guidance closed; the release opens it.
- */
-async function expectReleaseOpens({
-  page,
-  button,
-  point,
-  touches,
-  touch,
-  action,
-}) {
-  await touch("touchStart", point);
-  await expect
-    .poll(() => touches.events())
-    .toEqual([
-      { type: "touchstart", trusted: true, count: 1, target: action, ...point },
-    ]);
-  await nextFrames(page);
-  await expectGuidanceOpen(button, false);
-  await touch("touchEnd");
-  await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
-  await expectGuidanceOpen(button, true);
-  expect((await touches.events())[1], "Touch end").toMatchObject({
-    type: "touchend",
-    trusted: true,
-    count: 0,
-    target: action,
-  });
-}
-
-/**
  * Scenario: trusted Chromium touch down on the closed button, move below the
  * banner, then release; then press and release on the button.
  * Expected: the cancelled touch leaves the guidance closed; the full press
  * and release opens it, so the button was operable all along.
  */
-async function expectMoveOffCancels({
-  page,
-  button,
-  point,
-  touches,
-  touch,
-  action,
-}) {
+async function expectMoveOffCancels(page, button, action) {
+  const point = await centerOf(button);
   const outside = await pointBelowBanner(page, point);
+  const touches = await recordTouches(page, {
+    types: ["touchstart", "touchmove", "touchend"],
+    within: "button",
+    describe: "text",
+  });
+  const touch = await cdpTouch(page);
   await touch("touchStart", point);
   await touch("touchMove", outside);
   await touch("touchEnd");
@@ -123,9 +101,7 @@ async function expectMoveOffCancels({
   ]);
   await nextFrames(page);
   await expectGuidanceOpen(button, false);
-  await touch("touchStart", point);
-  await touch("touchEnd");
-  await expect.poll(() => button.getAttribute("aria-expanded")).toBe("true");
+  await expectReleaseOpens(button, action);
 }
 
 for (const shownVariant of [
@@ -136,21 +112,25 @@ for (const shownVariant of [
 ]) {
   describe(`${shownVariant} variant`, () => {
     test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-      await withTouchPage(shownVariant, expectReleaseOpens);
+      await withClosedBanner(shownVariant, (page, button, action) =>
+        expectReleaseOpens(button, action),
+      );
     });
 
     test("[BN-T02] Moving off the button before release cancels it", async () => {
-      await withTouchPage(shownVariant, expectMoveOffCancels);
+      await withClosedBanner(shownVariant, expectMoveOffCancels);
     });
   });
 }
 
 describe("consumer web component example", () => {
   test("[BN-T02] A touch press opens nothing until release on the button", async () => {
-    await withTouchPage("web-component", expectReleaseOpens);
+    await withClosedBanner("web-component", (page, button, action) =>
+      expectReleaseOpens(button, action),
+    );
   });
 
   test("[BN-T02] Moving off the button before release cancels it", async () => {
-    await withTouchPage("web-component", expectMoveOffCancels);
+    await withClosedBanner("web-component", expectMoveOffCancels);
   });
 });

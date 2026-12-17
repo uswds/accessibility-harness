@@ -41,7 +41,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The text fit assertion, built on `expectBlockTextFits` from `#support/layout.mjs`, with the text block counts for each example and an option to include the table, and the table text assertion, which allows a scroll container. |
 | `fixture.mjs` | The typography page server, its page shell, variants and integrations, the type spacing and fonts block selectors, the line length partial check and the CLI entry. |
 | `known-issues.mjs` | The typography known issues. |
-| `zoom.mjs` | The zoom driver: `openZoomedTypography` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

@@ -5,11 +5,7 @@ import { expectInsideViewport } from "#support/layout.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectEachTooltipFits } from "#components/usa-tooltip/assertions.mjs";
 import { expectShown, shipped } from "#components/usa-tooltip/tooltips.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedTooltip,
-} from "#components/usa-tooltip/zoom.mjs";
+import { atEachZoom } from "#components/usa-tooltip/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -22,28 +18,16 @@ const server = useFixtureServer(startFixtureServer);
  * beside its trigger without widening the page, spilling its text or
  * covering the trigger, and Escape still hides it.
  */
-async function expectUsableAtEachZoom(variant, factors) {
-  for (const factor of factors) {
-    const browser = await openZoomedTooltip(server.url, { variant, factor });
-    try {
-      const { page } = browser;
-      await expectActualZoom(browser, factor);
-      await expectInsideViewport(page, {
-        selector: ".usa-tooltip__trigger",
-        count: shipped[variant].length,
-      });
-      await expectEachTooltipFits(page, variant);
-      await page.keyboard.press("Escape");
-      await expectShown(page, [], "after Escape on the last trigger");
-      await expectZoomUnchanged(browser, factor);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await browser.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await expectInsideViewport(page, {
+      selector: ".usa-tooltip__trigger",
+      count: shipped[variant].length,
+    });
+    await expectEachTooltipFits(page, variant);
+    await page.keyboard.press("Escape");
+    await expectShown(page, [], "after Escape on the last trigger");
+  });
 
 describe("default variant", () => {
   test("[TT-Z01] Tooltips fit beside their triggers from 125% to 200% zoom", async () => {

@@ -25,25 +25,16 @@ async function expectUnderlinesAndFocusVisible(page) {
   await expectFocusPaintedOnEveryLink(page, "multiple-logos");
 }
 
-describe("installed light palette", () => {
-  describe("multiple-logos variant", () => {
-    test("[ID-W01] Links stay underlined and keyboard focus stays visible on every logo and link", async () => {
-      await withVariantInPalette(
-        "light",
-        "multiple-logos",
-        expectUnderlinesAndFocusVisible,
-      );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("multiple-logos variant", () => {
+      test("[ID-W01] Links stay underlined and keyboard focus stays visible on every logo and link", async () => {
+        await withVariantInPalette(
+          palette,
+          "multiple-logos",
+          expectUnderlinesAndFocusVisible,
+        );
+      });
     });
   });
-});
-describe("installed dark palette", () => {
-  describe("multiple-logos variant", () => {
-    test("[ID-W01] Links stay underlined and keyboard focus stays visible on every logo and link", async () => {
-      await withVariantInPalette(
-        "dark",
-        "multiple-logos",
-        expectUnderlinesAndFocusVisible,
-      );
-    });
-  });
-});
+}

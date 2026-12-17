@@ -54,56 +54,31 @@ async function expectClearFocusPainted(page) {
   expect(await input.inputValue()).toBe("");
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, then keyboard-open the default combo box and choose an option.
-   * Expected: OS and browser palettes agree, the input border and both icons
-   * are painted, and the input and focused option show a focus ring.
-   */
-  test("[CX-W01] The input border, icons and input and option focus stay painted", async () => {
-    await withVariantInPalette("light", "default", expectWidgetPainted);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, then keyboard-open the default combo box and choose an option.
+     * Expected: OS and browser palettes agree, the input border and both icons
+     * are painted, and the input and focused option show a focus ring.
+     */
+    test("[CX-W01] The input border, icons and input and option focus stay painted", async () => {
+      await withVariantInPalette(palette, "default", expectWidgetPainted);
+    });
+
+    /**
+     * Scenario: with the installed contrast palette, Tab into the default
+     * combo box, choose the first option with ArrowDown and Enter, then Tab to
+     * the clear button and press Enter.
+     * Expected: the clear button takes focus with its focus ring painted on all
+     * four sides, and Enter empties the input.
+     */
+    test(
+      "[CX-W01] Keyboard focus on the clear button stays painted",
+      { tags: ["CX-CLEAR-FOCUS-FORCED-COLORS"] },
+      async () => {
+        await withVariantInPalette(palette, "default", expectClearFocusPainted);
+      },
+    );
   });
-
-  /**
-   * Scenario: with the installed light contrast palette, Tab into the default
-   * combo box, choose the first option with ArrowDown and Enter, then Tab to
-   * the clear button and press Enter.
-   * Expected: the clear button takes focus with its focus ring painted on all
-   * four sides, and Enter empties the input.
-   */
-  test(
-    "[CX-W01] Keyboard focus on the clear button stays painted",
-    { tags: ["CX-CLEAR-FOCUS-FORCED-COLORS"] },
-    async () => {
-      await withVariantInPalette("light", "default", expectClearFocusPainted);
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, then keyboard-open the default combo box and choose an option.
-   * Expected: OS and browser palettes agree, the input border and both icons
-   * are painted, and the input and focused option show a focus ring.
-   */
-  test("[CX-W01] The input border, icons and input and option focus stay painted", async () => {
-    await withVariantInPalette("dark", "default", expectWidgetPainted);
-  });
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab into the default
-   * combo box, choose the first option with ArrowDown and Enter, then Tab to
-   * the clear button and press Enter.
-   * Expected: the clear button takes focus with its focus ring painted on all
-   * four sides, and Enter empties the input.
-   */
-  test(
-    "[CX-W01] Keyboard focus on the clear button stays painted",
-    { tags: ["CX-CLEAR-FOCUS-FORCED-COLORS"] },
-    async () => {
-      await withVariantInPalette("dark", "default", expectClearFocusPainted);
-    },
-  );
-});
+}

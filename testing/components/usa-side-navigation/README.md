@@ -53,7 +53,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `assertions.mjs` | The focus ring walk (the shared `expectFocusPaintedThroughLinks` over the side navigation's links) and the forced-colors current-link check shared by the visual and Windows tests. |
 | `fit.mjs` | Link fit and level indent checks, and the long labels used by reflow and zoom (the shared `lengthenElementText`, given the side navigation's links). The fit check takes another suite's link selector. |
 | `speech.mjs` | The native speech parsers for the landmark, link role, current state, list attribution and group interaction, built on the shared navigation link parsers, and the native tests' Tab and cursor walks to a link, `tabToLink` and `readToLink` from `#support/native/link-walk.mjs` given the navigation's links, labels and group check. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

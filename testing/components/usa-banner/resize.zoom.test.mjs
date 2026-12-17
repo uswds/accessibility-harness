@@ -9,10 +9,7 @@ import {
   tabToToggle,
 } from "#components/usa-banner/assertions.mjs";
 import { expectBannerFits } from "#components/usa-banner/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedBanner,
-} from "#components/usa-banner/zoom.mjs";
+import { atEachZoom, expectActualZoom } from "#components/usa-banner/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -31,23 +28,13 @@ async function exerciseAtZoom(page) {
 }
 
 /** Each factor gets a fresh browser profile zoomed to that factor. */
-async function expectUsableAtZoom(variant, factors) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedBanner(server.url, { variant, factor });
-    try {
-      const current = await expectActualZoom(zoomed, factor);
-      if (factor === 4)
-        expect(current.width, "Zoomed viewport width").toBe(320);
-      await exerciseAtZoom(zoomed.page);
-      await expectActualZoom(zoomed, factor);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await exerciseAtZoom(zoomed.page);
+    await expectActualZoom(zoomed, factor);
+  });
 
 for (const shownVariant of [
   "default",

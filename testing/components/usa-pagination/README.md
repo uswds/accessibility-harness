@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `pagination.mjs` | Each story's and integration's landmark names, items, labels and current pages, the shown items at the current width, the Tab walk over every control and the recorded activations (`recordsOf` from `#support/activation.mjs`). |
 | `paint.mjs` | The focus ring walk and the forced-colors current page check shared by the visual and Windows tests. |
 | `speech.mjs` | The native speech parsers for the landmark, control role, current state, list attribution, status message and the items a cursor walk reads in a list, ellipsis items among them. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

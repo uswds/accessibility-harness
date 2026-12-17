@@ -51,7 +51,7 @@ macOS WebKit cannot Tab through links like CI's Linux WebKit, so run `card/webki
 | `known-issues.mjs` | The card's known issues. |
 | `cards.mjs` | The stories' card layouts, titles, link text and alt text, the Tab walk through the cards, and the focus paint, forced-colors and fit checks shared by several test files. |
 | `speech.mjs` | The native speech parsers for card titles, heading levels, the image role and the link role, with the roles the Tab walk reads for a link. The list announcement parser, `announcesListWithItems`, the heading level parser, `spokenLevelsOfHeading`, the link role parser, `spokenRoleOfLink`, and `removePhrases` are shared from `#support/native/speech.mjs`. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

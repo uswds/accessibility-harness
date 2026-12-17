@@ -25,86 +25,46 @@ async function expectPaletteKeepsIconsPainted(palette, variant, count) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("light", "default", 243);
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[IC-W01] Icons stay painted in their text color",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsIconsPainted(palette, "default", 243);
+        },
+      );
+    });
 
-  describe("sizes variant", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("light", "sizes", 9);
-      },
-    );
-  });
+    describe("sizes variant", () => {
+      test(
+        "[IC-W01] Icons stay painted in their text color",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsIconsPainted(palette, "sizes", 9);
+        },
+      );
+    });
 
-  describe("consumer standalone example", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("light", "standalone", 4);
-      },
-    );
-  });
+    describe("consumer standalone example", () => {
+      test(
+        "[IC-W01] Icons stay painted in their text color",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsIconsPainted(palette, "standalone", 4);
+        },
+      );
+    });
 
-  describe("consumer controls example", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("light", "controls", 2);
-      },
-    );
+    describe("consumer controls example", () => {
+      test(
+        "[IC-W01] Icons stay painted in their text color",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsIconsPainted(palette, "controls", 2);
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("dark", "default", 243);
-      },
-    );
-  });
-
-  describe("sizes variant", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("dark", "sizes", 9);
-      },
-    );
-  });
-
-  describe("consumer standalone example", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("dark", "standalone", 4);
-      },
-    );
-  });
-
-  describe("consumer controls example", () => {
-    test(
-      "[IC-W01] Icons stay painted in their text color",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsIconsPainted("dark", "controls", 2);
-      },
-    );
-  });
-});
+}

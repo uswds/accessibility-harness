@@ -7,10 +7,7 @@ import {
   lengthenTitles,
 } from "#components/usa-collection/fit.mjs";
 import { walkLinks } from "#components/usa-collection/collection.mjs";
-import {
-  expectActualZoom,
-  openZoomedCollection,
-} from "#components/usa-collection/zoom.mjs";
+import { atEachZoom } from "#components/usa-collection/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -22,24 +19,13 @@ const server = useFixtureServer(startFixtureServer);
  * unclipped without horizontal scrolling, and Tab reaches every title link
  * in order with the collection still fitting.
  */
-async function expectUsableAtEachZoom(
-  variant,
-  factors,
-  prepare = async () => {},
-) {
-  for (const factor of factors) {
-    const zoomed = await openZoomedCollection(server.url, { variant, factor });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectCollectionFits(zoomed.page, variant);
-      await walkLinks(zoomed.page, variant);
-      await expectCollectionFits(zoomed.page, variant);
-    } finally {
-      await zoomed.close();
-    }
-  }
-}
+const expectUsableAtEachZoom = (variant, factors, prepare = async () => {}) =>
+  atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await prepare(page);
+    await expectCollectionFits(page, variant);
+    await walkLinks(page, variant);
+    await expectCollectionFits(page, variant);
+  });
 
 describe("default variant", () => {
   test("[CL-Z01] Titles and item text fit and keyboard use works from 125% to 200% zoom", async () => {

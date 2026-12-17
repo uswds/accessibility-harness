@@ -109,148 +109,77 @@ async function expectPanelFocusInPalette(page, variant, selector) {
   await expectPanelFocusPainted(page, variant, selector);
 }
 
-describe("installed light palette", () => {
-  beforeAll(() => installPalette("light"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    beforeAll(() => installPalette(palette), installHookTimeout);
+    afterAll(restorePalette, restoreHookTimeout);
 
-  /**
-   * Scenario: the palette its describe applied, on the open default header.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[HD-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
+    /**
+     * Scenario: the palette its describe applied, on the open default header.
+     * Expected: forced colors is active, the browser's Canvas/CanvasText equal
+     * the installed Windows window/windowText colors, and the palette has the
+     * expected polarity and at least 4.5:1 contrast.
+     */
+    test(
+      "[HD-W00] The installed palette is active and the browser follows it",
+      { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
+      () =>
+        expectBrowserFollowsPalette(
+          session.page,
+          session.windows,
+          session.palette,
+        ),
+    );
 
-  test(
-    "[HD-W01] The current bar, submenu icons, menu text and close icon stay visible",
-    { timeout: graphicsWalkTimeout },
-    () => expectGraphicsInPalette(session.page),
-  );
+    test(
+      "[HD-W01] The current bar, submenu icons, menu text and close icon stay visible",
+      { timeout: graphicsWalkTimeout },
+      () => expectGraphicsInPalette(session.page),
+    );
 
-  test(
-    "[HD-W02] Keyboard focus stays visible on header links and submenus",
-    { timeout: desktopFocusWalkTimeout },
-    () => expectDesktopFocusInPalette(session.page),
-  );
+    test(
+      "[HD-W02] Keyboard focus stays visible on header links and submenus",
+      { timeout: desktopFocusWalkTimeout },
+      () => expectDesktopFocusInPalette(session.page),
+    );
 
-  test(
-    "[HD-W02] Keyboard focus stays visible in the open menu panel",
-    { timeout: defaultPanelWalkTimeout },
-    () =>
-      expectPanelFocusInPalette(session.page, "default", forcedPanelControls),
-  );
+    test(
+      "[HD-W02] Keyboard focus stays visible in the open menu panel",
+      { timeout: defaultPanelWalkTimeout },
+      () =>
+        expectPanelFocusInPalette(session.page, "default", forcedPanelControls),
+    );
 
-  test(
-    "[HD-W02] Keyboard focus stays visible in the open megamenu panel",
-    { timeout: megamenuPanelWalkTimeout },
-    () =>
-      expectPanelFocusInPalette(
-        session.page,
-        "extended-megamenu",
-        forcedPanelControls,
-      ),
-  );
+    test(
+      "[HD-W02] Keyboard focus stays visible in the open megamenu panel",
+      { timeout: megamenuPanelWalkTimeout },
+      () =>
+        expectPanelFocusInPalette(
+          session.page,
+          "extended-megamenu",
+          forcedPanelControls,
+        ),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette, Tab once around the
-   * extended header's open 800px panel with each submenu expanded, comparing
-   * screenshots around each Tab onto a secondary link with another below it.
-   * Expected: each such link paints its focus ring color on all four sides, its
-   * bottom edge not covered by the next link's backplate.
-   */
-  test(
-    "[HD-W02] Keyboard focus stays visible on a secondary link stacked above another in the open panel",
-    {
-      timeout: stackedLinksWalkTimeout,
-      tags: ["HD-SECONDARY-FOCUS-OBSCURED-FORCED-COLORS"],
-    },
-    () =>
-      expectPanelFocusInPalette(
-        session.page,
-        "extended",
-        stackedSecondaryLinks,
-      ),
-  );
-});
-
-describe("installed dark palette", () => {
-  beforeAll(() => installPalette("dark"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
-
-  /**
-   * Scenario: the palette its describe applied, on the open default header.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[HD-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  test(
-    "[HD-W01] The current bar, submenu icons, menu text and close icon stay visible",
-    { timeout: graphicsWalkTimeout },
-    () => expectGraphicsInPalette(session.page),
-  );
-
-  test(
-    "[HD-W02] Keyboard focus stays visible on header links and submenus",
-    { timeout: desktopFocusWalkTimeout },
-    () => expectDesktopFocusInPalette(session.page),
-  );
-
-  test(
-    "[HD-W02] Keyboard focus stays visible in the open menu panel",
-    { timeout: defaultPanelWalkTimeout },
-    () =>
-      expectPanelFocusInPalette(session.page, "default", forcedPanelControls),
-  );
-
-  test(
-    "[HD-W02] Keyboard focus stays visible in the open megamenu panel",
-    { timeout: megamenuPanelWalkTimeout },
-    () =>
-      expectPanelFocusInPalette(
-        session.page,
-        "extended-megamenu",
-        forcedPanelControls,
-      ),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab once around the
-   * extended header's open 800px panel with each submenu expanded, comparing
-   * screenshots around each Tab onto a secondary link with another below it.
-   * Expected: each such link paints its focus ring color on all four sides, its
-   * bottom edge not covered by the next link's backplate.
-   */
-  test(
-    "[HD-W02] Keyboard focus stays visible on a secondary link stacked above another in the open panel",
-    {
-      timeout: stackedLinksWalkTimeout,
-      tags: ["HD-SECONDARY-FOCUS-OBSCURED-FORCED-COLORS"],
-    },
-    () =>
-      expectPanelFocusInPalette(
-        session.page,
-        "extended",
-        stackedSecondaryLinks,
-      ),
-  );
-});
+    /**
+     * Scenario: with the installed contrast palette, Tab once around the
+     * extended header's open 800px panel with each submenu expanded, comparing
+     * screenshots around each Tab onto a secondary link with another below it.
+     * Expected: each such link paints its focus ring color on all four sides, its
+     * bottom edge not covered by the next link's backplate.
+     */
+    test(
+      "[HD-W02] Keyboard focus stays visible on a secondary link stacked above another in the open panel",
+      {
+        timeout: stackedLinksWalkTimeout,
+        tags: ["HD-SECONDARY-FOCUS-OBSCURED-FORCED-COLORS"],
+      },
+      () =>
+        expectPanelFocusInPalette(
+          session.page,
+          "extended",
+          stackedSecondaryLinks,
+        ),
+    );
+  });
+}

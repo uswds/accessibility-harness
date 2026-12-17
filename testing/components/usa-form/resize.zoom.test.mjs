@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-form/fixture.mjs";
-import { forRow } from "#support/rows.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import {
@@ -12,26 +11,9 @@ import {
   fillFields,
   submitWithErrors,
 } from "#components/usa-form/form.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedForm,
-} from "#components/usa-form/zoom.mjs";
+import { atEachZoom } from "#components/usa-form/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens `variant` in a fresh browser profile at `factor` tab zoom and closes
- * it after `run`.
- */
-async function withZoomedForm(variant, factor, run) {
-  const zoomed = await openZoomedForm(server.url, { variant, factor });
-  try {
-    await run(zoomed);
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /** Fills in every field of a single form story. */
 const enterFields = (page, variant) => fillFields(page, fieldsOf(variant));
@@ -45,23 +27,21 @@ const asLoaded = async () => {};
  * that its legends, labels, hints and buttons stay readable, uncut and
  * inside the viewport. At 400% the viewport is 320px wide.
  */
-async function expectFitsAtZoom(
+const expectFitsAtZoom = (
   variant,
   factors,
   { prepare = enterFields, fits = expectFormFits } = {},
-) {
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, () =>
-      withZoomedForm(variant, factor, async (zoomed) => {
-        const current = await expectActualZoom(zoomed, factor);
-        if (factor === 4)
-          expect(current.width, "Zoomed viewport width").toBe(320);
-        await prepare(zoomed.page, variant);
-        await fits(zoomed.page, variant);
-        await expectZoomUnchanged(zoomed, factor);
-      }),
-    );
-}
+) =>
+  atEachZoom(
+    server.url,
+    { variant, factors },
+    async ({ page, current }, factor) => {
+      if (factor === 4)
+        expect(current.width, "Zoomed viewport width").toBe(320);
+      await prepare(page, variant);
+      await fits(page, variant);
+    },
+  );
 
 describe("mailing address variant", () => {
   test("[FM-Z01] Text and fields fit with an address entered from 125% to 200% zoom", async () => {

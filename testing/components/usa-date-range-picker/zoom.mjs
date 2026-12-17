@@ -4,10 +4,9 @@ import {
   preparePage,
 } from "#components/usa-date-picker/clock.mjs";
 
-export const { expectActualZoom, openZoomed: openZoomedDateRangePicker } =
-  createZoomDriver({
-    name: "date-range-picker",
-    labelSelector: "#event-date-start-label",
-    contextOptions,
-    preparePage,
-  });
+export const { atEachZoom, expectActualZoom } = createZoomDriver({
+  name: "date-range-picker",
+  labelSelector: "#event-date-start-label",
+  contextOptions,
+  preparePage,
+});

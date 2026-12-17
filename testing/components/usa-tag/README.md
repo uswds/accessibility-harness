@@ -45,7 +45,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fit.mjs` | The tag fit check, the long tag wrap check and the uncovered text check for a wrapped tag's lines. |
 | `known-issues.mjs` | The suite's known issues. |
 | `speech.mjs` | The native speech parser: the speech read for the tag before the after-control. |
-| `zoom.mjs` | The zoom driver: `openZoomedTag` and `expectActualZoom`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

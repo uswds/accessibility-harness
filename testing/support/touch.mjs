@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, expect, inject } from "vitest";
 import { chromium, devices, webkit } from "playwright";
-import { newIsolatedContext, openFixturePage } from "./isolation.mjs";
+import {
+  newIsolatedContext,
+  nextFrames,
+  openFixturePage,
+} from "./isolation.mjs";
 
 // The touch project's emulated phone: Pixel 7 in Chromium, iPhone 13 in WebKit.
 const device = inject("touchDevice");
@@ -222,4 +226,96 @@ export async function cdpTouch(page) {
         ? [{ x: Math.round(point.x), y: Math.round(point.y), id: 1 }]
         : [],
     });
+}
+
+// The touch phases each ending of `expectTouchReleaseDecides` sends.
+const endings = {
+  release: ["touchstart", "touchend"],
+  away: ["touchstart", "touchmove", "touchend"],
+  cancel: ["touchstart", "touchcancel"],
+};
+
+// Expects one trusted touch on `locator` to change nothing until it ends,
+// and its ending to decide. The finger goes down at the center of `locator`
+// (`centerOf` with `scroll` and `line`), then `ending` "release" lifts it in
+// place, "away" moves it to the viewport's left edge, which must be off
+// `offTarget`, and lifts it there, and "cancel" sends touchcancel.
+// `state(page)` reads what the touch may change. It must keep its value from
+// before the touch while the finger is down and after an away or cancelled
+// touch. After a release it must reach `released` (a value, or
+// `(before) => value`) and keep it a frame later, so the release acts once;
+// without `released`, a release changes nothing either. Every phase must be
+// trusted, with one finger down until the end, the start at the touch point
+// and the move at the edge. With `describe` and optional `within`, as in
+// `recordTouches`, every phase's target must be `target`. Returns the state
+// before the touch and after it.
+export async function expectTouchReleaseDecides(
+  locator,
+  {
+    ending = "release",
+    state,
+    released,
+    offTarget,
+    scroll,
+    line,
+    within,
+    describe,
+    target,
+  },
+) {
+  if (!endings[ending]) throw new Error(`Unknown touch ending ${ending}`);
+  const page = locator.page();
+  const point = await centerOf(locator, { scroll, line });
+  const outside =
+    ending === "away" ? await pointOutside(page, point, offTarget) : null;
+  const before = await state(page);
+  const touches = await recordTouches(page, {
+    types: ["touchstart", "touchmove", "touchend", "touchcancel"],
+    within,
+    describe,
+  });
+  const touch = await cdpTouch(page);
+  const phases = [];
+  const expectPhase = async (type, at) => {
+    phases.push({
+      type,
+      trusted: true,
+      count: ["touchend", "touchcancel"].includes(type) ? 0 : 1,
+      ...at,
+      ...(describe ? { target } : {}),
+    });
+    await expect
+      .poll(() => touches.events(), { message: "Touch phases" })
+      .toMatchObject(phases);
+  };
+  const expectUnchanged = async (moment) => {
+    await nextFrames(page);
+    expect(await state(page), `State ${moment}`).toEqual(before);
+  };
+
+  await touch("touchStart", point);
+  await expectPhase("touchstart", point);
+  await expectUnchanged("while the finger is down");
+  if (outside) {
+    await touch("touchMove", outside);
+    await expectPhase("touchmove", outside);
+    await expectUnchanged("after the finger moves off");
+  }
+  const end = endings[ending].at(-1);
+  await touch(end === "touchcancel" ? "touchCancel" : "touchEnd");
+  await expectPhase(end);
+  if (ending !== "release" || released === undefined) {
+    await expectUnchanged(`after the ${ending}`);
+    return { before, after: before };
+  }
+  const expected =
+    typeof released === "function" ? await released(before) : released;
+  await expect
+    .poll(() => state(page), { message: "State after the release" })
+    .toEqual(expected);
+  await nextFrames(page);
+  expect(await state(page), "State a frame after the release").toEqual(
+    expected,
+  );
+  return { before, after: expected };
 }

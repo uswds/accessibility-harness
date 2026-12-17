@@ -21,26 +21,16 @@ async function expectTrackThumbAndRingPainted(page) {
   await expectTabPaintsSliderRing(page);
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test("[RS-W01] Track, thumb and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "light",
-        "default",
-        expectTrackThumbAndRingPainted,
-      );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test("[RS-W01] Track, thumb and keyboard focus stay visible", async () => {
+        await withVariantInPalette(
+          palette,
+          "default",
+          expectTrackThumbAndRingPainted,
+        );
+      });
     });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test("[RS-W01] Track, thumb and keyboard focus stay visible", async () => {
-      await withVariantInPalette(
-        "dark",
-        "default",
-        expectTrackThumbAndRingPainted,
-      );
-    });
-  });
-});
+}

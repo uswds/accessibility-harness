@@ -7,10 +7,7 @@ import {
   lengthenLinks,
 } from "#components/usa-identifier/fit.mjs";
 import { linksOf, walkLinks } from "#components/usa-identifier/identifier.mjs";
-import {
-  expectActualZoom,
-  openZoomedIdentifier,
-} from "#components/usa-identifier/zoom.mjs";
+import { atEachZoom } from "#components/usa-identifier/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -28,18 +25,12 @@ async function expectUsableAtEachZoom(
   prepare = async () => {},
 ) {
   const logos = linksOf(variant).filter(({ kind }) => kind === "logo").length;
-  for (const factor of factors) {
-    const zoomed = await openZoomedIdentifier(server.url, { variant, factor });
-    try {
-      await expectActualZoom(zoomed, factor);
-      await prepare(zoomed.page);
-      await expectPartsFit(zoomed.page, logos);
-      await walkLinks(zoomed.page, variant);
-      await expectPartsFit(zoomed.page, logos);
-    } finally {
-      await zoomed.close();
-    }
-  }
+  await atEachZoom(server.url, { variant, factors }, async ({ page }) => {
+    await prepare(page);
+    await expectPartsFit(page, logos);
+    await walkLinks(page, variant);
+    await expectPartsFit(page, logos);
+  });
 }
 
 describe("default variant", () => {

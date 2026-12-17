@@ -52,7 +52,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `navigation.mjs` | Link labels per story, navigation locators, and Tab and Enter helpers. |
 | `paint.mjs` | The focus walk over the title and links, ring contrast and the forced-colors current state check, shared by `visual.test.mjs` and the Windows tests. |
 | `speech.mjs` | The native speech parser for the current state. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom` and `expectActualZoom`. |
 | `sticky-header.scss` | Unchanged USWDS Sass with `$theme-in-page-nav-top` raised to clear the example's sticky header, served as `sticky-header.css`. |
 
 ## Fixtures

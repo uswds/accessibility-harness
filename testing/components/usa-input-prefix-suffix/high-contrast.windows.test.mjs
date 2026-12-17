@@ -35,76 +35,41 @@ async function expectGroupsAndAffixPainted(page, fields) {
   await expectAffixClearOfValue(page, fields[0]);
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, check both card number groups and Tab to each field, then type a
-   * card number.
-   * Expected: OS and browser palettes agree, each group border and focus ring
-   * contrasts at least 3:1 with the page, and the prefix icon paints before
-   * the typed number.
-   */
-  test(
-    "[PS-W01] Each group border, focus ring and prefix icon stays visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("light", "prefix", (page) =>
-        expectGroupsAndAffixPainted(page, [card, errorCard]),
-      );
-    },
-  );
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, check both card number groups and Tab to each field, then type a
+     * card number.
+     * Expected: OS and browser palettes agree, each group border and focus ring
+     * contrasts at least 3:1 with the page, and the prefix icon paints before
+     * the typed number.
+     */
+    test(
+      "[PS-W01] Each group border, focus ring and prefix icon stays visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withVariantInPalette(palette, "prefix", (page) =>
+          expectGroupsAndAffixPainted(page, [card, errorCard]),
+        );
+      },
+    );
 
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, check the weight group and Tab to its field, then type a weight.
-   * Expected: OS and browser palettes agree, the group border and focus ring
-   * contrast at least 3:1 with the page, and the suffix paints after the
-   * typed weight.
-   */
-  test(
-    "[PS-W01] The group border, focus ring and suffix stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("light", "suffix", (page) =>
-        expectGroupsAndAffixPainted(page, [weight]),
-      );
-    },
-  );
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, check both card number groups and Tab to each field, then type a
-   * card number.
-   * Expected: OS and browser palettes agree, each group border and focus ring
-   * contrasts at least 3:1 with the page, and the prefix icon paints before
-   * the typed number.
-   */
-  test(
-    "[PS-W01] Each group border, focus ring and prefix icon stays visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("dark", "prefix", (page) =>
-        expectGroupsAndAffixPainted(page, [card, errorCard]),
-      );
-    },
-  );
-
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, check the weight group and Tab to its field, then type a weight.
-   * Expected: OS and browser palettes agree, the group border and focus ring
-   * contrast at least 3:1 with the page, and the suffix paints after the
-   * typed weight.
-   */
-  test(
-    "[PS-W01] The group border, focus ring and suffix stay visible",
-    { timeout: installedPaletteTimeout },
-    async () => {
-      await withVariantInPalette("dark", "suffix", (page) =>
-        expectGroupsAndAffixPainted(page, [weight]),
-      );
-    },
-  );
-});
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, check the weight group and Tab to its field, then type a weight.
+     * Expected: OS and browser palettes agree, the group border and focus ring
+     * contrast at least 3:1 with the page, and the suffix paints after the
+     * typed weight.
+     */
+    test(
+      "[PS-W01] The group border, focus ring and suffix stay visible",
+      { timeout: installedPaletteTimeout },
+      async () => {
+        await withVariantInPalette(palette, "suffix", (page) =>
+          expectGroupsAndAffixPainted(page, [weight]),
+        );
+      },
+    );
+  });
+}

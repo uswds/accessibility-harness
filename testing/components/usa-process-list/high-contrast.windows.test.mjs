@@ -27,66 +27,36 @@ async function expectPaletteKeepsStepsReadable(palette, variant, count) {
   );
 }
 
-describe("installed light palette", () => {
-  describe("default variant", () => {
-    test(
-      "[PL-W01] Step numbers and step text stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("light", "default", 9);
-      },
-    );
-  });
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    describe("default variant", () => {
+      test(
+        "[PL-W01] Step numbers and step text stay readable",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsStepsReadable(palette, "default", 9);
+        },
+      );
+    });
 
-  describe("custom-sizing variant", () => {
-    test(
-      "[PL-W01] Step numbers and step text stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("light", "custom-sizing", 6);
-      },
-    );
-  });
+    describe("custom-sizing variant", () => {
+      test(
+        "[PL-W01] Step numbers and step text stay readable",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsStepsReadable(palette, "custom-sizing", 6);
+        },
+      );
+    });
 
-  describe("no-text variant", () => {
-    test(
-      "[PL-W01] Step numbers and step titles stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("light", "no-text", 3);
-      },
-    );
+    describe("no-text variant", () => {
+      test(
+        "[PL-W01] Step numbers and step titles stay readable",
+        { timeout: installedPaletteTimeout },
+        async () => {
+          await expectPaletteKeepsStepsReadable(palette, "no-text", 3);
+        },
+      );
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  describe("default variant", () => {
-    test(
-      "[PL-W01] Step numbers and step text stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("dark", "default", 9);
-      },
-    );
-  });
-
-  describe("custom-sizing variant", () => {
-    test(
-      "[PL-W01] Step numbers and step text stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("dark", "custom-sizing", 6);
-      },
-    );
-  });
-
-  describe("no-text variant", () => {
-    test(
-      "[PL-W01] Step numbers and step titles stay readable",
-      { timeout: installedPaletteTimeout },
-      async () => {
-        await expectPaletteKeepsStepsReadable("dark", "no-text", 3);
-      },
-    );
-  });
-});
+}

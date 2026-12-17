@@ -43,28 +43,17 @@ async function expectCloseRing(page) {
   ).toBeGreaterThanOrEqual(nonTextContrastMinimum);
 }
 
-describe("installed light palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the light contrast
-   * palette, open the default dialog with the keyboard and Tab to the close
-   * button.
-   * Expected: OS and browser palettes agree and the close button shows a
-   * painted focus ring with at least 3:1 contrast against the dialog.
-   */
-  test("[MD-W01] Keyboard focus paints a ring around the close button", async () => {
-    await withVariantInPalette("light", "default", whenOpen(expectCloseRing));
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    /**
+     * Scenario: on a disposable Windows runner, install a contrast
+     * palette, open the default dialog with the keyboard and Tab to the close
+     * button.
+     * Expected: OS and browser palettes agree and the close button shows a
+     * painted focus ring with at least 3:1 contrast against the dialog.
+     */
+    test("[MD-W01] Keyboard focus paints a ring around the close button", async () => {
+      await withVariantInPalette(palette, "default", whenOpen(expectCloseRing));
+    });
   });
-});
-
-describe("installed dark palette", () => {
-  /**
-   * Scenario: on a disposable Windows runner, install the dark contrast
-   * palette, open the default dialog with the keyboard and Tab to the close
-   * button.
-   * Expected: OS and browser palettes agree and the close button shows a
-   * painted focus ring with at least 3:1 contrast against the dialog.
-   */
-  test("[MD-W01] Keyboard focus paints a ring around the close button", async () => {
-    await withVariantInPalette("dark", "default", whenOpen(expectCloseRing));
-  });
-});
+}

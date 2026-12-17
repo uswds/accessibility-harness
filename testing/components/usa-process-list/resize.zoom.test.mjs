@@ -5,34 +5,16 @@ import { capturePageAtZoom } from "#support/pixels.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectStepsReadable } from "#components/usa-process-list/assertions.mjs";
 import { lengthenTitles } from "#components/usa-process-list/fit.mjs";
-import {
-  expectActualZoom,
-  openZoomedProcessList,
-} from "#components/usa-process-list/zoom.mjs";
+import { atEachZoom } from "#components/usa-process-list/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
 
 /**
- * Opens `variant` in a fresh browser profile at each of `factors`, proves the
- * zoom took effect and runs `check` on the page. A failure names its zoom.
+ * Runs `check` on the page of `variant` in a fresh browser profile at each of
+ * `factors`.
  */
-async function atEachZoom(variant, factors, check) {
-  for (const factor of factors) {
-    const browser = await openZoomedProcessList(server.url, {
-      variant,
-      factor,
-    });
-    try {
-      await expectActualZoom(browser, factor);
-      await check(browser.page);
-    } catch (error) {
-      error.message = `${factor * 100}%: ${error.message}`;
-      throw error;
-    } finally {
-      await browser.close();
-    }
-  }
-}
+const atEachStepsZoom = (variant, factors, check) =>
+  atEachZoom(server.url, { variant, factors }, ({ page }) => check(page));
 
 /**
  * Steps fit and wrap, and every number stays painted in its circle clear of
@@ -54,7 +36,7 @@ describe("default variant", () => {
    * painted in its circle clear of the text.
    */
   test("[PL-Z01] Steps and their numbers fit from 125% to 200% zoom", async () => {
-    await atEachZoom("default", resizeFactors, expectStepsReadableAtZoom);
+    await atEachStepsZoom("default", resizeFactors, expectStepsReadableAtZoom);
   });
 
   /**
@@ -64,26 +46,30 @@ describe("default variant", () => {
    * their circles clear of the text and nothing scrolls horizontally.
    */
   test("[PL-Z02] Long steps wrap with their numbers visible at 400% zoom", async () => {
-    await atEachZoom("default", [4], expectLongStepsReadableAtZoom);
+    await atEachStepsZoom("default", [4], expectLongStepsReadableAtZoom);
   });
 });
 
 describe("custom-sizing variant", () => {
   test("[PL-Z01] Steps and their numbers fit from 125% to 200% zoom", async () => {
-    await atEachZoom("custom-sizing", resizeFactors, expectStepsReadableAtZoom);
+    await atEachStepsZoom(
+      "custom-sizing",
+      resizeFactors,
+      expectStepsReadableAtZoom,
+    );
   });
 
   test("[PL-Z02] Long steps wrap with their numbers visible at 400% zoom", async () => {
-    await atEachZoom("custom-sizing", [4], expectLongStepsReadableAtZoom);
+    await atEachStepsZoom("custom-sizing", [4], expectLongStepsReadableAtZoom);
   });
 });
 
 describe("no-text variant", () => {
   test("[PL-Z01] Step titles and their numbers fit from 125% to 200% zoom", async () => {
-    await atEachZoom("no-text", resizeFactors, expectStepsReadableAtZoom);
+    await atEachStepsZoom("no-text", resizeFactors, expectStepsReadableAtZoom);
   });
 
   test("[PL-Z02] Long step titles wrap with their numbers visible at 400% zoom", async () => {
-    await atEachZoom("no-text", [4], expectLongStepsReadableAtZoom);
+    await atEachStepsZoom("no-text", [4], expectLongStepsReadableAtZoom);
   });
 });

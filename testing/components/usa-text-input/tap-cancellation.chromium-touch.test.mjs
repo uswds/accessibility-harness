@@ -1,14 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { nextFrames } from "#support/isolation.mjs";
 import {
-  cdpTouch,
-  centerOf,
-  pointOutside,
-  recordTouches,
+  expectTouchReleaseDecides,
   useDeviceBrowser,
 } from "#support/touch.mjs";
 import { startFixtureServer } from "#components/usa-text-input/fixture.mjs";
-import { activeMatches, isFocused } from "#support/focus.mjs";
 import { input, textarea } from "#components/usa-text-input/fields.mjs";
 
 /**
@@ -18,138 +13,64 @@ import { input, textarea } from "#components/usa-text-input/fields.mjs";
  */
 const withDevicePage = useDeviceBrowser({ startFixtureServer });
 
-/** Whether either field of the example has focus. */
-const fieldFocused = (page) =>
-  activeMatches(page, "#text-input-example :is(.usa-input, .usa-textarea)");
-
-/** Expects both fields to be empty. */
-async function expectFieldsEmpty(page, moment) {
-  for (const field of [input, textarea])
-    expect(
-      await page.locator(`#${field.id}`).inputValue(),
-      `${field.id} value ${moment}`,
-    ).toBe("");
-}
-
-/**
- * Opens the default variant with touches recorded on the field, or on its
- * label when `target` is "label", and hands `run` the touch point and a CDP
- * touch driver. `prepare` runs before the touch point is measured.
- */
-async function withFieldTouch(field, target, run, prepare = async () => {}) {
-  await withDevicePage("default", async (page) => {
-    await prepare(page);
-    const selector =
-      target === "label" ? `label[for="${field.id}"]` : `#${field.id}`;
-    const point = await centerOf(page.locator(selector));
-    const touches = await recordTouches(page, {
-      types: ["touchstart", "touchmove", "touchend"],
-      within: target === "label" ? "label" : undefined,
-      describe: target === "label" ? "for" : "id",
-    });
-    await run({ page, point, selector, touches, touch: await cdpTouch(page) });
-  });
-}
-
-/**
- * A touch press on the field moves no focus, and release inside the field
- * focuses it without typing anything.
- */
-async function expectPressThenReleaseFocuses(field) {
-  await withFieldTouch(
-    field,
-    "field",
-    async ({ page, point, touches, touch }) => {
-      await touch("touchStart", point);
-      await expect
-        .poll(() => touches.events())
-        .toEqual([
-          {
-            type: "touchstart",
-            trusted: true,
-            count: 1,
-            target: field.id,
-            ...point,
-          },
-        ]);
-      expect(await fieldFocused(page), "A field focused before release").toBe(
-        false,
-      );
-      await touch("touchEnd");
-      await expect
-        .poll(() => isFocused(page.locator(`#${field.id}`)))
-        .toBe(true);
-      expect((await touches.events())[1]).toMatchObject({
-        type: "touchend",
-        trusted: true,
-        count: 0,
-        target: field.id,
-      });
-      await expectFieldsEmpty(page, "after release");
-    },
+/** The id of the focused element, if any, and the values of both fields. */
+const fieldState = (page) =>
+  page.evaluate(
+    (ids) => ({
+      focused: document.activeElement?.id || null,
+      values: ids.map((id) => document.getElementById(id).value),
+    }),
+    [input.id, textarea.id],
   );
-}
 
 /**
- * A touch press on the field, or on its label, that slides off before release
+ * A touch press on `field`, or on its label when `target` is "label", that
+ * ends with `ending` moves no focus while the finger is down. Release inside
+ * the field focuses it without typing anything; sliding off before release
  * moves no focus and types nothing.
  */
-async function expectSlideOffChangesNothing(field, target, prepare) {
-  await withFieldTouch(
-    field,
-    target,
-    async ({ page, point, selector, touches, touch }) => {
-      const outside = await pointOutside(page, point, selector);
-      await touch("touchStart", point);
-      await touch("touchMove", outside);
-      await touch("touchEnd");
-      await expect
-        .poll(async () => (await touches.events()).map(({ type }) => type))
-        .toEqual(["touchstart", "touchmove", "touchend"]);
-      expect(await touches.events()).toMatchObject([
-        { type: "touchstart", trusted: true, count: 1, target: field.id },
-        {
-          type: "touchmove",
-          trusted: true,
-          count: 1,
-          target: field.id,
-          ...outside,
-        },
-        { type: "touchend", trusted: true, count: 0, target: field.id },
-      ]);
-      await nextFrames(page);
-      expect(
-        await fieldFocused(page),
-        "A field focused after sliding off",
-      ).toBe(false);
-      await expectFieldsEmpty(page, "after sliding off");
-    },
-    prepare,
-  );
+async function expectTouchOnField(field, target, ending) {
+  await withDevicePage("default", async (page) => {
+    const selector =
+      target === "label" ? `label[for="${field.id}"]` : `#${field.id}`;
+    const { before } = await expectTouchReleaseDecides(page.locator(selector), {
+      ending,
+      offTarget: selector,
+      within: target === "label" ? "label" : undefined,
+      describe: target === "label" ? "for" : "id",
+      target: field.id,
+      state: fieldState,
+      released: { focused: field.id, values: ["", ""] },
+    });
+    expect(before, "State before the touch").toEqual({
+      focused: null,
+      values: ["", ""],
+    });
+  });
 }
 
 describe("default variant", () => {
   test("[TI-T01] A touch press on the input moves no focus and release inside focuses it", async () => {
-    await expectPressThenReleaseFocuses(input);
+    await expectTouchOnField(input, "field", "release");
   });
 
   test("[TI-T01] A touch press on the input that slides off changes nothing", async () => {
-    await expectSlideOffChangesNothing(input, "field");
+    await expectTouchOnField(input, "field", "away");
   });
 
   test("[TI-T01] A touch press on the input label that slides off changes nothing", async () => {
-    await expectSlideOffChangesNothing(input, "label");
+    await expectTouchOnField(input, "label", "away");
   });
 
   test("[TI-T01] A touch press on the textarea moves no focus and release inside focuses it", async () => {
-    await expectPressThenReleaseFocuses(textarea);
+    await expectTouchOnField(textarea, "field", "release");
   });
 
   test("[TI-T01] A touch press on the textarea that slides off changes nothing", async () => {
-    await expectSlideOffChangesNothing(textarea, "field");
+    await expectTouchOnField(textarea, "field", "away");
   });
 
   test("[TI-T01] A touch press on the textarea label that slides off changes nothing", async () => {
-    await expectSlideOffChangesNothing(textarea, "label");
+    await expectTouchOnField(textarea, "label", "away");
   });
 });

@@ -51,7 +51,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fixture.mjs` | The breadcrumb page server, its variants, the metadata integration, the raw Twig markup, the plain HTML probe and the CLI entry. |
 | `known-issues.mjs` | The breadcrumb's known issues. |
 | `speech.mjs` | The native speech parsers for the landmark, the list of four items, the link role, the current state and label attribution, built on the shared navigation link and list announcement parsers. It splits an NVDA line into crumbs and joins a current page name that runs onto the next line. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

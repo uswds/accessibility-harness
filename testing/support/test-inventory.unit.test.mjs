@@ -111,6 +111,26 @@ describe("test inventory", () => {
     ]);
   });
 
+  test("expands a palette loop around variant describes", () => {
+    const { tests, problems } = inventoryFile(
+      `
+      for (const palette of ["light", "dark"]) {
+        describe(\`installed \${palette} palette\`, () => {
+          describe("default variant", () => {
+            test("[TG-W01] Tag text stays readable", () => {});
+          });
+        });
+      }
+      `,
+      "x.windows.test.mjs",
+    );
+    expect(problems).toEqual([]);
+    expect(tests.map(({ describePath }) => describePath)).toEqual([
+      ["installed light palette", "default variant"],
+      ["installed dark palette", "default variant"],
+    ]);
+  });
+
   test("flags a loop over anything but a literal list of strings", () => {
     expect(
       problemsIn(`

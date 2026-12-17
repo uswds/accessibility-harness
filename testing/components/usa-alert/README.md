@@ -55,7 +55,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `fixture.mjs` | The alert page server, its variants, the `form` integration, the raw Twig markup, the plain HTML probe and the CLI entry. |
 | `known-issues.mjs` | The alert's known issues. |
 | `speech.mjs` | The pages' link labels and the native speech parsers for the heading level (`spokenLevelsOfHeading` from `#support/native/speech.mjs`, given the pages' heading names), reading order, alert group interaction, the link role and message announcements. The link announcement check is `expectLinkAnnounced` from `#support/native/link-walk.mjs`, given those labels. |
-| `zoom.mjs` | The zoom driver for `resize.zoom.test.mjs`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

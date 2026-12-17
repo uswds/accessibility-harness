@@ -5,8 +5,7 @@ import { createZoomDriver } from "#support/zoom/driver.mjs";
  * every width, so it shows the zoom factor in every story, although the
  * banner's own text changes size at its tablet breakpoint.
  */
-export const { expectActualZoom, openZoomed: openZoomedBanner } =
-  createZoomDriver({
-    name: "banner",
-    labelSelector: "#after-banner",
-  });
+export const { atEachZoom, expectActualZoom } = createZoomDriver({
+  name: "banner",
+  labelSelector: "#after-banner",
+});

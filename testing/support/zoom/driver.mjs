@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { expect } from "vitest";
 import { isolate } from "../isolation.mjs";
+import { forRow } from "../rows.mjs";
 
 const extensionPath = fileURLToPath(new URL("./extension", import.meta.url));
 
@@ -73,18 +74,40 @@ export function createZoomDriver({
     expect((await dimensions(page)).dpr / baseline.dpr).toBeCloseTo(factor, 5);
   }
 
+  const open = (baseURL, options) =>
+    openZoomed(baseURL, {
+      ...options,
+      name,
+      dimensions,
+      contextOptions,
+      preparePage,
+    });
+
+  // Opens `variant` from `baseURL` in a fresh profile at each of `factors` in
+  // turn, as a row named by the factor ("125%: ..."), expects the zoom took
+  // effect, runs `check(zoomed, factor)` and expects the tab still zoomed
+  // after it. `zoomed` is what `openZoomed` returns plus `current`, the
+  // zoomed dimensions. Closes each browser, also on failure.
+  async function atEachZoom(baseURL, { variant, factors }, check) {
+    for (const factor of factors)
+      await forRow(`${factor * 100}%`, async () => {
+        const zoomed = await open(baseURL, { variant, factor });
+        try {
+          const current = await expectActualZoom(zoomed, factor);
+          await check({ ...zoomed, current }, factor);
+          await expectZoomUnchanged(zoomed, factor);
+        } finally {
+          await zoomed.close();
+        }
+      });
+  }
+
   return {
+    atEachZoom,
     dimensions,
     expectActualZoom,
     expectZoomUnchanged,
-    openZoomed: (baseURL, options) =>
-      openZoomed(baseURL, {
-        ...options,
-        name,
-        dimensions,
-        contextOptions,
-        preparePage,
-      }),
+    openZoomed: open,
   };
 }
 

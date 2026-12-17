@@ -2,15 +2,14 @@ import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-date-picker/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { activeMatches, tabTo } from "#support/focus.mjs";
-import { forRow } from "#support/rows.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import {
   expectCalendarViewFits,
   expectFieldContentFits,
 } from "#components/usa-date-picker/fit.mjs";
 import {
+  atEachZoom,
   expectActualZoom,
-  openZoomedDatePicker,
 } from "#components/usa-date-picker/zoom.mjs";
 import {
   calendar,
@@ -123,23 +122,12 @@ async function exerciseAtZoom(page, initial, selected) {
 /** Each factor gets a fresh browser profile zoomed to that factor. */
 async function expectUsableAtZoom(variant, factors) {
   const [initial, selected] = dates[variant];
-  const { url } = server;
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, async () => {
-      const zoomed = await openZoomedDatePicker(url, {
-        variant,
-        factor,
-      });
-      try {
-        const current = await expectActualZoom(zoomed, factor);
-        if (factor === 4)
-          expect(current.width, "Zoomed viewport width").toBe(320);
-        await exerciseAtZoom(zoomed.page, initial, selected);
-        await expectActualZoom(zoomed, factor);
-      } finally {
-        await zoomed.close();
-      }
-    });
+  await atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await exerciseAtZoom(zoomed.page, initial, selected);
+    await expectActualZoom(zoomed, factor);
+  });
 }
 
 describe("default variant opened on June 15, 2026", () => {

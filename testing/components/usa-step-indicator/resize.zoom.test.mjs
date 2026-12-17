@@ -1,32 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { startFixtureServer } from "#components/usa-step-indicator/fixture.mjs";
-import { forRow } from "#support/rows.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectIndicatorFits } from "#components/usa-step-indicator/fit.mjs";
-import {
-  expectActualZoom,
-  expectZoomUnchanged,
-  openZoomedStepIndicator,
-} from "#components/usa-step-indicator/zoom.mjs";
+import { atEachZoom } from "#components/usa-step-indicator/zoom.mjs";
 
 const server = useFixtureServer(startFixtureServer);
-
-/**
- * Opens `variant` in a fresh browser profile at `factor` tab zoom and closes
- * it after `run`.
- */
-async function withZoomedStepIndicator(variant, factor, run) {
-  const zoomed = await openZoomedStepIndicator(server.url, {
-    variant,
-    factor,
-  });
-  try {
-    await run(zoomed);
-  } finally {
-    await zoomed.close();
-  }
-}
 
 /**
  * At each browser zoom factor, in its own profile, the segments and the
@@ -38,18 +17,12 @@ async function withZoomedStepIndicator(variant, factor, run) {
  * line. At 400% the viewport is 320px wide and the labels and counters are
  * hidden.
  */
-async function expectFitsAtZoom(variant, factors) {
-  for (const factor of factors)
-    await forRow(`${factor * 100}%`, () =>
-      withZoomedStepIndicator(variant, factor, async (zoomed) => {
-        const current = await expectActualZoom(zoomed, factor);
-        if (factor === 4)
-          expect(current.width, "Zoomed viewport width").toBe(320);
-        await expectIndicatorFits(zoomed.page, variant);
-        await expectZoomUnchanged(zoomed, factor);
-      }),
-    );
-}
+const expectFitsAtZoom = (variant, factors) =>
+  atEachZoom(server.url, { variant, factors }, async (zoomed, factor) => {
+    if (factor === 4)
+      expect(zoomed.current.width, "Zoomed viewport width").toBe(320);
+    await expectIndicatorFits(zoomed.page, variant);
+  });
 
 for (const shownVariant of ["default", "center", "short"]) {
   describe(`${shownVariant} variant`, () => {

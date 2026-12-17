@@ -47,7 +47,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `paint.mjs` | The segment bar, counter circle and completed status paint checks, shared by the visual and Windows high contrast tests. |
 | `speech.mjs` | The native speech parsers for the cursor walk, each step's text, the current state, the heading, the status announcement and the list announcement. |
 | `steps.mjs` | Each story's steps, statuses and layout, the label and heading text a screen reader reaches, the locators and the runner that checks at 1280px, then at 320px. |
-| `zoom.mjs` | The zoom driver: `openZoomedStepIndicator`, `expectActualZoom` and `expectZoomUnchanged`. |
+| `zoom.mjs` | The zoom driver: `atEachZoom`. |
 
 ## Fixtures
 

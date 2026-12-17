@@ -153,166 +153,86 @@ async function expectSocialRingContrastInPalette(page) {
   await expectFocusRingContrastOn(page, "big", ["social"]);
 }
 
-describe("installed light palette", () => {
-  beforeAll(() => installPalette("light"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
+for (const palette of ["light", "dark"]) {
+  describe(`installed ${palette} palette`, () => {
+    beforeAll(() => installPalette(palette), installHookTimeout);
+    afterAll(restorePalette, restoreHookTimeout);
 
-  /**
-   * Scenario: the palette its describe applied, on the open big footer.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[FT-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
+    /**
+     * Scenario: the palette its describe applied, on the open big footer.
+     * Expected: forced colors is active, the browser's Canvas/CanvasText equal
+     * the installed Windows window/windowText colors, and the palette has the
+     * expected polarity and at least 4.5:1 contrast.
+     */
+    test(
+      "[FT-W00] The installed palette is active and the browser follows it",
+      { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
+      () =>
+        expectBrowserFollowsPalette(
+          session.page,
+          session.windows,
+          session.palette,
+        ),
+    );
 
-  test(
-    "[FT-W01] Social icons, section chevrons and the field border stay visible",
-    { timeout: graphicsTimeout },
-    () => expectGraphicsInPalette(session.page),
-  );
+    test(
+      "[FT-W01] Social icons, section chevrons and the field border stay visible",
+      { timeout: graphicsTimeout },
+      () => expectGraphicsInPalette(session.page),
+    );
 
-  test(
-    "[FT-W02] Keyboard focus stays visible on every control",
-    { timeout: desktopFocusWalkTimeout },
-    () => expectDesktopFocusInPalette(session.page),
-  );
+    test(
+      "[FT-W02] Keyboard focus stays visible on every control",
+      { timeout: desktopFocusWalkTimeout },
+      () => expectDesktopFocusInPalette(session.page),
+    );
 
-  test(
-    "[FT-W02] Keyboard focus stays visible on every control but the phone and email links at 320px",
-    { timeout: collapsedFocusWalkTimeout },
-    () => expectCollapsedFocusInPalette(session.page),
-  );
+    test(
+      "[FT-W02] Keyboard focus stays visible on every control but the phone and email links at 320px",
+      { timeout: collapsedFocusWalkTimeout },
+      () => expectCollapsedFocusInPalette(session.page),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette and the big footer
-   * at 320px, focus the last social link, then Tab to the phone link
-   * comparing screenshots before and after the Tab.
-   * Expected: the link paints its focus ring color on all four sides.
-   */
-  test(
-    "[FT-W02] Keyboard focus stays visible on the phone link at 320px",
-    {
-      timeout: contactFocusTimeout,
-      tags: ["FT-CONTACT-FOCUS-OBSCURED"],
-    },
-    () => expectContactFocusInPalette(session.page),
-  );
+    /**
+     * Scenario: with the installed contrast palette and the big footer
+     * at 320px, focus the last social link, then Tab to the phone link
+     * comparing screenshots before and after the Tab.
+     * Expected: the link paints its focus ring color on all four sides.
+     */
+    test(
+      "[FT-W02] Keyboard focus stays visible on the phone link at 320px",
+      {
+        timeout: contactFocusTimeout,
+        tags: ["FT-CONTACT-FOCUS-OBSCURED"],
+      },
+      () => expectContactFocusInPalette(session.page),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette and the big footer
-   * at 320px, focus the phone link, then Tab to the email link comparing
-   * screenshots before and after the Tab.
-   * Expected: the link paints its focus ring color on all four sides.
-   */
-  test(
-    "[FT-W02] Keyboard focus stays visible on the email link at 320px",
-    { timeout: contactFocusTimeout },
-    () => expectContactFocusInPalette(session.page, { email: true }),
-  );
+    /**
+     * Scenario: with the installed contrast palette and the big footer
+     * at 320px, focus the phone link, then Tab to the email link comparing
+     * screenshots before and after the Tab.
+     * Expected: the link paints its focus ring color on all four sides.
+     */
+    test(
+      "[FT-W02] Keyboard focus stays visible on the email link at 320px",
+      { timeout: contactFocusTimeout },
+      () => expectContactFocusInPalette(session.page, { email: true }),
+    );
 
-  /**
-   * Scenario: with the installed light contrast palette, Tab through the big
-   * footer sampling the pixels just inside and just outside each social
-   * link's focus ring.
-   * Expected: each ring contrasts at least 3:1 with both.
-   */
-  test(
-    "[FT-W03] Social link focus rings have at least 3:1 contrast",
-    {
-      timeout: socialRingWalkTimeout,
-      tags: ["FT-SOCIAL-LINK-FOCUS-CONTRAST"],
-    },
-    () => expectSocialRingContrastInPalette(session.page),
-  );
-});
-
-describe("installed dark palette", () => {
-  beforeAll(() => installPalette("dark"), installHookTimeout);
-  afterAll(restorePalette, restoreHookTimeout);
-
-  /**
-   * Scenario: the palette its describe applied, on the open big footer.
-   * Expected: forced colors is active, the browser's Canvas/CanvasText equal
-   * the installed Windows window/windowText colors, and the palette has the
-   * expected polarity and at least 4.5:1 contrast.
-   */
-  test(
-    "[FT-W00] The installed palette is active and the browser follows it",
-    { timeout: prerequisiteTimeout, tags: ["prerequisite"] },
-    () =>
-      expectBrowserFollowsPalette(
-        session.page,
-        session.windows,
-        session.palette,
-      ),
-  );
-
-  test(
-    "[FT-W01] Social icons, section chevrons and the field border stay visible",
-    { timeout: graphicsTimeout },
-    () => expectGraphicsInPalette(session.page),
-  );
-
-  test(
-    "[FT-W02] Keyboard focus stays visible on every control",
-    { timeout: desktopFocusWalkTimeout },
-    () => expectDesktopFocusInPalette(session.page),
-  );
-
-  test(
-    "[FT-W02] Keyboard focus stays visible on every control but the phone and email links at 320px",
-    { timeout: collapsedFocusWalkTimeout },
-    () => expectCollapsedFocusInPalette(session.page),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette and the big footer
-   * at 320px, focus the last social link, then Tab to the phone link
-   * comparing screenshots before and after the Tab.
-   * Expected: the link paints its focus ring color on all four sides.
-   */
-  test(
-    "[FT-W02] Keyboard focus stays visible on the phone link at 320px",
-    {
-      timeout: contactFocusTimeout,
-      tags: ["FT-CONTACT-FOCUS-OBSCURED"],
-    },
-    () => expectContactFocusInPalette(session.page),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette and the big footer
-   * at 320px, focus the phone link, then Tab to the email link comparing
-   * screenshots before and after the Tab.
-   * Expected: the link paints its focus ring color on all four sides.
-   */
-  test(
-    "[FT-W02] Keyboard focus stays visible on the email link at 320px",
-    { timeout: contactFocusTimeout },
-    () => expectContactFocusInPalette(session.page, { email: true }),
-  );
-
-  /**
-   * Scenario: with the installed dark contrast palette, Tab through the big
-   * footer sampling the pixels just inside and just outside each social
-   * link's focus ring.
-   * Expected: each ring contrasts at least 3:1 with both.
-   */
-  test(
-    "[FT-W03] Social link focus rings have at least 3:1 contrast",
-    {
-      timeout: socialRingWalkTimeout,
-      tags: ["FT-SOCIAL-LINK-FOCUS-CONTRAST"],
-    },
-    () => expectSocialRingContrastInPalette(session.page),
-  );
-});
+    /**
+     * Scenario: with the installed contrast palette, Tab through the big
+     * footer sampling the pixels just inside and just outside each social
+     * link's focus ring.
+     * Expected: each ring contrasts at least 3:1 with both.
+     */
+    test(
+      "[FT-W03] Social link focus rings have at least 3:1 contrast",
+      {
+        timeout: socialRingWalkTimeout,
+        tags: ["FT-SOCIAL-LINK-FOCUS-CONTRAST"],
+      },
+      () => expectSocialRingContrastInPalette(session.page),
+    );
+  });
+}
