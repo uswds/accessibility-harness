@@ -80,13 +80,19 @@ const found = findConfig(path.dirname(fileURLToPath(import.meta.url)));
 export const root = found.root;
 export const config = settings(found.config);
 
-// Whether a GITHUB_REPOSITORY value names a repository the configuration
-// trusts with lanes that change desktop settings. An empty list trusts none.
+// Whether a GITHUB_REPOSITORY value names a repository trusted with lanes
+// that change desktop settings: one the configuration lists, or `named`, the
+// repository a workflow that calls the lanes names as itself
+// (ACCESSIBILITY_TRUSTED_REPOSITORY, from test.yml's trusted_repository).
+// A named repository counts only when it is the repository running, so a
+// fork or a copy of that workflow is not trusted. An empty list and no name
+// trust none.
 export const isTrustedRepository = (
   repository,
   trusted = config.trustedRepositories,
+  named = "",
 ) =>
   typeof repository === "string" &&
   repository !== "" &&
-  Array.isArray(trusted) &&
-  trusted.includes(repository);
+  ((Array.isArray(trusted) && trusted.includes(repository)) ||
+    named === repository);

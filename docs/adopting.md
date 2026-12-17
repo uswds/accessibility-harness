@@ -1,8 +1,52 @@
 # Using the harness in another project
 
-A project tests its own components with the harness by pinning a harness release and calling its lanes from its own CI, on its own runners. The harness never pins or runs the project. Its evidence, requirements report and OpenACR drafts appear on the project's own runs, and a new harness release reaches the project as a pull request that bumps the pin, whose run shows what the release changes.
+A repository tests with the harness by pinning a harness release and calling its lanes, [`test.yml`](../.github/workflows/test.yml), from its own CI, on its own runners. The harness never pins or runs the repository. Its evidence, requirements report and OpenACR drafts appear on the repository's own runs, and a new harness release reaches it as a pull request that bumps the pin, whose run shows what the release changes.
 
-This repository is the first such project: [`accessibility.yml`](../.github/workflows/accessibility.yml) calls the same lanes for USWDS with `engine: .`, because its engine is in the same checkout.
+There are two ways in:
+
+- **A repository that uses USWDS** (USWDS itself, or a site or app built on it, with its own version, theme and tokens) runs the USWDS suites from a harness release against its own USWDS source and build. It adds one workflow file and nothing else; see [USWDS suites on your USWDS](#uswds-suites-on-your-uswds).
+- **Another design system** writes suites for its own components and runs them on the pinned engine; see [What a project adds](#what-a-project-adds).
+
+This repository runs its own suites the same way: [`accessibility.yml`](../.github/workflows/accessibility.yml) calls the lanes with `engine: .`, because its engine is in the same checkout.
+
+## USWDS suites on your USWDS
+
+```yaml
+name: Accessibility
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    # Never for a pull request from a fork: the screen reader and Windows
+    # lanes change desktop settings on the hosted runners.
+    if: github.repository == 'example-org/example-site' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.1.0
+    with:
+      suites_repository: uswds/accessibility-harness
+      suites_ref: v0.1.0
+      engine: .
+      # Your USWDS source and the build to test, linked where the suites
+      # read them.
+      setup: node testing/uswds/setup.mjs --packages "$GITHUB_WORKSPACE/node_modules/@uswds/uswds/packages" --dist "$GITHUB_WORKSPACE/dist"
+      build: cd "$GITHUB_WORKSPACE" && npm ci --no-audit --no-fund && npm run build
+      assets_artifact: site-uswds
+      assets_directory: dist/
+      acr_prefix: example-site-
+      trusted_repository: example-org/example-site
+      screen_readers: true
+      windows_contrast: true
+```
+
+- **The suites:** `suites_repository` and `suites_ref` run the USWDS suites, adapter and requirements from that harness release, checked out at `.accessibility-suites/`. Use the same release in `uses:` and in `suites_ref`.
+- **Your USWDS:** `setup` links `packages/` to the USWDS source the suites render, which for a site is the `packages/` of its installed `@uswds/uswds`. It links `dist/` to the build to test. The build must have USWDS's layout, with `css/uswds.css` and `js/uswds.min.js`, so a theme compiled with its own tokens is what the visual, contrast and reflow checks measure. USWDS itself links `$GITHUB_WORKSPACE/packages` and builds with `npm ci --ignore-scripts && npm run build`.
+- **Trust:** `trusted_repository` names the calling repository. The screen reader and Windows high contrast lanes run only where it is the repository running, and only on disposable GitHub-hosted runners, so a fork or a copy of the workflow cannot start them.
+- **Lanes:** the browser, touch and zoom lanes always run. `screen_readers` and `windows_contrast` add VoiceOver, NVDA and Windows high contrast; see [Cost](#cost).
+- **Known issues:** the release's known issues, which record defects in stock USWDS, stay switched off. A check that fails on your build alone points at your version or theme.
 
 ## What a project adds
 
@@ -41,7 +85,7 @@ This repository is the first such project: [`accessibility.yml`](../.github/work
 ```
 
 - **Peers:** `playwright` and `vitest` must be the versions the release names as its peer dependencies, so the engine and the project share one runner and one browser build. The browser job's container image is that Playwright version.
-- **Trusted repositories:** `trustedRepositories` names the project's own repository. The screen reader and Windows high contrast lanes start only on a disposable GitHub-hosted runner in a listed repository. When a workflow calls the lanes, the repository they check is the caller's.
+- **Trusted repositories:** the screen reader and Windows high contrast lanes start only on a disposable GitHub-hosted runner in a trusted repository: one `trustedRepositories` lists, or the one the calling workflow names as itself with `trusted_repository`.
 - **Catalog:** `catalog` is read only by the requirements scaffold (`scaffold-component.mjs`), which starts a component's `requirements.csv` from the catalog's `criteria.csv` and `component-applicability.csv`. Copy `criteria.csv` from the harness release you pin; its columns are listed in the [catalog contract](engine-boundary.md#porting-steps-for-a-later-split).
 - **The rest of the fields:** see [Configuration](engine-boundary.md#configuration).
 
@@ -80,6 +124,9 @@ jobs:
 
 | Input | Default | Meaning |
 | --- | --- | --- |
+| `suites_repository`, `suites_ref` | none | A repository whose suites to run instead of your own, and the release or commit to run |
+| `trusted_repository` | none | Your repository's own name, which lets the screen reader and Windows high contrast lanes run there |
+| `screen_readers`, `windows_contrast` | off | Add the VoiceOver and NVDA lanes, and the Windows high contrast lanes |
 | `working_directory` | `.` | The project's directory in the checkout, holding its `package.json`, lockfile, `.nvmrc` and Vitest configurations; set it when the harness project lives beside other code, with dependencies of its own |
 | `engine` | `node_modules/@uswds/accessibility-harness` | Where the engine is, relative to the project's directory |
 | `setup` | none | A command run on every test machine after `npm ci`, to prepare the system under test |

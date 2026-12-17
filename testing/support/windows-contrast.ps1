@@ -25,10 +25,13 @@ function Get-TrustedRepositories {
 }
 
 # This changes desktop state. It must never run on a developer's computer or a
-# persistent self-hosted runner, even when invoked directly outside Vitest.
+# persistent self-hosted runner, even when invoked directly outside Vitest. A
+# repository the configuration does not list is trusted only when a calling
+# workflow names it as itself in ACCESSIBILITY_TRUSTED_REPOSITORY.
 $trustedRepositories = @(Get-TrustedRepositories)
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
-    -not $env:GITHUB_REPOSITORY -or $env:GITHUB_REPOSITORY -notin $trustedRepositories -or
+    -not $env:GITHUB_REPOSITORY -or
+    ($env:GITHUB_REPOSITORY -notin $trustedRepositories -and $env:GITHUB_REPOSITORY -cne $env:ACCESSIBILITY_TRUSTED_REPOSITORY) -or
     $env:RUNNER_OS -ne 'Windows' -or $env:ACCESSIBILITY_WINDOWS_CONTRAST -ne '1' -or
     $env:NATIVE_DESKTOP_ALLOWED -ne '1') {
   throw 'Windows contrast tests require an explicitly enabled disposable GitHub-hosted Windows runner.'

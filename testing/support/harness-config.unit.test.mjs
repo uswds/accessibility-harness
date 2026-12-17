@@ -129,4 +129,10 @@ describe("trusted repositories", () => {
     expect(isTrustedRepository("", trusted)).toBe(false);
     expect(isTrustedRepository(undefined, [""])).toBe(false);
   });
+  test("trusts a repository a calling workflow names only while it runs", () => {
+    expect(isTrustedRepository("org/site", [], "org/site")).toBe(true);
+    expect(isTrustedRepository("org/fork", [], "org/site")).toBe(false);
+    expect(isTrustedRepository("", [], "")).toBe(false);
+    expect(isTrustedRepository(undefined, [], undefined)).toBe(false);
+  });
 });
