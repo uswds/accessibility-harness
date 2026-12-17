@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-icon/browser.mjs";
+import { test } from "#components/usa-icon/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
@@ -67,46 +67,4 @@ describe("sizes variant", () => {
     await openIcon("sizes");
     await expectSizesInReadingOrder(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: the first tile gets `order: 1`, so it is shown last.
-   * Expected: the reading order check rejects the tile shown out of order.
-   */
-  test(
-    "[IC-O01] A tile shown out of order fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openIcon }) => {
-      await page.setViewportSize(desktopContext.viewport);
-      await openIcon("default");
-      await page.addStyleTag({
-        content: ".icon-example:first-child { order: 1; }",
-      });
-      await expect(expectGalleryInReadingOrder(page, 3)).rejects.toThrow(
-        /Blocks must be shown in the order they are read/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the sizes table's caption is placed below the table.
-   * Expected: the reading order check rejects the caption shown after the
-   * rows.
-   */
-  test(
-    "[IC-O01] A caption shown below its table fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openIcon }) => {
-      await openIcon("sizes");
-      await page.addStyleTag({
-        content: "#icon-example caption { caption-side: bottom; }",
-      });
-      await expect(expectSizesInReadingOrder(page)).rejects.toThrow(
-        /Blocks must be shown in the order they are read/,
-      );
-    },
-  );
 });

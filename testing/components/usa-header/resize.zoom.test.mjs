@@ -1,13 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { chromium } from "playwright";
 import { startFixtureServer } from "#components/usa-header/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { focusedDescription, isFocused } from "#support/focus.mjs";
-import {
-  expectLabelsFit,
-  expectLabelsOnScreen,
-  expectTightLabelsFit,
-} from "#support/layout.mjs";
+import { expectLabelsOnScreen } from "#support/layout.mjs";
 import {
   dimensions,
   expectActualZoom,
@@ -224,45 +219,5 @@ describe("extended megamenu variant", () => {
 
   test("[HD-Z02] The panel fits at 400% zoom with every control reachable by Tab", async () => {
     await withZoomedHeader("extended-megamenu", 4, expectPanelReflows);
-  });
-});
-
-/**
- * A test-only page, never the product fixture, proves the tight label check
- * rejects the failure it exists to catch, on the kind of label the label fit
- * check cannot measure.
- * Scenario: two links whose line height is below their text height, then the
- * same links narrowed to 20px, then wrapped onto more lines than their
- * height holds.
- * Expected: the label fit check rejects the tight links, the tight label
- * check accepts them, and it rejects both the narrow and the wrapped links.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[HD-Z01] A tight label narrower or shorter than its text fails the tight label check", async () => {
-    const browser = await chromium.launch({ channel: "chromium" });
-    try {
-      const page = await browser.newPage();
-      await page.setContent(
-        '<style>a { display: inline-block; font-size: 14.88px; line-height: 0.9; white-space: nowrap; }</style><p><a href="#one">Secondary link</a> <a href="#two">Another secondary link</a></p>',
-      );
-      const labels = { selector: "a", noun: "Control", count: 2 };
-      await expect(expectLabelsFit(page, labels)).rejects.toThrow(
-        /Text extends outside label 1/,
-      );
-      await expectTightLabelsFit(page, labels);
-      await page.addStyleTag({ content: "a { width: 20px; }" });
-      await expect(expectTightLabelsFit(page, labels)).rejects.toThrow(
-        /Secondary link text run 1 runs wider than the label/,
-      );
-      await page.addStyleTag({
-        content:
-          "a { width: 60px; height: 1lh; white-space: normal; word-spacing: 0.16em; }",
-      });
-      await expect(expectTightLabelsFit(page, labels)).rejects.toThrow(
-        /Another secondary link is [\d.]+px tall for 3 lines/,
-      );
-    } finally {
-      await browser.close();
-    }
   });
 });

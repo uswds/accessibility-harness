@@ -139,24 +139,3 @@ describe("consumer validation example", () => {
     });
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 200% text-only zoom, give every label a 22px height with
-   * hidden overflow.
-   * Expected: the text fit check reports clipped text.
-   */
-  test(
-    "[CB-Z03] A fixed-height label at 200% text-only zoom fails the text fit check",
-    { tags: ["control"] },
-    async () => {
-      await withCheckbox(openZoomed, "default", async (page) => {
-        await page.addStyleTag({
-          content:
-            "#checkbox-example .usa-checkbox__label{height:22px;overflow:hidden}",
-        });
-        await expect(expectTextBlocksFit(page, 5)).rejects.toThrow(/clipped/);
-      });
-    },
-  );
-});

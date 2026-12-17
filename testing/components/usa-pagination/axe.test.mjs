@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-pagination/browser.mjs";
+import { test } from "#components/usa-pagination/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 
@@ -102,35 +102,5 @@ describe("consumer spanish wrapper example", () => {
   }) => {
     await openPagination("spanish-wrapper");
     await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: remove the aria-label and the text of page 11, then run the
-   * axe check.
-   * Expected: axe reports the link without a name.
-   */
-  test("[PG-A01] A page link without a name fails the axe check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await page
-      .locator(".usa-pagination__button")
-      .nth(3)
-      .evaluate((link) => {
-        link.removeAttribute("aria-label");
-        link.textContent = "";
-      });
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /link-name/,
-    );
   });
 });

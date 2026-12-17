@@ -55,24 +55,3 @@ describe("textarea variant", () => {
     await expectFocusedBelowStickyHeader(page, comment);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the sticky header grows to the full viewport height.
-   * Expected: the sticky header check rejects the focused code field.
-   */
-  test(
-    "[VL-V10] A header that fills the viewport fails the sticky header check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await page.setViewportSize(stickyViewport);
-      await openValidation("default", { layout: "sticky" });
-      await page.addStyleTag({
-        content: "#sticky-heading { min-height: 100vh !important; }",
-      });
-      await expect(expectFocusedBelowStickyHeader(page, code)).rejects.toThrow(
-        /code must be visible and not covered by the sticky header/,
-      );
-    },
-  );
-});

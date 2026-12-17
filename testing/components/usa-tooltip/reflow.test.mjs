@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-tooltip/browser.mjs";
+import { test } from "#components/usa-tooltip/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import { expectEachTooltipFits } from "#components/usa-tooltip/assertions.mjs";
 
@@ -129,92 +129,6 @@ describe("non-button test pattern", () => {
     async ({ page, openTooltip }) => {
       await openTooltip("non-button");
       await expectTextSpacingFits(page, "non-button");
-    },
-  );
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 320px, the default story's tooltips are shifted 20rem right.
-   * Expected: the fit check rejects the first tooltip, which ends past
-   * the right edge.
-   */
-  test(
-    "[TT-R01] A tooltip pushed past the right edge fails the fit check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await page.setViewportSize(narrowViewport);
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__body { translate: 20rem !important; }",
-      });
-      await expect(expectTooltipsFitNarrow(page, "default")).rejects.toThrow(
-        /"Top" ends outside the viewport: it spans \d+ to \d+px of 320px/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the default story's tooltips are pinned over their
-   * triggers.
-   * Expected: the fit check rejects the first tooltip, which covers its
-   * trigger.
-   */
-  test(
-    "[TT-R01] A tooltip that covers its trigger fails the fit check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await page.setViewportSize(narrowViewport);
-      await openTooltip("default");
-      await page.addStyleTag({
-        content:
-          ".usa-tooltip__body { inset: 0 !important; margin: 0 !important; }",
-      });
-      await expect(expectTooltipsFitNarrow(page, "default")).rejects.toThrow(
-        /"Top" tooltip must not overlap its trigger/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, each shown tooltip in the default story carries a
-   * transparent strip reaching 20rem past its right edge.
-   * Expected: the fit check rejects the first tooltip, which leaves the page
-   * wider than the viewport though its own box fits.
-   */
-  test(
-    "[TT-R01] A tooltip that widens the page fails the fit check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await page.setViewportSize(narrowViewport);
-      await openTooltip("default");
-      await page.addStyleTag({
-        content:
-          '.usa-tooltip__body.is-visible::after { content: ""; position: absolute; left: 100%; width: 20rem; height: 1px; }',
-      });
-      await expect(expectTooltipsFitNarrow(page, "default")).rejects.toThrow(
-        /"Top" tooltip makes the page \d+px wide in a 320px viewport/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story's tooltips get a fixed 1rem height, then the
-   * text spacing overrides.
-   * Expected: the text spacing check rejects the first tooltip, whose taller
-   * line spills past its background.
-   */
-  test(
-    "[TT-R02] A fixed tooltip height fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await openTooltip("default");
-      await page.addStyleTag({
-        content: ".usa-tooltip__body { height: 1rem !important; }",
-      });
-      await expect(expectTextSpacingFits(page, "default")).rejects.toThrow(
-        /"Top" tooltip spills its text past its background/,
-      );
     },
   );
 });

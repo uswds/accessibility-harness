@@ -73,27 +73,6 @@ describe("default variant", () => {
     await expectLinksLargeEnough(page, "default");
   });
 
-  /**
-   * Scenario: shrink every link to 12px square with no padding, and remove
-   * the list items' spacing, then run the target size check.
-   * Expected: the check rejects the links because each spacing circle meets
-   * a neighbor.
-   */
-  test(
-    "[IP-P02] A 12px link pressed against its neighbors fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openInPageNavigation }) => {
-      await openInPageNavigation();
-      await page.addStyleTag({
-        content:
-          ".usa-in-page-nav__item { margin: 0 !important; padding: 0 !important; border: 0 !important; } .usa-in-page-nav__link { display: block; width: 12px !important; height: 12px !important; padding: 0 !important; overflow: hidden; }",
-      });
-      await expect(expectLinksLargeEnough(page, "default")).rejects.toThrow(
-        /12\.0x12\.0 CSS px .* circle meets/,
-      );
-    },
-  );
-
   test("[IP-P03] Each link's accessible name contains its visible text", async ({
     page,
     openInPageNavigation,
@@ -101,25 +80,6 @@ describe("default variant", () => {
     await openInPageNavigation();
     await expectVisibleTextInNames(page, "default");
   });
-
-  /**
-   * Scenario: give the first link an aria-label that leaves out its visible
-   * text, then run the label-in-name check.
-   * Expected: the check reports the name that lacks "Lorem ipsum dolor".
-   */
-  test(
-    "[IP-P03] A link named without its visible text fails the label-in-name check",
-    { tags: ["control"] },
-    async ({ page, openInPageNavigation }) => {
-      await openInPageNavigation();
-      await navLinks(page)
-        .first()
-        .evaluate((link) => link.setAttribute("aria-label", "First section"));
-      await expect(expectVisibleTextInNames(page, "default")).rejects.toThrow(
-        /"First section" lacks "Lorem ipsum dolor"/,
-      );
-    },
-  );
 });
 
 describe("custom header selector variant", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-identifier/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -92,30 +92,4 @@ describe("taxpayer-disclaimer-spanish variant", () => {
       lengthenLinks,
     );
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: keep the long USA.gov link on one line at 400% zoom.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test(
-    "[ID-Z02] A link that cannot wrap at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom(
-          "taxpayer-disclaimer-spanish",
-          [4],
-          async (page) => {
-            await lengthenLinks(page);
-            await page.addStyleTag({
-              content:
-                ".usa-identifier__section--usagov a { white-space: nowrap !important; }",
-            });
-          },
-        ),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
 });

@@ -24,17 +24,16 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 
 | File | Environment | Checks |
 | --- | --- | --- |
-| `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-A01` axe reports no violations in every shipped story. `RB-A02` axe again after keyboard selection, with the hint, before submission, while the required error is shown, after correction, during purchase review and confirmation and after the status updates, with an unnamed radio control. `RB-A03` default and tile groups on one page. |
+| `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-A01` axe reports no violations in every shipped story. `RB-A02` axe again after keyboard selection, with the hint, before submission, while the required error is shown, after correction, during purchase review and confirmation and after the status updates. `RB-A03` default and tile groups on one page. |
 | `copy.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-C01` every shipped story keeps its selection instruction and historical-figure names. |
 | `errors.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-E01` required instructions and hint. `RB-E02` submitting without a selection identifies the error and its fix. `RB-E03` selecting with Space clears the error and permits submission. `RB-E04` purchase review and correction come before confirmation. |
-| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-K01` Tab and Shift+Tab enter the selected radio and leave the group. `RB-K02` all four arrow keys move the sole selection between enabled radios. `RB-K03` arrow keys wrap past the disabled last radio. `RB-K04` Space selects an unselected radio but cannot clear it. `RB-K05` Tab and Shift+Tab leave an unselected group unselected. `RB-K06` focus and selection keep the page context and open no window, with controls for transient, `noopener` and new-window links and a same-URL history entry. `RB-K07` Tab and Shift+Tab skip an all-disabled group. `RB-K08` Space and arrow keys leave an `aria-disabled` group unchanged. |
+| `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-K01` Tab and Shift+Tab enter the selected radio and leave the group. `RB-K02` all four arrow keys move the sole selection between enabled radios. `RB-K03` arrow keys wrap past the disabled last radio. `RB-K04` Space selects an unselected radio but cannot clear it. `RB-K05` Tab and Shift+Tab leave an unselected group unselected. `RB-K06` focus and selection keep the page context and open no window. `RB-K07` Tab and Shift+Tab skip an all-disabled group. `RB-K08` Space and arrow keys leave an `aria-disabled` group unchanged. |
 | `status.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-L01` a selection updates the consumer live status without moving focus. |
-| `markup.unit.test.mjs` | `unit` | `RB-M01-template` the raw Twig output, `RB-M01` each rendered response and `RB-M01-consumer` the composed consumer pages have valid structure and unique IDs, alone and with two groups on one page, with a control per validator rule. |
+| `markup.unit.test.mjs` | `unit` | `RB-M01-template` the raw Twig output, `RB-M01` each rendered response and `RB-M01-consumer` the composed consumer pages have valid structure and unique IDs, alone and with two groups on one page. |
 | `screen-reader.native.test.mjs` | `macos-voiceover`, `windows-nvda` | `RB-N00` and `RB-N00-entry` prerequisites: arrow keys and Space reach a plain HTML radio group through the screen reader. `RB-N01` Tab announces the selected radio. `RB-N02` arrow keys move and announce the selection. `RB-N03` Space selects in an unselected group. `RB-N04` Space keeps the selected radio selected. `RB-N05` browse navigation reads a disabled radio. `RB-N06` an `aria-disabled` radio is announced unavailable and keeps its selection. `RB-N07` the legend is read before the options. `RB-N08` the tile description is spoken. `RB-N09` to `RB-N11` the consumer hint, error, recovery and required instructions. `RB-N12` the status is announced without moving focus. |
-| `speech.unit.test.mjs` | `unit` | `RB-N01`, `RB-N03` and `RB-N05` controls for the spoken-text parsers the native test uses. |
 | `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-O01` every legend precedes its labels and descriptions without author CSS. |
 | `pointer.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-P01` label targets are at least 24px or spaced apart. `RB-P02` a label click selects only its radio. `RB-P03` natively disabled and `RB-P05` `aria-disabled` radios ignore label clicks. `RB-P04` moving off the label before release cancels activation. |
-| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-R01` labels fit and arrow selection works at 320px, with a tile description control. `RB-R02` text spacing keeps labels and keyboard selection. `RB-R03` and `RB-R04` the legend, hint and error fit at 320px and with text spacing. `RB-R05` right-to-left labels fit without horizontal scrolling and indicators stay clear of label text. |
+| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-R01` labels fit and arrow selection works at 320px. `RB-R02` text spacing keeps labels and keyboard selection. `RB-R03` and `RB-R04` the legend, hint and error fit at 320px and with text spacing. `RB-R05` right-to-left labels fit without horizontal scrolling and indicators stay clear of label text. |
 | `semantics.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-S01` to `RB-S03` names, legends, label targets and initial states without a mixed state in every shipped story. `RB-S04` the tile name includes its description. `RB-S05` every fieldset holds one complete group. `RB-S06` two groups on one page keep their IDs, references and selections apart. |
 | `tap.touch.test.mjs` | `chromium-touch`, `webkit-touch` | `RB-T01` rotation keeps selection and readable, usable controls. `RB-T02` a single-finger tap selects only its radio. |
 | `tap-cancellation.chromium-touch.test.mjs` | `chromium-touch` | `RB-T03` a touch press selects nothing until release inside the label, and sliding off the label cancels activation. |
@@ -45,7 +44,7 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | `visual-themes.test.mjs` | `chromium`, `firefox`, `webkit` | `RB-V06` text, indicators and focus stay readable in the inverse theme. `RB-V07` focus ring contrast on selected and unselected radios in the default and inverse themes. |
 | `high-contrast.windows.test.mjs` | `windows-contrast` | `RB-W01` installed light and dark palettes keep the circle, selected dot and keyboard focus visible. |
 | `resize.zoom.test.mjs` | `chromium-zoom` | `RB-Z01` labels fit and keyboard selection works from 125% to 200% browser zoom, and the legend, hint and error fit and the error is correctable at 200%. `RB-Z02` the same at 400%. |
-| `text-zoom.firefox.test.mjs` | `firefox` | `RB-Z03` Firefox text-only zoom at 200% doubles text in the same viewport, and labels, legend, hint and error still fit, with a fit control. |
+| `text-zoom.firefox.test.mjs` | `firefox` | `RB-Z03` Firefox text-only zoom at 200% doubles text in the same viewport, and labels, legend, hint and error still fit. |
 
 ## Modules
 
@@ -78,7 +77,7 @@ Visual checks read screenshot pixels during the test; there are no saved baselin
 
 ### Circular geometry
 
-Radio pixel checks respect circular geometry and have their own negative controls: a checkbox's square edges or check mark cannot prove a radio dot is visible. `aria-disabled` arrow checks measure the ring on whichever option receives or retains focus, without requiring selection to change, and seed the middle option as selected so every direction is meaningful.
+`aria-disabled` arrow checks measure the ring on whichever option receives or retains focus, without requiring selection to change, and seed the middle option as selected so every direction is meaningful.
 
 ### Project checks
 

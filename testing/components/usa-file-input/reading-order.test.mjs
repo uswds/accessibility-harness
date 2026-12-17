@@ -84,27 +84,6 @@ describe("multiple variant", () => {
     await selectFiles(page, multiple, [report, photo]);
     await expectReadingOrderMatchesLayout(page, [multiple]);
   });
-
-  /**
-   * Scenario: the form group becomes a flex column with the hint ordered
-   * last, so it paints below the drop target.
-   * Expected: the reading order check rejects a hint painted after the input
-   * it precedes in the DOM.
-   */
-  test(
-    "[FI-O01] A hint painted below its input fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("multiple");
-      await page.addStyleTag({
-        content:
-          ".usa-form-group { display: flex; flex-direction: column; } .usa-form-group .usa-hint { order: 1; }",
-      });
-      await expect(
-        expectReadingOrderMatchesLayout(page, [multiple]),
-      ).rejects.toThrow(/file-input-multiple: item 3 is not below item 2/);
-    },
-  );
 });
 
 describe("specific variant", () => {

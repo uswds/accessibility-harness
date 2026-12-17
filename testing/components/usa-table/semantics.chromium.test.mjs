@@ -53,25 +53,3 @@ describe("stacked-header variant", () => {
     await expectStackedLabelsExposed(page);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the stacked table's generated labels get empty alternative
-   * text, so they are painted but not exposed.
-   * Expected: the label exposure check rejects the first cell's text.
-   */
-  test(
-    "[TB-S08] A stacked label hidden from the accessibility tree fails the label exposure check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await openTable("stacked");
-      await page.addStyleTag({
-        content:
-          '.usa-table--stacked td[data-label]::before { content: attr(data-label) / "" !important; }',
-      });
-      await expect(expectStackedLabelsExposed(page)).rejects.toThrow(
-        'Row 1 Description cell text must be "Description" then',
-      );
-    },
-  );
-});

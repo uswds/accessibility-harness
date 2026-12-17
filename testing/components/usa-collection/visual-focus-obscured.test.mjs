@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-collection/browser.mjs";
+import { test } from "#components/usa-collection/browser.mjs";
 import { expectFocus } from "#support/focus.mjs";
 import { expectClearOfStickyHeader, stickyViewport } from "#support/layout.mjs";
 import {
@@ -66,35 +66,5 @@ describe("only-headers variant", () => {
     await page.setViewportSize(stickyViewport);
     await openCollection("only-headers", { layout: "sticky" });
     await expectFocusedBelowStickyHeader(page, "only-headers");
-  });
-});
-
-/**
- * Negative controls break one detail of the sticky header page and prove
- * the named check rejects it.
- * Scenario: a sticky header page with one detail broken, as each control
- * describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: the sticky header grows to the full viewport height.
-   * Expected: the sticky header check rejects the first line of the first
-   * focused title link.
-   */
-  test("[CL-V08] A header that fills the viewport fails the sticky header check", async ({
-    page,
-    openCollection,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openCollection("default", { layout: "sticky" });
-    await page.addStyleTag({
-      content: "#sticky-heading { min-height: 100vh !important; }",
-    });
-    await expect(
-      expectFocusedBelowStickyHeader(page, "default"),
-    ).rejects.toThrow(
-      /^Gears of Government .*must be visible and not covered by the sticky header/,
-    );
   });
 });

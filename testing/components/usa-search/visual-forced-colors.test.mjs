@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-search/browser.mjs";
+import { test } from "#components/usa-search/browser.mjs";
 import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 import {
   expectFocusPaintedAtLayoutWidths,
@@ -174,70 +174,3 @@ describe(
     });
   },
 );
-
-/**
- * Scenario: emulate forced colors and break the icon, the field border or
- * the button's ring with a system color that matches what is behind it.
- * Expected: each forced colors check rejects its broken part. WebKit ignores
- * emulated forced colors, so these controls cannot bite there.
- */
-describe("negative controls", { tags: ["WEBKIT-FORCED-COLORS"] }, () => {
-  /**
-   * Scenario: with forced colors emulated, the small button's masked icon
-   * takes the button's own ButtonFace color.
-   * Expected: the icon check finds nothing painted at 320px.
-   */
-  test(
-    "[SR-V07] An icon in the button's color fails the forced-colors icon check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await openForced(page, openSearch, "small");
-      await page.addStyleTag({
-        content:
-          '.usa-search [type="submit"]::before { background-color: ButtonFace !important; }',
-      });
-      await expect(
-        expectIconContrast(page, "small", hideForcedIcon),
-      ).rejects.toThrow(/Search icon at 320px must be painted/);
-    },
-  );
-
-  /**
-   * Scenario: with forced colors emulated, the field border takes the page's
-   * Canvas color.
-   * Expected: the boundary check rejects the field border.
-   */
-  test(
-    "[SR-V08] A border in the page color fails the forced-colors boundary check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await openForced(page, openSearch, "default");
-      await page.addStyleTag({
-        content: ".usa-search input { border-color: Canvas !important; }",
-      });
-      await expect(
-        expectForcedBoundaries(page, true, "forced colors"),
-      ).rejects.toThrow(/border rgb.* must contrast at least 3:1/);
-    },
-  );
-
-  /**
-   * Scenario: with forced colors emulated, the button's focus ring takes the
-   * page's Canvas color.
-   * Expected: the focus ring check finds no ring painted at 320px.
-   */
-  test(
-    "[SR-V09] A ring in the page color fails the forced-colors focus ring check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await openForced(page, openSearch, "default");
-      await page.addStyleTag({
-        content:
-          ".usa-search button:focus { outline-color: Canvas !important; }",
-      });
-      await expect(expectFocusPaintedAtLayoutWidths(page, 2)).rejects.toThrow(
-        /button "Search": .*Keyboard focus must paint visible pixels/,
-      );
-    },
-  );
-});

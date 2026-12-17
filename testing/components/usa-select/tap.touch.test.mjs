@@ -88,52 +88,10 @@ describe("default variant", () => {
   test("[SL-T02] A tap focuses the select, and it fits in portrait and landscape", async () => {
     await withDevicePage("default", expectTapFocusesAndRotate);
   });
-
-  /**
-   * Scenario: on an emulated phone, the label is held to 4px tall with
-   * hidden overflow.
-   * Expected: the device fit check rejects the clipped label.
-   */
-  test(
-    "[SL-T02] A clipped label fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page.addStyleTag({
-          content: ".usa-label { height: 4px; overflow: hidden; }",
-        });
-        await expect(expectTapFocusesAndRotate(page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });
 
 describe("multiple variant", () => {
   test("[SL-T03] A tap selects the option it lands on, and the list fits in portrait and landscape", async () => {
     await withDevicePage("multiple", expectTapsSelectOptionsAndRotate);
   });
-
-  /**
-   * Scenario: on an emulated phone, a script clears the choice after each
-   * change event.
-   * Expected: the tap check rejects the list that drops the tapped option.
-   */
-  test(
-    "[SL-T03] A list that drops the tapped option fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("multiple", async (page) => {
-        await selectLocator(page).evaluate((element) =>
-          element.addEventListener("change", () => {
-            element.selectedIndex = -1;
-          }),
-        );
-        await expect(expectTapsSelectOptionsAndRotate(page)).rejects.toThrow(
-          /to deeply equal/,
-        );
-      });
-    },
-  );
 });

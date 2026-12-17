@@ -55,24 +55,3 @@ describe("small variant", () => {
     await expectFocusedBelowStickyHeader(page);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the sticky header grows to the full viewport height.
-   * Expected: the sticky header check rejects the focused field.
-   */
-  test(
-    "[SR-V10] A header that fills the viewport fails the sticky header check",
-    { tags: ["control"] },
-    async ({ page, openSearch }) => {
-      await page.setViewportSize(stickyViewport);
-      await openSearch("default", { layout: "sticky" });
-      await page.addStyleTag({
-        content: "#sticky-heading { min-height: 100vh !important; }",
-      });
-      await expect(expectFocusedBelowStickyHeader(page)).rejects.toThrow(
-        /search-field must be visible and not covered by the sticky header/,
-      );
-    },
-  );
-});

@@ -54,26 +54,3 @@ describe("textarea variant", () => {
     await expectReadingOrderMatchesLayout(page, comment);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the code fieldset becomes a flex column with the submit button
-   * ordered first, so it paints above the requirements it follows in the DOM.
-   * Expected: the reading order check rejects the button painted out of
-   * order.
-   */
-  test(
-    "[VL-O01] A button painted above the requirements fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await page.addStyleTag({
-        content:
-          ".usa-fieldset { display: flex; flex-direction: column; } .usa-fieldset .usa-button { order: -1; }",
-      });
-      await expect(expectReadingOrderMatchesLayout(page, code)).rejects.toThrow(
-        /Painted parts: item 7 is not below item 6/,
-      );
-    },
-  );
-});

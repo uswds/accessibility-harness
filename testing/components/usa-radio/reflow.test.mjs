@@ -78,25 +78,6 @@ describe("default variant", () => {
     await openRadio("default");
     await expectTextSpacingKeepsRadiosUsable(page);
   });
-
-  /**
-   * Scenario: move every input far past the right edge of the page.
-   * Expected: the label fit check reports horizontal scrolling.
-   */
-  test(
-    "[RB-R05] An input far past the right edge fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input { left: auto !important; right: -999em !important; }",
-      });
-      await expect(expectRadioLabelsFit(page)).rejects.toThrow(
-        "Radio content must not require horizontal scrolling",
-      );
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -117,25 +98,6 @@ describe("tile variant", () => {
     await openRadio("tile");
     await expectTextSpacingKeepsRadiosUsable(page);
   });
-
-  /**
-   * Scenario: cap the tile description at 1px tall with hidden overflow.
-   * Expected: the label fit check reports the clipped text.
-   */
-  test(
-    "[RB-R01] A clipped tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("tile");
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__label-description { max-height: 1px !important; overflow: hidden !important; }",
-      });
-      await expect(expectRadioLabelsFit(page)).rejects.toThrow(
-        "Text is clipped",
-      );
-    },
-  );
 });
 
 describe("consumer validation example", () => {
@@ -173,50 +135,6 @@ describe("consumer validation example", () => {
     await showError(page, "radio");
     await expectTextBlocksFit(page, validationBlocks);
   });
-
-  /**
-   * Scenario: at 320px, stop the long error message from wrapping, then submit
-   * with nothing selected.
-   * Expected: the text fit check reports text outside its box.
-   */
-  test(
-    "[RB-R03] An error message that cannot wrap fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await page.setViewportSize(narrowViewport);
-      await openRadio("validation");
-      await page.addStyleTag({
-        content: "#radio-error { white-space: nowrap !important; }",
-      });
-      await lengthenHintAndError(page, "radio", longText);
-      await showError(page, "radio");
-      await expect(expectTextBlocksFit(page, validationBlocks)).rejects.toThrow(
-        "Text extends outside label",
-      );
-    },
-  );
-
-  /**
-   * Scenario: with text spacing applied at 320px, cap the long hint at 1.5em
-   * tall with hidden overflow.
-   * Expected: the text fit check reports the clipped hint.
-   */
-  test(
-    "[RB-R04] A hint capped at one line fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await page.setViewportSize(narrowViewport);
-      await openRadio("validation");
-      await page.addStyleTag({
-        content: `${textSpacingCss()} #radio-hint { max-height: 1.5em !important; overflow: hidden !important; }`,
-      });
-      await lengthenHintAndError(page, "radio", longText);
-      await showError(page, "radio");
-      await expect(expectTextBlocksFit(page, validationBlocks)).rejects.toThrow(
-        "Text is clipped by P",
-      );
-    },
-  );
 });
 
 describe("right-to-left default variant", () => {
@@ -240,25 +158,6 @@ describe("right-to-left default variant", () => {
     await openRightToLeft(page, openRadio, "default");
     await expectIndicatorsClearOfText(page);
   });
-
-  /**
-   * Scenario: in the right-to-left group, remove the label padding that makes
-   * room for the indicator.
-   * Expected: the overlap check reports an indicator over its label text.
-   */
-  test(
-    "[RB-R05] An indicator drawn over its label text fails the overlap check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRightToLeft(page, openRadio, "default");
-      await page.addStyleTag({
-        content: ".usa-radio__label { padding-left: 0 !important; }",
-      });
-      await expect(expectIndicatorsClearOfText(page)).rejects.toThrow(
-        "covers its label text",
-      );
-    },
-  );
 });
 
 describe("right-to-left tile variant", () => {

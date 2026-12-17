@@ -73,39 +73,3 @@ describe("only-headers variant", () => {
     );
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a consumer script also activates a title link when a finger
-   * touches it, then the tap check runs.
-   * Expected: the check rejects the second activation of each tapped title.
-   */
-  test("[CL-T01] A title link that also activates on touch fails the tap check", async () => {
-    await withDevicePage("default", async (page) => {
-      await page.evaluate(() => {
-        document.addEventListener(
-          "touchstart",
-          (event) => {
-            const link = event.target.closest(".usa-collection__heading a");
-            if (link)
-              window.collectionClicks.push(
-                [
-                  ...document.querySelectorAll(".usa-collection__heading a"),
-                ].indexOf(link),
-              );
-          },
-          { capture: true, passive: true },
-        );
-      });
-      await expect(expectEachTapActivatesOnce(page, "default")).rejects.toThrow(
-        "Each tap must activate its title link once",
-      );
-    });
-  });
-});

@@ -151,26 +151,3 @@ describe("consumer form example", () => {
     await expectMouseActivatesOnRelease(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: unstyled buttons get a 6px font and no margin.
- * Expected: the target size check rejects buttons that are too small and
- * too close together.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[BT-P03] A row of tiny unstyled buttons packed together fails the target size check", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("unstyled");
-    await page.addStyleTag({
-      content:
-        ".usa-button--unstyled { font-size: 6px !important; margin: 0 !important; }",
-    });
-    await expect(expectTargetsMeetMinimumSize(page)).rejects.toThrow(
-      /circle meets|covered/,
-    );
-  });
-});

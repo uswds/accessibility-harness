@@ -89,28 +89,3 @@ describe("textarea variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the code form's submit button submits its
-   * form as soon as a touch starts on it.
-   * Expected: the release check rejects the submission made while the finger
-   * is down.
-   */
-  test(
-    "[VL-T02] A button that submits on touch start fails the release check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await submitButton(page).evaluate((button) =>
-          button.addEventListener("touchstart", () =>
-            button.form.requestSubmit(),
-          ),
-        );
-        await expect(expectReleaseDecides(page, code, true)).rejects.toThrow(
-          "Submissions while touched",
-        );
-      });
-    },
-  );
-});

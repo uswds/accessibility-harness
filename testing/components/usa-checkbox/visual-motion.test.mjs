@@ -176,50 +176,6 @@ describe("default variant", () => {
     await openCheckbox("default");
     await expectStillAfterKeyboardChange(page);
   });
-
-  /**
-   * Scenario: inject a transition on the indicator and a looping animation on
-   * the label.
-   * Expected: the motion check reports both declarations.
-   */
-  test(
-    "[CB-V19] A page with injected transitions and animations fails the motion check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      await page.addStyleTag({
-        content:
-          "@keyframes pulse{to{opacity:.5}}.usa-checkbox__label::before{transition:box-shadow .3s}.usa-checkbox__label{animation:pulse 1s infinite}",
-      });
-      const { found } = await motionDeclarations(page);
-      expect(found.some((item) => item.includes("::before transition"))).toBe(
-        true,
-      );
-      expect(found.some((item) => item.includes("animation-name: pulse"))).toBe(
-        true,
-      );
-    },
-  );
-
-  /**
-   * Scenario: inject a continuous background fade on every label.
-   * Expected: the screenshot stability check reports a differing sample.
-   */
-  test(
-    "[CB-V19-paint] An injected fading label fails the screenshot stability check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      // A continuous fade whose period no sampling interval can match. A
-      // periodic blink can line up with the screenshot cadence and look still.
-      await page.addStyleTag({
-        content:
-          "@keyframes fade{from{background:white}to{background:black}}.usa-checkbox__label{animation:fade 1.1s linear infinite}",
-      });
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      await expect(expectStillFor(page, 5)).rejects.toThrow(/differs/);
-    },
-  );
 });
 
 describe("tile variant", () => {

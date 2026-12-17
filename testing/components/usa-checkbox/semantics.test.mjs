@@ -237,34 +237,6 @@ describe("default variant", () => {
     await openCheckbox("default");
     await expectInitialStatesExposed(page);
   });
-
-  /**
-   * Scenario: render the default fieldset a second time without consumer IDs.
-   * Expected: every ID repeats, the reference check reports each broken
-   * target, and the second group's labels operate the first group's inputs.
-   */
-  test(
-    "[CB-S08] An example rendered twice fails the unique ID and label check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("default");
-      await page
-        .locator("fieldset")
-        .evaluate((fieldset) => fieldset.after(fieldset.cloneNode(true)));
-      const result = await groupReferences(page);
-      expect(result.groups).toBe(2);
-      expect(result.duplicates).toEqual([
-        "check-historical-truth",
-        "check-historical-douglass",
-        "check-historical-washington",
-        "check-historical-carver",
-      ]);
-      expect(result.problems.length).toBeGreaterThanOrEqual(4);
-      await expect(expectLabelsActivateTheirOwnGroup(page)).rejects.toThrow(
-        /Group 2 label misrouted/,
-      );
-    },
-  );
 });
 
 describe("tile variant", () => {

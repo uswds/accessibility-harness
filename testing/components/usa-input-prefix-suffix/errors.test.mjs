@@ -173,28 +173,4 @@ describe("consumer checkout example", () => {
     await openInputPrefixSuffix("checkout");
     await expectReviewBeforePay(page);
   });
-
-  /**
-   * Scenario: the checkout also sends the card number whenever the form is
-   * submitted, before the review step.
-   * Expected: the review check rejects the checkout, because a payment is
-   * recorded before Pay now.
-   */
-  test(
-    "[PS-E03] A checkout that pays on submit fails the review check",
-    { tags: ["control"] },
-    async ({ page, openInputPrefixSuffix }) => {
-      await openInputPrefixSuffix("checkout");
-      await page.locator("#checkout-form").evaluate((form) =>
-        form.addEventListener("submit", () => {
-          const field = form.querySelector("input");
-          if (/^[0-9]{15,16}$/.test(field.value))
-            window.payments.push(field.value);
-        }),
-      );
-      await expect(expectReviewBeforePay(page)).rejects.toThrow(
-        "Payments before Pay now",
-      );
-    },
-  );
 });

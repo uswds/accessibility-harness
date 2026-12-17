@@ -1,17 +1,14 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-header/browser.mjs";
+import { test } from "#components/usa-header/browser.mjs";
 import {
-  expectInsideViewport,
   expectLabelsOnScreen,
   narrowViewport,
   textSpacingCss,
 } from "#support/layout.mjs";
-import { layouts, mobileViewport } from "#components/usa-header/header.mjs";
-import { openMobileNavWithKeyboard } from "#components/usa-header/assertions.mjs";
+import { mobileViewport } from "#components/usa-header/header.mjs";
 import {
   expectDesktopLabelsFit,
   expectPanelLabelsFit,
-  primaryItems,
 } from "#components/usa-header/fit.mjs";
 
 /**
@@ -57,74 +54,6 @@ describe("default variant", () => {
     await openHeader("default");
     await expectReflowAt320(page, "default");
   });
-
-  /**
-   * Scenario: submenu links are clipped to 60px with hidden overflow, then
-   * the text spacing check runs.
-   * Expected: the check rejects the clipped link.
-   */
-  test(
-    "[HD-R01] A clipped submenu link fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openHeader }) => {
-      await openHeader("default");
-      await page.addStyleTag({
-        content:
-          ".usa-nav__submenu a { white-space: nowrap !important; overflow: hidden !important; width: 60px !important; display: block !important; }",
-      });
-      await expect(expectTextSpacingFits(page, "default")).rejects.toThrow(
-        /clipped|extends outside/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, primary links in the panel are clipped to 40px with
-   * hidden overflow, then the reflow check runs.
-   * Expected: the check rejects the clipped link.
-   */
-  test(
-    "[HD-R02] A clipped panel link fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openHeader }) => {
-      await page.setViewportSize(narrowViewport);
-      await openHeader("default");
-      await page.addStyleTag({
-        content:
-          ".usa-nav__primary > li > a { white-space: nowrap !important; overflow: hidden !important; width: 40px !important; }",
-      });
-      await expect(expectReflowAt320(page, "default")).rejects.toThrow(
-        /clipped|extends outside/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px, the last primary link in the open panel is shifted
-   * 400px to the right, then the viewport check runs on the primary items.
-   * Expected: the check rejects the link and reports where it ends.
-   */
-  test(
-    "[HD-R02] A panel link past the viewport's right edge fails the viewport check",
-    { tags: ["control"] },
-    async ({ page, openHeader }) => {
-      await page.setViewportSize(narrowViewport);
-      await openHeader("default");
-      await page.addStyleTag({
-        content:
-          ".usa-nav__primary > li:last-child > a { position: relative; left: 400px; }",
-      });
-      await openMobileNavWithKeyboard(page);
-      await expect(
-        expectInsideViewport(page, {
-          selector: primaryItems,
-          count: layouts.default.primary.length,
-        }),
-      ).rejects.toThrow(
-        /"<Simple link>" ends outside the viewport: it spans \d+ to \d+px of 320px/,
-      );
-    },
-  );
 });
 
 describe("megamenu variant", () => {

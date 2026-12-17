@@ -201,35 +201,6 @@ async function expectClickKeepsFocusOrder(page) {
   ).toBe(true);
 }
 
-// A test-only defect: the page scrolls to its end the first time the third
-// link gains focus.
-const scrollOnFocus = (page) =>
-  navLinks(page)
-    .nth(2)
-    .evaluate((link) =>
-      link.addEventListener(
-        "focus",
-        () =>
-          window.scrollTo({
-            top: document.body.scrollHeight,
-            behavior: "instant",
-          }),
-        { once: true },
-      ),
-    );
-
-// A test-only defect: Enter on the title scrolls smoothly to the fourth
-// section.
-const smoothScrollOnTitleEnter = (page) =>
-  titleHeading(page).evaluate((title) =>
-    title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter") return;
-      document
-        .querySelectorAll(".usa-anchor")[3]
-        .scrollIntoView({ behavior: "smooth" });
-    }),
-  );
-
 describe("default variant", () => {
   test("[IP-K01] Tab reaches every link in order and leaves the navigation both ways", async ({
     page,
@@ -247,24 +218,6 @@ describe("default variant", () => {
     await openInPageNavigation();
     await expectFocusChangesNothing(page);
   });
-
-  /**
-   * Scenario: the third link scrolls the page the first time it gains focus.
-   * Expected: the change-on-focus check rejects the scroll position once
-   * focus reaches the third link.
-   */
-  test(
-    "[IP-K02] A link that scrolls on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openInPageNavigation }) => {
-      await observeWindowRequests(page);
-      await openInPageNavigation();
-      await scrollOnFocus(page);
-      await expect(expectFocusChangesNothing(page)).rejects.toThrow(
-        /Scroll position with focus on a Nullam sit amet enim/,
-      );
-    },
-  );
 
   test("[IP-K03] Enter on a link moves focus to its section", async ({
     page,
@@ -290,25 +243,6 @@ describe("default variant", () => {
     await openInPageNavigation();
     await expectTitleTakesNoAction(page);
   });
-
-  /**
-   * Scenario: Enter on the title starts a smooth scroll to the fourth
-   * section, which has not moved the page yet when the key press returns.
-   * Expected: the no-action check waits for the scroll and rejects the
-   * scroll position after Enter.
-   */
-  test(
-    "[IP-K05] A title that scrolls smoothly on Enter fails the no-action check",
-    { tags: ["control"] },
-    async ({ page, openInPageNavigation }) => {
-      await observeWindowRequests(page);
-      await openInPageNavigation();
-      await smoothScrollOnTitleEnter(page);
-      await expect(expectTitleTakesNoAction(page)).rejects.toThrow(
-        /Scroll position after Enter on the title/,
-      );
-    },
-  );
 
   test("[IP-K06] The section heading leaves the Tab order once focus moves on", async ({
     page,

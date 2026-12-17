@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-typography/browser.mjs";
+import { test } from "#components/usa-typography/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 
 describe("default variant", () => {
@@ -10,26 +10,6 @@ describe("default variant", () => {
     await openTypography("default");
     await expectNoAxeViolations(page);
   });
-
-  /**
-   * Scenario: the section heading's paragraph is painted rgb(170, 170, 170)
-   * on the white example.
-   * Expected: axe reports the color-contrast rule.
-   */
-  test(
-    "[TY-A01] A pale paragraph fails the axe check",
-    { tags: ["control"] },
-    async ({ page, openTypography }) => {
-      await openTypography("default");
-      await page.addStyleTag({
-        content:
-          ".example-spacing > h3 + p { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectNoAxeViolations(page)).rejects.toThrow(
-        /id: 'color-contrast'/,
-      );
-    },
-  );
 });
 
 describe("headings variant", () => {

@@ -6,7 +6,6 @@ import {
   code,
   comment,
   expectSubmissions,
-  fieldLocator,
   itemsFor,
   openPaused,
   statusPause,
@@ -197,82 +196,4 @@ describe("consumer review example", () => {
     await openValidation("review");
     await expectReviewBeforeSend(page);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: an input listener that runs after USWDS checks every
-   * requirement item, met or not.
-   * Expected: the identification check rejects the unmet number requirement
-   * shown as met.
-   */
-  test(
-    "[VL-E01] A list that checks every item fails the identification check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openPaused(page, openValidation, code);
-      await page.evaluate(() =>
-        window.addEventListener("input", () =>
-          document
-            .querySelectorAll("#validate-code li")
-            .forEach((item) =>
-              item.classList.add("usa-checklist__item--checked"),
-            ),
-        ),
-      );
-      await expect(
-        expectUnmetIdentified(page, code, partlyMetCode),
-      ).rejects.toThrow('State after typing "A"');
-    },
-  );
-
-  /**
-   * Scenario: a capture listener stops every input event on the code field
-   * before USWDS sees it.
-   * Expected: the correction check rejects the list that never marks a met
-   * requirement.
-   */
-  test(
-    "[VL-E02] A list that ignores typing fails the correction check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openPaused(page, openValidation, code);
-      await fieldLocator(page, code).evaluate((field) =>
-        window.addEventListener(
-          "input",
-          (event) => {
-            if (event.target === field) event.stopImmediatePropagation();
-          },
-          true,
-        ),
-      );
-      await expect(expectFixAndUndo(page, code)).rejects.toThrow(
-        "Items once every requirement is met",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a capture submit listener records the code form as sent the
-   * moment Submit code is pressed, before the review.
-   * Expected: the review check rejects the code sent before Send code.
-   */
-  test(
-    "[VL-E03] A form that sends on Submit code fails the review check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("review");
-      await page.evaluate(() =>
-        document.addEventListener(
-          "submit",
-          (event) =>
-            window.submissions.push([...new FormData(event.target).entries()]),
-          true,
-        ),
-      );
-      await expect(expectReviewBeforeSend(page)).rejects.toThrow(
-        "Submissions before Send code",
-      );
-    },
-  );
 });

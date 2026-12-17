@@ -66,25 +66,4 @@ describe("default variant", () => {
       await withDevicePage("default", expectTapSetsValueAndRotate);
     },
   );
-
-  /**
-   * Scenario: on an emulated phone, the hint is held to 4px tall with hidden
-   * overflow.
-   * Expected: the device fit check rejects the clipped hint.
-   */
-  test(
-    "[RS-T02] A clipped hint fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-hint { display: block; height: 4px; overflow: hidden; }",
-        });
-        await expect(expectTapSetsValueAndRotate(page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });

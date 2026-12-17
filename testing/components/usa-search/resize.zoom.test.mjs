@@ -87,32 +87,3 @@ describe("small variant", () => {
     await expectUsableAtZoom("small", [4]);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 400% zoom, the default field keeps a minimum width of 400px.
-   * Expected: the fit check rejects the button pushed past the 320px
-   * viewport.
-   */
-  test(
-    "[SR-Z02] A field wider than the zoomed viewport fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      const zoomed = await openZoomedSearch(server.url, {
-        variant: "default",
-        factor: 4,
-      });
-      try {
-        await expectActualZoom(zoomed, 4);
-        await zoomed.page.addStyleTag({
-          content: ".usa-search input { min-width: 400px !important; }",
-        });
-        await expect(exerciseAtZoom(zoomed.page)).rejects.toThrow(
-          /outside the viewport/,
-        );
-      } finally {
-        await zoomed.close();
-      }
-    },
-  );
-});

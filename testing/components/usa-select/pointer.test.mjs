@@ -47,25 +47,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the select is forced to 20px tall.
-   * Expected: the target size check rejects the select for holding no
-   * uncovered 24 by 24 square.
-   */
-  test(
-    "[SL-P01] A select shorter than 24px fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect();
-      await page.addStyleTag({
-        content: "#options { height: 20px !important; }",
-      });
-      await expect(expectSelectTargetMeetsMinimumSize(page)).rejects.toThrow(
-        /select#options.* holds no uncovered 24x24 square/,
-      );
-    },
-  );
-
-  /**
    * A press opens the options popup in Chromium and does nothing yet in
    * Firefox and WebKit; the choice is made in the popup, which the page
    * cannot reach.
@@ -77,28 +58,6 @@ describe("default variant", () => {
     await openSelect();
     await expectPressReleasedElsewhereKeepsChoice(page);
   });
-
-  /**
-   * Scenario: a script chooses Option B and fires change on mousedown.
-   * Expected: the pointer cancellation check rejects the choice made while
-   * the button is down.
-   */
-  test(
-    "[SL-P03] A select that chooses on press fails the pointer cancellation check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect();
-      await selectLocator(page).evaluate((element) =>
-        element.addEventListener("mousedown", () => {
-          element.selectedIndex = 2;
-          element.dispatchEvent(new Event("change", { bubbles: true }));
-        }),
-      );
-      await expect(
-        expectPressReleasedElsewhereKeepsChoice(page),
-      ).rejects.toThrow(/to deeply equal/);
-    },
-  );
 });
 
 describe("multiple variant", () => {

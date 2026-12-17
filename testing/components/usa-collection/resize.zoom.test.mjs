@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-collection/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -78,45 +78,5 @@ describe("only-headers variant", () => {
 
   test("[CL-Z02] Titles and sources fit and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("only-headers", [4]);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the long titles on one line at 400% zoom.
-   * Expected: the check rejects title text outside the viewport.
-   */
-  test("[CL-Z02] A title that cannot wrap at 400% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("default", [4], async (page) => {
-        await lengthenTitles(page);
-        await page.addStyleTag({
-          content:
-            ".usa-collection__heading a { white-space: nowrap !important; }",
-        });
-      }),
-    ).rejects.toThrow("outside the viewport");
-  });
-
-  /**
-   * Scenario: fix each description at 24px, less than one line, with hidden
-   * overflow, then zoom to 200%.
-   * Expected: the check rejects text the descriptions clip.
-   */
-  test("[CL-Z01] A description of fixed height fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("default", [2], async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-collection__description { height: 24px !important; overflow: hidden !important; }",
-        });
-      }),
-    ).rejects.toThrow("Text is clipped by P");
   });
 });

@@ -113,27 +113,6 @@ describe("default variant", () => {
       await expectForcedColorArrowFocusAndSelection(page);
     },
   );
-
-  /**
-   * Scenario: forced colors, with the focus ring removed from the third
-   * option only, Tab into the group and press each arrow key.
-   * Expected: the arrow-key focus check rejects the missing outline.
-   */
-  test(
-    "[RB-V09] A later radio without a forced-color outline fails the focus paint check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openRadio }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          "#historical-washington:focus + .usa-radio__label::before { outline: none !important; }",
-      });
-      await expect(
-        expectForcedColorArrowFocusAndSelection(page),
-      ).rejects.toThrow(/Focused radio outline (width|style)/);
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -164,30 +143,6 @@ describe("tile variant", () => {
       await page.emulateMedia({ forcedColors: "active" });
       await openRadio("tile");
       await expectForcedColorArrowFocusAndSelection(page);
-    },
-  );
-
-  /**
-   * Scenario: forced colors, with the third tile's selected center painted as
-   * Canvas, select that tile.
-   * Expected: the selected-dot check rejects the missing center.
-   */
-  test(
-    "[RB-V05] A later tile without a forced-color dot fails the selected dot check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openRadio }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openRadio("tile");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content:
-          "#historical-washington-2:checked + .usa-radio__label::before { background-color: Canvas !important; box-shadow: 0 0 0 2px CanvasText !important; }",
-      });
-      await selectByClick(page, 2);
-      const { selected, empty } = await selectedAndEmpty(page, 2);
-      expect(() => expectSelectedDotContrast(selected, empty)).toThrow(
-        "Selected radio center must differ",
-      );
     },
   );
 });

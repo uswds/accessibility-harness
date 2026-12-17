@@ -75,31 +75,3 @@ describe("default variant", () => {
     await withDevicePage("default", (page) => expectReleaseDecides(page, true));
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the "find shelter" link activates as soon
-   * as a touch starts on it.
-   * Expected: the release check rejects the activation made while the finger
-   * is down.
-   */
-  test(
-    "[SB-T02] A link that activates on touch start fails the release check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page
-          .locator(links)
-          .first()
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () =>
-              window.summaryBoxClicks.push(0),
-            ),
-          );
-        await expect(expectReleaseDecides(page, true)).rejects.toThrow(
-          /Activations while touched/,
-        );
-      });
-    },
-  );
-});

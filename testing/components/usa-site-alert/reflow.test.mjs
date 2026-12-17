@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-site-alert/browser.mjs";
+import { test } from "#components/usa-site-alert/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectMessageFits,
@@ -155,69 +155,5 @@ describe("emergency-slim variant", () => {
   }) => {
     await openSiteAlert("emergency-slim");
     await expectTextSpacingKeepsMessageReadable(page, "emergency-slim");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the message list items on one line, then run the reflow
-   * check.
-   * Expected: the check rejects text outside the viewport.
-   */
-  test("[SA-R01] A message that cannot wrap fails the reflow check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await page.addStyleTag({
-      content: ".usa-site-alert li { white-space: nowrap !important; }",
-    });
-    await expect(
-      expectLongMessageReflows(page, "emergency-list"),
-    ).rejects.toThrow("outside the viewport");
-  });
-
-  /**
-   * Scenario: remove the margin that keeps the message beside the icon, then
-   * run the reflow check.
-   * Expected: the check rejects the text under the icon.
-   */
-  test("[SA-R01] A message drawn under the icon fails the reflow check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-slim");
-    await page.addStyleTag({
-      content:
-        ".usa-site-alert .usa-alert__body > * { margin-left: 0 !important; }",
-    });
-    await expect(
-      expectLongMessageReflows(page, "emergency-slim"),
-    ).rejects.toThrow('Site alert 1 status icon overlaps "');
-  });
-
-  /**
-   * Scenario: fix the paragraph at its unspaced height with hidden overflow,
-   * then run the text spacing check.
-   * Expected: the check rejects text the paragraph clips.
-   */
-  test("[SA-R02] A paragraph of fixed height fails the text spacing check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency");
-    await page.addStyleTag({
-      content:
-        ".usa-site-alert .usa-alert__text { height: 25px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsMessageReadable(page, "emergency"),
-    ).rejects.toThrow("Text is clipped by P");
   });
 });

@@ -3,13 +3,10 @@ import { test, expect } from "#components/usa-alert/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
 } from "#support/context.mjs";
 import {
-  alertLinks,
   alerts,
   clicks,
-  exampleLinks,
   focusedLinkIndex,
   storyLink,
   walkLinks,
@@ -230,88 +227,5 @@ describe("test variant", () => {
     await observeWindowRequests(page);
     await openAlert("test");
     await expectFocusKeepsContext(page, "test");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: on the Test page, take the alert's link out of the Tab order,
-   * then run the Tab order check.
-   * Expected: the check rejects the second press, which skips that link.
-   */
-  test("[AL-K01] An alert link out of the Tab order fails the Tab order check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await page
-      .locator(alertLinks)
-      .evaluate((link) => link.setAttribute("tabindex", "-1"));
-    await expect(expectTabOrder(page, "test")).rejects.toThrow(
-      `Tab 2 must reach link 2, "${storyLink}"`,
-    );
-  });
-
-  /**
-   * Scenario: on the Test page, make the alert's link swallow Shift+Tab, then
-   * run the reverse order check.
-   * Expected: the check rejects the press that stays on that link.
-   */
-  test("[AL-K02] An alert link that swallows Shift+Tab fails the reverse order check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("test");
-    await page.locator(alertLinks).evaluate((link) =>
-      link.addEventListener("keydown", (event) => {
-        if (event.key === "Tab" && event.shiftKey) event.preventDefault();
-      }),
-    );
-    await expect(expectReverseTabOrder(page, "test")).rejects.toThrow(
-      'Shift+Tab 2 must reach link 1, "#3569"',
-    );
-  });
-
-  /**
-   * Scenario: make the error alert's link cancel Enter, then run the Enter
-   * activation check.
-   * Expected: the check rejects the link, which Enter no longer activates.
-   */
-  test("[AL-K03] An alert link that cancels Enter fails the Enter activation check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await page.locator(alertLinks).evaluate((link) =>
-      link.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") event.preventDefault();
-      }),
-    );
-    await expect(expectEnterActivates(page, "error")).rejects.toThrow(
-      "Enter must activate the alert's link once",
-    );
-  });
-
-  /**
-   * Scenario: a script opens and immediately closes a window when the error
-   * alert's link receives focus, then run the context check.
-   * Expected: the check rejects the window request.
-   */
-  test("[AL-K04] A transient window opened on focus fails the context check", async ({
-    page,
-    openAlert,
-  }) => {
-    await observeWindowRequests(page);
-    await openAlert("error");
-    await openTransientWindowOn(page.locator(exampleLinks).last(), "focus");
-    await expect(expectFocusKeepsContext(page, "error")).rejects.toThrow(
-      /expected 1 to be \+0/,
-    );
   });
 });

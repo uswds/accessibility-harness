@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-icon-list/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { zoomedCapture } from "#support/pixels.mjs";
@@ -127,69 +127,4 @@ describe("simple variant", () => {
   test("[IL-Z02] Items wrap with every icon visible beside its text at 400% zoom", async () => {
     await atEachZoom("simple", [4], itemsReflowWithIcons(4));
   });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- */
-describe("negative controls", () => {
-  /**
-   * Scenario: the default story's icons are sized at 2vw, which shrinks as
-   * zoom narrows the viewport, so they do not grow with the text.
-   * Expected: the size check rejects the first icon at 125% zoom.
-   */
-  test(
-    "[IL-Z01] An icon sized to the viewport width fails the size check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom("default", resizeFactors, itemsGrowAndFit(3), {
-          css: ".usa-icon-list__icon .usa-icon { width: 2vw !important; height: 2vw !important; }",
-        }),
-      ).rejects.toThrow(/^125%: Item 1 icon size drawn at 125%/);
-    },
-  );
-
-  /**
-   * Scenario: at 400% zoom, keep the rich story's item text on one line.
-   * Expected: the fit check rejects item text outside the viewport.
-   */
-  test(
-    "[IL-Z02] Item text that cannot wrap at 400% zoom fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom("rich", [4], itemsReflowWithIcons(3), {
-          css: ".usa-icon-list__content { white-space: nowrap !important; }",
-        }),
-      ).rejects.toThrow(/^400%: .*outside the viewport/);
-    },
-  );
-
-  /**
-   * Scenario: at 400% zoom, every icon in the default story points at a
-   * symbol the sprite does not have, so nothing is drawn.
-   * Expected: the icon paint check rejects the first icon with no ink.
-   */
-  test(
-    "[IL-Z02] An icon missing from the sprite at 400% zoom fails the icon paint check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom("default", [4], async (page) => {
-          await page
-            .locator(".usa-icon-list__icon use")
-            .evaluateAll((uses) =>
-              uses.forEach((use) =>
-                use.setAttribute("href", "./img/sprite.svg#missing"),
-              ),
-            );
-          await itemsReflowWithIcons(3)(page);
-        }),
-      ).rejects.toThrow(
-        /^400%: Icon 1 \(Wash your hands.*\) must paint visible pixels/,
-      );
-    },
-  );
 });

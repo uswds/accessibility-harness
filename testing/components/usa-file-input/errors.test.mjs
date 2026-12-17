@@ -157,27 +157,6 @@ describe("specific variant", () => {
     await expectDropRejected(page, specific, [photo]);
     await expectAcceptedTypesKept(page, specific);
   });
-
-  /**
-   * Scenario: the hint is hidden once the drop target is in its invalid
-   * state, then a file of the wrong type is dropped.
-   * Expected: the accepted types check rejects the missing hint.
-   */
-  test(
-    "[FI-E05] A hint hidden on rejection fails the accepted types check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("specific");
-      await page.addStyleTag({
-        content:
-          ".usa-form-group:has(.has-invalid-file) .usa-hint { display: none !important; }",
-      });
-      await expectDropRejected(page, specific, [photo]);
-      await expect(expectAcceptedTypesKept(page, specific)).rejects.toThrow(
-        "The accepted types must stay visible after a rejection",
-      );
-    },
-  );
 });
 
 describe("wildcard variant", () => {
@@ -247,25 +226,4 @@ describe("consumer review example", () => {
     await openFileInput("review");
     await expectReviewBeforeSubmit(page);
   });
-
-  /**
-   * Scenario: the upload form submits itself as soon as files are chosen, so
-   * the review step opens without the Review files button.
-   * Expected: the review check rejects the form, and the review step is
-   * showing.
-   */
-  test(
-    "[FI-E04] A form that reviews on choosing fails the review check",
-    { tags: ["control"] },
-    async ({ page, openFileInput }) => {
-      await openFileInput("review");
-      await fieldLocator(page, multiple).evaluate((element) =>
-        element.addEventListener("change", () => element.form.requestSubmit()),
-      );
-      await expect(expectReviewBeforeSubmit(page)).rejects.toThrow(
-        /The review step must wait for the Review files button/,
-      );
-      expect(await page.locator("#upload-review").isVisible()).toBe(true);
-    },
-  );
 });

@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-summary-box/browser.mjs";
+import { test } from "#components/usa-summary-box/browser.mjs";
 import { expectClearOfStickyHeader, stickyViewport } from "#support/layout.mjs";
 import { walkLinks } from "#components/usa-summary-box/summary-box.mjs";
 
@@ -24,27 +24,5 @@ describe("consumer sticky header example", () => {
     await page.setViewportSize(stickyViewport);
     await openSummaryBox("default", { layout: "sticky" });
     await expectEachFocusedLinkBelowStickyHeader(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the sticky header grows to the full viewport height.
- * Expected: the sticky header check rejects the first focused link.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[SB-V07] A header that fills the viewport fails the sticky header check", async ({
-    page,
-    openSummaryBox,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openSummaryBox("default", { layout: "sticky" });
-    await page.addStyleTag({
-      content: "#sticky-heading { min-height: 100vh !important; }",
-    });
-    await expect(expectEachFocusedLinkBelowStickyHeader(page)).rejects.toThrow(
-      /find shelter must be visible and not covered by the sticky header/,
-    );
   });
 });

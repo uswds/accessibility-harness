@@ -94,31 +94,3 @@ describe("multiple-logos-spanish variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the logo activates as soon as a touch
-   * starts on it.
-   * Expected: the release check rejects the activation made while the
-   * finger is down.
-   */
-  test(
-    "[ID-T02] A link that activates on touch start fails the release check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page
-          .locator(links)
-          .first()
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () => link.click(), {
-              passive: true,
-            }),
-          );
-        await expect(
-          expectReleaseDecides(page, "default", 0, true),
-        ).rejects.toThrow("Activations while touched");
-      });
-    },
-  );
-});

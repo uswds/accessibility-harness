@@ -98,13 +98,6 @@ async function expectFocusChangesNothing(page, variant) {
   );
 }
 
-/** Test-only fixture defect: the trigger clicks itself when it gains focus. */
-async function clickOnFocus(page, index) {
-  await triggerAt(page, index).evaluate((trigger) =>
-    trigger.addEventListener("focus", () => trigger.click(), { once: true }),
-  );
-}
-
 describe("default variant", () => {
   test("[TT-K01] Tab and Shift+Tab visit every trigger in order and leave the demo", async ({
     page,
@@ -139,25 +132,6 @@ describe("default variant", () => {
     await openTooltip("default");
     await expectFocusChangesNothing(page, "default");
   });
-
-  /**
-   * Scenario: the second trigger clicks itself the first time it gains
-   * focus.
-   * Expected: the change-on-focus check rejects the click once focus reaches
-   * the second trigger.
-   */
-  test(
-    "[TT-K04] A trigger that clicks on focus fails the change-on-focus check",
-    { tags: ["control"] },
-    async ({ page, openTooltip }) => {
-      await observeWindowRequests(page);
-      await openTooltip("default");
-      await clickOnFocus(page, 1);
-      await expect(expectFocusChangesNothing(page, "default")).rejects.toThrow(
-        /Clicks with focus on Show on right/,
-      );
-    },
-  );
 });
 
 describe("utility variant", () => {

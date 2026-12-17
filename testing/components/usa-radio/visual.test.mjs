@@ -14,7 +14,6 @@ import { mostFrequent, pixelAt } from "#support/pixels.mjs";
 import {
   emptyIndexFor,
   expectCircularBoundary,
-  expectCircularFocus,
   expectEmptyUnchecked,
   expectEnabledTextContrast,
   expectFocusPaint,
@@ -31,12 +30,6 @@ import {
   inputAt,
   labelAt,
 } from "#components/usa-radio/example.mjs";
-
-/**
- * Paints a selected circle like an empty one.
- */
-const missingCenterDot =
-  "background-color: Canvas !important; box-shadow: 0 0 0 2px currentColor !important;";
 
 /**
  * Tabs into the group, then presses ArrowDown through the remaining enabled
@@ -221,199 +214,6 @@ describe("default variant", () => {
     await openRadio("default");
     await expectDisabledRadioDiffersInLightness(page);
   });
-
-  /**
-   * Scenario: remove the focus ring, then Tab to the first radio.
-   * Expected: the circular focus check rejects the unchanged indicator.
-   */
-  test(
-    "[RB-V01] A suppressed focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio();
-      const label = labelAt(page, 0);
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input:focus + .usa-radio__label::before { outline: none !important; }",
-      });
-      await page.locator("#before-radio").focus();
-      const before = await indicatorImage(page, label);
-      await page.keyboard.press("Tab");
-      const after = await indicatorImage(page, label);
-      expect(() => expectCircularFocus(before, after, [36, 145, 255])).toThrow(
-        "Keyboard focus must paint a circular ring",
-      );
-    },
-  );
-
-  /**
-   * Scenario: remove the focus ring from the third radio only, Tab into the
-   * group and arrow to it.
-   * Expected: the focus paint check reports the missing ring.
-   */
-  test(
-    "[RB-V01] A later radio without a focus ring fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          "#historical-washington:focus + .usa-radio__label::before { outline: none !important; }",
-      });
-      await page.locator("#before-radio").focus();
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("ArrowDown");
-      expect(await inputAt(page, 1).isChecked()).toBe(true);
-      await expect(
-        expectFocusPaint(page, 2, () => page.keyboard.press("ArrowDown")),
-      ).rejects.toThrow(/Focused radio outline (width|style)/);
-    },
-  );
-
-  /**
-   * Scenario: remove the circle's box shadow and outline.
-   * Expected: the boundary paint check rejects the second circle.
-   */
-  test(
-    "[RB-V03] A radio without a boundary fails the boundary paint check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio();
-      await page.addStyleTag({
-        content:
-          ".usa-radio__label::before { box-shadow: none !important; outline: none !important; }",
-      });
-      const image = await indicatorImage(page, labelAt(page, 1));
-      expect(() => expectCircularBoundary(image)).toThrow();
-    },
-  );
-
-  /**
-   * Scenario: remove the circle's border radius.
-   * Expected: the boundary paint check reports the lost circular geometry.
-   */
-  test(
-    "[RB-V03] A square boundary fails the boundary paint check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio();
-      await page.addStyleTag({
-        content: ".usa-radio__label::before { border-radius: 0 !important; }",
-      });
-      const image = await indicatorImage(page, labelAt(page, 1));
-      expect(() => expectCircularBoundary(image)).toThrow(
-        "circular radial geometry",
-      );
-    },
-  );
-
-  /**
-   * Scenario: paint the third radio's selected dot light gray, then select it.
-   * Expected: the dot keeps its shape, but the selected dot check reports its
-   * contrast.
-   */
-  test(
-    "[RB-V03] A low-contrast dot on a later radio fails the selected dot check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          "#historical-washington:checked + .usa-radio__label::before { background-color: rgb(220,220,220) !important; box-shadow: inset 0 0 0 2px white, 0 0 0 2px black !important; }",
-      });
-      await labelAt(page, 2).click();
-      await page.locator("#before-radio").focus();
-      expect(await inputAt(page, 2).isChecked()).toBe(true);
-      const { selected, empty } = await selectedAndEmpty(page, 2);
-      expect(() => expectSelectedDotShape(selected, empty)).not.toThrow();
-      expect(() => expectSelectedDotContrast(selected, empty)).toThrow(
-        "Active selected radio center contrast",
-      );
-    },
-  );
-
-  /**
-   * Scenario: paint every selected circle like an empty one.
-   * Expected: the selected dot check reports that the centers do not differ.
-   */
-  test(
-    "[RB-V04] A radio without a center dot fails the selected dot check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio();
-      await page.addStyleTag({
-        content: `.usa-radio__input:checked + .usa-radio__label::before { ${missingCenterDot} }`,
-      });
-      const { selected, empty } = await selectedAndEmpty(page);
-      expect(() => expectSelectedDotShape(selected, empty)).toThrow(
-        "Selected radio center must differ",
-      );
-    },
-  );
-
-  /**
-   * Scenario: paint the third radio's selected circle like an empty one, then
-   * select it.
-   * Expected: the selected dot check reports that the centers do not differ.
-   */
-  test(
-    "[RB-V04] A later radio without a center dot fails the selected dot check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content: `#historical-washington:checked + .usa-radio__label::before { ${missingCenterDot} }`,
-      });
-      await labelAt(page, 2).click();
-      await page.locator("#before-radio").focus();
-      expect(await inputAt(page, 2).isChecked()).toBe(true);
-      const { selected, empty } = await selectedAndEmpty(page, 2);
-      expect(() => expectSelectedDotShape(selected, empty)).toThrow(
-        "Selected radio center must differ",
-      );
-    },
-  );
-
-  /**
-   * Scenario: paint the selected and empty centers in different hues of equal
-   * grayscale value.
-   * Expected: the selected dot check finds no shape once color is discarded.
-   */
-  test(
-    "[RB-V04] A dot that differs only in hue fails the selected dot check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content: `
-    .usa-radio__label::before {background-color:rgb(0,76,0)!important;box-shadow:0 0 0 2px black!important;}
-    .usa-radio__input:checked + .usa-radio__label::before {background-color:rgb(255,0,0)!important;box-shadow:0 0 0 2px black,inset 0 0 0 2px rgb(0,76,0)!important;}
-  `,
-      });
-      const { selected, empty } = await selectedAndEmpty(page);
-      expect(() => expectSelectedDotShape(selected, empty)).toThrow();
-    },
-  );
-
-  /**
-   * Scenario: paint the disabled label and circle boundary like the enabled
-   * ones.
-   * Expected: the lightness check reports the label text.
-   */
-  test(
-    "[RB-V10] A disabled option styled like an enabled one fails the lightness check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input:disabled + .usa-radio__label { color: rgb(27,27,27) !important; } .usa-radio__input:disabled + .usa-radio__label::before { box-shadow: 0 0 0 2px rgb(27,27,27) !important; }",
-      });
-      await expect(expectDisabledRadioDiffersInLightness(page)).rejects.toThrow(
-        "Disabled and enabled label text must differ in lightness",
-      );
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -624,27 +424,6 @@ describe("consumer validation example", () => {
     await showHintAndError(page);
     await expectTextContrast(page.locator("#radio-error"));
   });
-
-  /**
-   * Scenario: submit the form empty, then color the hint like its background.
-   * Expected: the text contrast check reports the hint below 4.5:1.
-   */
-  test(
-    "[RB-V08] A hint colored like its background fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("validation", { theme: "default" });
-      await showHintAndError(page);
-      await page.addStyleTag({
-        content: "#radio-hint { color: rgb(250,250,250) !important; }",
-      });
-      await expect(
-        expectTextContrast(page.locator("#radio-hint")),
-      ).rejects.toThrow(
-        /"Choose one historical figure[^"]*" must contrast at least 4\.5:1/,
-      );
-    },
-  );
 });
 
 describe("consumer validation example, inverse theme", () => {

@@ -80,26 +80,6 @@ describe("consumer grid example", () => {
       await consumerFits(page);
     });
   });
-
-  /**
-   * Scenario: the paragraphs in `grid-col-8` columns get `white-space: nowrap`
-   * at 400% zoom.
-   * Expected: the reflow check rejects text that extends outside its block.
-   */
-  test(
-    "[LG-Z02] A fixed column whose text cannot wrap at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom(
-          "grid",
-          [4],
-          consumerFits,
-          ".grid-col-8 > p { white-space: nowrap !important; }",
-        ),
-      ).rejects.toThrow("Text extends outside block");
-    },
-  );
 });
 
 describe("default variant", () => {

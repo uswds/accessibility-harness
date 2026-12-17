@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-date-range-picker/browser.mjs";
+import { test } from "#components/usa-date-range-picker/browser.mjs";
 import { expectReadingOrder } from "#support/reading-order.mjs";
 import { expectFocusMatches } from "#support/focus.mjs";
 import { openView } from "#components/usa-date-picker/calendar.mjs";
@@ -112,29 +112,6 @@ describe("default variant", () => {
       await expectFocusMatches(page, end.focusedDate);
     }
   });
-
-  /**
-   * Scenario: open the June 2026 end calendar after choosing a start date and
-   * set dir="rtl" on its date table, so weekdays and dates are shown right to
-   * left while the DOM still reads them left to right.
-   * Expected: the reading order check rejects the calendar.
-   */
-  test(
-    "[DR-O02] A date table shown right to left fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openDateRangePicker }) => {
-      await openDateRangePicker("default");
-      await openEndAfterStart(page);
-      await page
-        .locator(`${end.openCalendar} table`)
-        .evaluate((table) => table.setAttribute("dir", "rtl"));
-      await expect(
-        expectReadingOrder(page.locator(dateViewItems(end.openCalendar)), {
-          lines: dateViewLines,
-        }),
-      ).rejects.toThrow("Blocks must be shown in the order they are read");
-    },
-  );
 });
 
 describe("default-date variant", () => {

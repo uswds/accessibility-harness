@@ -73,28 +73,3 @@ describe("suffix variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the weight field types "1" into itself as
-   * soon as a touch starts on it.
-   * Expected: the touch cancellation check rejects the value typed before
-   * release.
-   */
-  test(
-    "[PS-T01] A field that types on touch start fails the touch cancellation check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("suffix", async (page) => {
-        await input(page, weight).evaluate((element) =>
-          element.addEventListener("touchstart", () => {
-            element.value = "1";
-          }),
-        );
-        await expect(
-          expectTouchPressAndSlideOffTypesNothing(page, weight),
-        ).rejects.toThrow("Field value after the touch slides off");
-      });
-    },
-  );
-});

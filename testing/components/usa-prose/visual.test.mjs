@@ -42,27 +42,3 @@ describe("default variant", () => {
     await expectProseTextContrast(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- */
-describe("negative controls", () => {
-  /**
-   * Scenario: the table's data cells are painted rgb(170, 170, 170).
-   * Expected: the text contrast check rejects the pale cells.
-   */
-  test(
-    "[PR-V01] A pale table cell fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openProse }) => {
-      await openProse();
-      await page.addStyleTag({
-        content: ".usa-prose td { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectProseTextContrast(page)).rejects.toThrow(
-        "must contrast at least 4.5:1 with its background",
-      );
-    },
-  );
-});

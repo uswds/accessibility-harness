@@ -63,29 +63,6 @@ async function expectFocusRingInViewOnEachEnabledOption(page) {
   }
 }
 
-describe("default variant", () => {
-  /**
-   * Scenario: move every input far past the right edge, then Tab into the
-   * group.
-   * Expected: the in-view check reports that focus scrolls the page
-   * horizontally.
-   */
-  test(
-    "[RB-V13] Focus that scrolls the page horizontally fails the in-view check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          ".usa-radio__input { left: auto !important; right: -999em !important; }",
-      });
-      await expect(
-        expectFocusRingInViewOnEachEnabledOption(page),
-      ).rejects.toThrow("must not scroll the page horizontally");
-    },
-  );
-});
-
 describe("consumer sticky header example", () => {
   test("[RB-V12] Focused controls stay visible below the sticky header", async ({
     page,

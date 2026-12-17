@@ -26,18 +26,17 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | --- | --- | --- |
 | `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-A01` axe reports no violations in each story. |
 | `copy.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-C01` each step heading in the default and custom-sizing stories names its step, as reviewed copy. |
-| `markup.unit.test.mjs` | `unit` | `PL-M01-template` raw Twig output has valid structure and unique IDs, with a duplicate attribute control. `PL-M01` the served page validates, with controls for a step outside its list, a heading placed directly in the list and an implicitly closed step. |
+| `markup.unit.test.mjs` | `unit` | `PL-M01-template` raw Twig output has valid structure and unique IDs. `PL-M01` the served page validates. |
 | `screen-reader.native.test.mjs` | `macos-voiceover`, `windows-nvda` | `PL-N00` prerequisite: the plain HTML probe is announced as a list of three items. `PL-N00-counted` prerequisite: the probe numbered by a `::before` counter is announced as a list with each number before its title. `PL-N01` each story is announced as a list of three items. `PL-N02` each step's number is read before its title. |
-| `speech.unit.test.mjs` | `unit` | `PL-N01` and `PL-N02` controls for the speech parsers: the step list announcement, step numbers before titles, the speech that belongs to the example and when a VoiceOver list group needs interaction. |
-| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-O01` steps stack in source order and each number, title, description and nested list is shown in reading order at 1280px and 320px, with controls for reversed steps and a number shown after its title. |
-| `reading-order.chromium.test.mjs` | `chromium` | `PL-O02` the accessibility tree exposes each step's number before its title, with controls for a number hidden by empty alternative text and a number that does not match its step. |
-| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-R01` long titles wrap at 320px with every number painted in a circle clear of the text, with controls for a title that cannot wrap, a circle over its title, a circle clipped by its list and a circle without a visible number. `PL-R02` text spacing keeps steps readable with their numbers at 320px with long titles and at 1280px, with controls for a fixed-height step and a title running over its description. |
-| `semantics.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-S01` each story is one ordered list of three list items, with a control for a list without its role. `PL-S02` each default and custom-sizing step starts with a level 4 heading, with a control for a heading at another level. |
-| `visual.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-V01` step titles, descriptions and nested items have at least 4.5:1 contrast with the page, with a pale description control. `PL-V02` each number has at least 4.5:1 contrast with its circle, with a pale number control. `PL-V03` forced colors keep numbers and step text readable, with a control for a number in the page color. |
+| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-O01` steps stack in source order and each number, title, description and nested list is shown in reading order at 1280px and 320px. |
+| `reading-order.chromium.test.mjs` | `chromium` | `PL-O02` the accessibility tree exposes each step's number before its title. |
+| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-R01` long titles wrap at 320px with every number painted in a circle clear of the text. `PL-R02` text spacing keeps steps readable with their numbers at 320px with long titles and at 1280px. |
+| `semantics.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-S01` each story is one ordered list of three list items. `PL-S02` each default and custom-sizing step starts with a level 4 heading. |
+| `visual.test.mjs` | `chromium`, `firefox`, `webkit` | `PL-V01` step titles, descriptions and nested items have at least 4.5:1 contrast with the page. `PL-V02` each number has at least 4.5:1 contrast with its circle. `PL-V03` forced colors keep numbers and step text readable. |
 | `visual.chromium.test.mjs` | `chromium` | `PL-V03-dark` forced colors with a dark palette keep numbers and step text readable. |
 | `high-contrast.windows.test.mjs` | `windows-contrast` | `PL-W01` installed light and dark palettes keep numbers and step text readable in each story. |
-| `resize.zoom.test.mjs` | `chromium-zoom` | `PL-Z01` steps and their numbers fit from 125% to 200% zoom. `PL-Z02` long titles wrap at 400% zoom with every number visible, with controls for a circle without a visible number and a circle over its title. |
-| `text-zoom.firefox.test.mjs` | `firefox` | `PL-Z03` titles and numbers double in size and steps fit at 200% text-only zoom, with a clipped description control. |
+| `resize.zoom.test.mjs` | `chromium-zoom` | `PL-Z01` steps and their numbers fit from 125% to 200% zoom. `PL-Z02` long titles wrap at 400% zoom with every number visible. |
+| `text-zoom.firefox.test.mjs` | `firefox` | `PL-Z03` titles and numbers double in size and steps fit at 200% text-only zoom. |
 
 ## Modules
 

@@ -99,37 +99,3 @@ describe("nested variant", () => {
     await expectLabelsFitAtDoubleTextSize("nested");
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: boxed buttons with no vertical padding, pinned to the height of
- * their unzoomed text, in default Firefox and with 200% text zoom.
- * Expected: they fit without text zoom, and with it the fit check rejects the
- * Back label for running outside its button.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[BG-Z03] A button clipped at its unzoomed text height fails the text zoom check", async () => {
-    const unzoomed = await openButtonGroup(baseline, "default");
-    const enlarged = await openButtonGroup(zoomed, "default");
-    try {
-      const height = await unzoomed.page
-        .locator(".usa-button")
-        .first()
-        .evaluate((element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element.firstChild);
-          return Math.ceil(range.getBoundingClientRect().height) + 2;
-        });
-      const clip = `.usa-button { height: ${height}px !important; padding-block: 0 !important; overflow: hidden !important; }`;
-      await unzoomed.page.addStyleTag({ content: clip });
-      await enlarged.page.addStyleTag({ content: clip });
-      await expectButtonsFit(unzoomed.page);
-      await expect(expectButtonsFit(enlarged.page)).rejects.toThrow(
-        /Text extends outside label 1: Back/,
-      );
-    } finally {
-      await Promise.all([unzoomed.close(), enlarged.close()]);
-    }
-  });
-});

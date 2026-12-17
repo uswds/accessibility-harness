@@ -72,28 +72,3 @@ describe("consumer review example", () => {
     await expectEnterInsertsAlerts(page);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the consumer inserts each error message without its alert
-   * role, so nothing announces it.
-   * Expected: the alert check rejects the inserted messages.
-   */
-  test(
-    "[TI-L01] An error message inserted without the alert role fails the alert check",
-    { tags: ["control"] },
-    async ({ page, openTextInput }) => {
-      await openTextInput("review");
-      await page.evaluate(() => {
-        const { before } = window.Element.prototype;
-        window.Element.prototype.before = function (...nodes) {
-          for (const node of nodes) node.removeAttribute?.("role");
-          return before.apply(this, nodes);
-        };
-      });
-      await expect(expectEnterInsertsAlerts(page)).rejects.toThrow(
-        "Inserted error messages",
-      );
-    },
-  );
-});

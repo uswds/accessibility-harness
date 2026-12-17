@@ -5,7 +5,6 @@ import { expectValidMarkup } from "#support/markup.mjs";
 import {
   code,
   comment,
-  statusId,
   submitButton,
   typeValue,
 } from "#components/usa-validation/validation.mjs";
@@ -35,24 +34,6 @@ describe("default variant", () => {
     await typeValue(page, code, code.met);
     await expectValidMarkup(await page.content(), "Scripted page");
   });
-
-  /**
-   * Scenario: the code field's screen-reader status is given the field's id.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test(
-    "[VL-M01-consumer] A duplicated status ID fails validation",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openValidation("default");
-      await page
-        .locator(`#${statusId(code)}`)
-        .evaluate((status) => status.setAttribute("id", "code"));
-      await expect(
-        expectValidMarkup(await page.content(), "Scripted page"),
-      ).rejects.toThrow(/no-dup-id/);
-    },
-  );
 });
 
 describe("textarea variant", () => {

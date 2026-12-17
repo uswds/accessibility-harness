@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-prose/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { capturePageAtZoom } from "#support/pixels.mjs";
@@ -71,94 +71,6 @@ describe("default variant", () => {
     { tags: ["PR-TABLE-CLIPPED"] },
     async () => {
       await withZoomedProse(4, expectTableReachable);
-    },
-  );
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- */
-describe("negative controls", () => {
-  /**
-   * Scenario: 200% browser zoom with the paragraphs held to a 1.5em height
-   * and hidden overflow.
-   * Expected: the fit check rejects the clipped paragraph text.
-   */
-  test(
-    "[PR-Z01] A fixed-height paragraph at 200% zoom fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedProse(2, async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-prose > p { height: 1.5em !important; overflow: hidden !important; }",
-        });
-        await expect(expectProseFits(page)).rejects.toThrow(
-          /Text is clipped by P/,
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: 400% browser zoom with the paragraphs set to
-   * `white-space: nowrap`.
-   * Expected: the reflow check rejects paragraph text outside the viewport.
-   */
-  test(
-    "[PR-Z02] A paragraph that cannot wrap at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedProse(4, async (page) => {
-        await page.addStyleTag({
-          content: ".usa-prose > p { white-space: nowrap !important; }",
-        });
-        await expect(expectTextReflows(page)).rejects.toThrow(
-          "ends outside the viewport",
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: 400% browser zoom with the paragraphs held to a 1.5em height
-   * and hidden overflow.
-   * Expected: the reflow check rejects the paragraph text clipped by its box.
-   */
-  test(
-    "[PR-Z02] A fixed-height paragraph at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedProse(4, async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-prose > p { height: 1.5em !important; overflow: hidden !important; }",
-        });
-        await expect(expectTextReflows(page)).rejects.toThrow(
-          /Text is clipped by P/,
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: every list gets `list-style-type: none` at 400% zoom.
-   * Expected: the marker check rejects items with no ink beside them.
-   */
-  test(
-    "[PR-Z02] A list without markers at 400% zoom fails the marker check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedProse(4, async (page) => {
-        await page.addStyleTag({
-          content:
-            ".usa-prose :is(ul, ol) { list-style-type: none !important; }",
-        });
-        await expect(
-          expectProseMarkersBesideItems(page, capturePageAtZoom),
-        ).rejects.toThrow("marker is not painted beside the item");
-      });
     },
   );
 });

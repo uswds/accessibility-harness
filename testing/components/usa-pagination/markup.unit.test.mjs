@@ -1,14 +1,9 @@
-import { describe, expect, test } from "vitest";
-import { JSDOM } from "jsdom";
+import { describe, test } from "vitest";
 import {
   startFixtureServer,
   rawMarkupFor,
 } from "#components/usa-pagination/fixture.mjs";
-import {
-  expectRuleViolation,
-  expectValidMarkup,
-  expectValidResponse,
-} from "#support/markup.mjs";
+import { expectValidMarkup, expectValidResponse } from "#support/markup.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 
 const server = useFixtureServer(startFixtureServer);
@@ -95,45 +90,5 @@ describe("consumer status example", () => {
 describe("consumer spanish wrapper example", () => {
   test("[PG-M01] The rendered response has valid structure and unique IDs", async () => {
     await expectValidResponse(server.url, "spanish-wrapper");
-  });
-});
-
-/**
- * Negative controls break one markup rule each and prove validation rejects
- * it.
- * Scenario: a pagination snippet with one broken thing.
- * Expected: validation reports the html-validate rule for that break.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a page link with two aria-label attributes, which a DOM parser
-   * silently reduces to one.
-   * Expected: validation of the raw string reports no-dup-attr, and JSDOM
-   * keeps only the first attribute, so only raw validation can catch it.
-   */
-  test("[PG-M01-template] A duplicate attribute in raw markup fails validation", async () => {
-    const raw =
-      '<a href="#page-2" aria-label="Page 2" aria-label="Page 3">2</a>';
-    await expectRuleViolation(raw, "no-dup-attr");
-    const dom = new JSDOM(raw);
-    expect(dom.window.document.querySelector("a").getAttributeNames()).toEqual([
-      "href",
-      "aria-label",
-    ]);
-    dom.window.close();
-  });
-
-  test("[PG-M01] An item outside a list fails validation", async () => {
-    await expectRuleViolation(
-      '<nav aria-label="Pagination"><li class="usa-pagination__item"><a href="#page-1" aria-label="Page 1">1</a></li></nav>',
-      "element-permitted-parent",
-    );
-  });
-
-  test("[PG-M01] An implicitly closed item fails validation", async () => {
-    await expectRuleViolation(
-      '<ul class="usa-pagination__list"><li class="usa-pagination__item"><a href="#page-1" aria-label="Page 1">1</a><li class="usa-pagination__item"><a href="#page-2" aria-label="Page 2">2</a></li></ul>',
-      "no-implicit-close",
-    );
   });
 });

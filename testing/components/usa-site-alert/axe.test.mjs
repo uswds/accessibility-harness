@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-site-alert/browser.mjs";
+import { test } from "#components/usa-site-alert/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 
@@ -82,32 +82,5 @@ describe("emergency-slim variant", () => {
   }) => {
     await openSiteAlert("emergency-slim");
     await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: empty the text of the second link in the emergency list, then
-   * run the axe check.
-   * Expected: axe reports the link without a name.
-   */
-  test("[SA-A01] A link without text fails the axe check", async ({
-    page,
-    openSiteAlert,
-  }) => {
-    await openSiteAlert("emergency-list");
-    await page
-      .locator(".usa-site-alert a")
-      .nth(1)
-      .evaluate((link) => link.replaceChildren());
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /link-name/,
-    );
   });
 });

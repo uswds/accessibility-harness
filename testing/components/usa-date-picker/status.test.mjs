@@ -62,21 +62,6 @@ const openView = (page, view) => async () => {
   await page.keyboard.press("Enter");
 };
 
-/**
- * Applies `defect` to the status region and expects the status region check
- * to fail with the `failure` message the defect breaks.
- */
-async function breakStatus(page, openDatePicker, defect, failure) {
-  await openDatePicker("default");
-  await openByKeyboard(page);
-  const region = await expectExposedStatus(page);
-  expect((await region.textContent()).trim(), "Status message").toBe(
-    keyboardHelp,
-  );
-  await region.evaluate(defect);
-  await expect(expectExposedStatus(page)).rejects.toThrow(failure);
-}
-
 describe("default variant", () => {
   test("[DP-L01] The status region announces keyboard help, months and views without taking focus", async ({
     page,
@@ -144,51 +129,3 @@ describe("default-date variant", () => {
     ]);
   });
 });
-
-/**
- * Scenario: the default calendar opens with the keyboard help in its status
- * region, then the region loses its role, is hidden from assistive technology
- * or has live updates turned off.
- * Expected: the status region check fails for each broken region.
- */
-describe(
-  "default variant with a broken status region",
-  { tags: ["control"] },
-  () => {
-    test("[DP-L01] A status region without its role fails the status region check", async ({
-      page,
-      openDatePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDatePicker,
-        (element) => element.removeAttribute("role"),
-        /Status region role/,
-      );
-    });
-
-    test("[DP-L01] A status region hidden from assistive technology fails the status region check", async ({
-      page,
-      openDatePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDatePicker,
-        (element) => element.setAttribute("aria-hidden", "true"),
-        /Exposed status region count/,
-      );
-    });
-
-    test("[DP-L01] A status region with live updates off fails the status region check", async ({
-      page,
-      openDatePicker,
-    }) => {
-      await breakStatus(
-        page,
-        openDatePicker,
-        (element) => element.setAttribute("aria-live", "off"),
-        /Status region aria-live/,
-      );
-    });
-  },
-);

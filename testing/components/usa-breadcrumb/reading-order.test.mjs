@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-breadcrumb/browser.mjs";
+import { test } from "#components/usa-breadcrumb/browser.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import {
   expectAriaOrder,
@@ -108,52 +108,5 @@ describe("metadata integration", () => {
   }) => {
     await openBreadcrumb("metadata");
     await expectTrailReadInOrder(page, "metadata");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: make the truncate list a flex row and show Home last with the
-   * order property, then run the shown order check.
-   * Expected: the check rejects the line, which no longer shows the crumbs
-   * in the order they are read.
-   */
-  test("[BC-O01] Home shown at the end of the trail fails the shown order check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("truncate");
-    await page.addStyleTag({
-      content:
-        ".usa-breadcrumb__list { display: flex !important; } .usa-breadcrumb__list-item:first-child { order: 1; }",
-    });
-    await expect(
-      expectCrumbsShownInReadingOrder(page, "truncate"),
-    ).rejects.toThrow("Blocks must be shown in the order they are read");
-  });
-
-  /**
-   * Scenario: move the Home item to the end of the list, then run the read
-   * order check.
-   * Expected: the check rejects "Federal Contracting", which the tree now
-   * reads before Home.
-   */
-  test("[BC-O02] Home moved to the end of the list fails the read order check", async ({
-    page,
-    openBreadcrumb,
-  }) => {
-    await openBreadcrumb("default");
-    await page
-      .locator(".usa-breadcrumb__list")
-      .evaluate((list) => list.append(list.firstElementChild));
-    await expect(expectTrailReadInOrder(page, "default")).rejects.toThrow(
-      "Federal Contracting must follow the part before it",
-    );
   });
 });

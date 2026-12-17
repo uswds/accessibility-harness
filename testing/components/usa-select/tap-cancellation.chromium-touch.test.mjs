@@ -84,31 +84,4 @@ describe("multiple variant", () => {
       ),
     );
   });
-
-  /**
-   * Scenario: on an emulated phone, a script selects the touched option on
-   * touchstart and fires change.
-   * Expected: the touch cancellation check rejects the choice made while the
-   * finger is down.
-   */
-  test(
-    "[SL-T01] A list that chooses on touch start fails the touch cancellation check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("multiple", async (page) => {
-        await selectLocator(page).evaluate((element) =>
-          element.addEventListener("touchstart", () => {
-            element.selectedIndex = 2;
-            element.dispatchEvent(new Event("change", { bubbles: true }));
-          }),
-        );
-        await expect(
-          expectTouchPressAndSlideOffChangesNothing(
-            page,
-            await optionPoint(page, 2),
-          ),
-        ).rejects.toThrow(/to deeply equal/);
-      });
-    },
-  );
 });

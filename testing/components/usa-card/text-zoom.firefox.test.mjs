@@ -105,36 +105,3 @@ describe("test variant", () => {
     await expectCardsFitAtDoubleTextSize("test");
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the flag cards' bodies are pinned to the height of their
- * unzoomed text and hide overflow, in default Firefox and with 200% text
- * zoom.
- * Expected: they fit without text zoom, and the fit check reports text
- * clipped by the body with it.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[CD-Z03] A card body clipped at its unzoomed text height fails the text zoom check", async () => {
-    const unzoomed = await openCards(baseline, "flag");
-    const enlarged = await openCards(zoomed, "flag");
-    try {
-      const height = await unzoomed.page
-        .locator(".usa-card__body")
-        .first()
-        .evaluate((element) =>
-          Math.ceil(element.getBoundingClientRect().height),
-        );
-      const clip = `.usa-card__body { flex: none !important; height: ${height}px !important; overflow: hidden !important; }`;
-      await unzoomed.page.addStyleTag({ content: clip });
-      await enlarged.page.addStyleTag({ content: clip });
-      await expectCardsFit(unzoomed.page, "flag");
-      await expect(expectCardsFit(enlarged.page, "flag")).rejects.toThrow(
-        /Text is clipped by DIV/,
-      );
-    } finally {
-      await Promise.all([unzoomed.close(), enlarged.close()]);
-    }
-  });
-});

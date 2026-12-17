@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-side-navigation/browser.mjs";
+import { test } from "#components/usa-side-navigation/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 
@@ -52,32 +52,5 @@ describe("three-levels variant", () => {
   }) => {
     await openSideNavigation("three-levels");
     await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: empty the text of the second grandchild link, then run the axe
-   * check.
-   * Expected: axe reports the link without a name.
-   */
-  test("[SN-A01] A link without text fails the axe check", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await page
-      .locator(".usa-sidenav a")
-      .nth(5)
-      .evaluate((link) => link.replaceChildren());
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /link-name/,
-    );
   });
 });

@@ -8,7 +8,6 @@ import {
   expectPaintedSymbol,
   expectTabPaintsFocusRing,
   indicatorCrop,
-  invisibleRing,
   setChecked,
 } from "#components/usa-checkbox/paint.mjs";
 
@@ -125,54 +124,6 @@ describe("default variant", () => {
       await firstLabel(page).click();
       expect(await firstInput(page).isChecked()).toBe(false);
       await expectTabPaintsFocusRing(page);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and hide the control boundary of the
-   * third option.
-   * Expected: the contrasting-boundary check rejects the missing edge.
-   */
-  test(
-    "[CB-V04] A hidden forced-color boundary fails the forced-colors boundary check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorsApplied(page);
-      const label = page.locator(".usa-checkbox__label").nth(2);
-      const { background } = await solidColors(label);
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__label::before { visibility: hidden !important; }",
-      });
-      const screenshot = await capture(page, await boundaryCrop(label));
-      expect(() =>
-        expectBoundaryContrast(screenshot, background, {
-          band: boundaryCropMargin,
-        }),
-      ).toThrow(/edge of the boundary must contrast at least 3:1/);
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors, paint the focus ring in the page
-   * background color, then Tab to the first option.
-   * Expected: the focus paint check rejects the invisible ring.
-   */
-  test(
-    "[CB-V07] A background-colored ring in forced colors fails the focus paint check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openCheckbox }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openCheckbox("default");
-      await expectForcedColorsApplied(page);
-      await page.addStyleTag({
-        content: invisibleRing(".usa-checkbox__input"),
-      });
-      await expect(expectTabPaintsFocusRing(page)).rejects.toThrow(
-        "Keyboard focus must paint visible pixels",
-      );
     },
   );
 });

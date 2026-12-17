@@ -3,12 +3,10 @@ import { test, expect } from "#components/usa-identifier/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
 } from "#support/context.mjs";
 import {
   clicks,
   focusedLinkIndex,
-  links,
   walkLinks,
 } from "#components/usa-identifier/identifier.mjs";
 
@@ -212,95 +210,5 @@ describe("taxpayer-disclaimer-spanish variant", () => {
   }) => {
     await openIdentifier("taxpayer-disclaimer-spanish");
     await expectReverseTabOrder(page, "taxpayer-disclaimer-spanish");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: take the second logo out of the Tab order, then run the Tab
-   * order check.
-   * Expected: the check rejects the second press, which skips that logo.
-   */
-  test("[ID-K01] A logo out of the Tab order fails the Tab order check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("multiple-logos");
-    await page
-      .locator(links)
-      .nth(1)
-      .evaluate((link) => link.setAttribute("tabindex", "-1"));
-    await expect(expectTabOrder(page, "multiple-logos")).rejects.toThrow(
-      /Tab 2 must reach link 2, "<Other agency> logo"/,
-    );
-  });
-
-  /**
-   * Scenario: make the fourth required link swallow Shift+Tab, then run the
-   * reverse order check.
-   * Expected: the check rejects the press that stays on that link.
-   */
-  test("[ID-K02] A link that swallows Shift+Tab fails the reverse order check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await page
-      .locator(links)
-      .nth(5)
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Tab" && event.shiftKey) event.preventDefault();
-        }),
-      );
-    await expect(expectReverseTabOrder(page, "default")).rejects.toThrow(
-      /Shift\+Tab 6 must reach link 5, "FOIA requests"/,
-    );
-  });
-
-  /**
-   * Scenario: make the USA.gov link cancel Enter, then run the Enter
-   * activation check.
-   * Expected: the check rejects that link, which Enter no longer activates.
-   */
-  test("[ID-K03] A link that cancels Enter fails the Enter activation check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await page
-      .locator(links)
-      .last()
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") event.preventDefault();
-        }),
-      );
-    await expect(expectEnterActivates(page, "default")).rejects.toThrow(
-      "Enter must activate link 10 once",
-    );
-  });
-
-  /**
-   * Scenario: a script opens and immediately closes a window when the
-   * disclaimer's agency link receives focus, then run the context check.
-   * Expected: the check rejects the window request.
-   */
-  test("[ID-K04] A transient window opened on focus fails the context check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await observeWindowRequests(page);
-    await openIdentifier("default");
-    await openTransientWindowOn(page.locator(links).nth(1), "focus");
-    await expect(expectFocusKeepsContext(page, "default")).rejects.toThrow(
-      /expected 1 to be \+0/,
-    );
   });
 });

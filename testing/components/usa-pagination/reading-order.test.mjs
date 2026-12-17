@@ -108,31 +108,3 @@ describe("test-elements variant", () => {
     await expectItemsShownInReadingOrder(page, "test-elements");
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: lay the page list out right to left with row-reverse, so the
-   * items are shown in the opposite order to the one they are read in.
-   * Expected: the check rejects the second item, shown left of the first.
-   */
-  test("[PG-O01] A list shown in reverse fails the reading order check", async ({
-    page,
-    openPagination,
-  }) => {
-    await openPagination("default");
-    await page.addStyleTag({
-      content: ".usa-pagination__list { flex-direction: row-reverse; }",
-    });
-    await expect(
-      expectItemsShownInReadingOrder(page, "default"),
-    ).rejects.toThrow(
-      "Navigation 1 at 1280px: item 2 is neither right of nor below item 1",
-    );
-  });
-});

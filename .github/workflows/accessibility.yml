@@ -57,7 +57,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   # Static conventions and requirement traceability for every component suite,
-  # plus the harness's own helper tests. No browsers needed.
+  # plus the harness's own helper tests, and the controls that prove the shared
+  # assertion helpers in Chromium.
   harness:
     if: github.repository == 'uswds/accessibility-harness'
     runs-on: ubuntu-24.04
@@ -77,6 +78,12 @@ jobs:
         env:
           ACCESSIBILITY_RESULTS_DIR: test-results/harness
         run: npx vitest run --config vitest.accessibility.config.mjs --project harness/unit
+      - name: Install Chromium for the helper controls
+        run: npx playwright install --with-deps chromium
+      - name: Prove the shared assertion helpers
+        env:
+          ACCESSIBILITY_RESULTS_DIR: test-results/harness-controls
+        run: npx vitest run --config vitest.accessibility.config.mjs --project harness/chromium
       # Runs the Windows contrast guard script with the pwsh that GitHub's
       # Linux runners have. It changes no setting.
       - name: Check the Windows contrast guard script

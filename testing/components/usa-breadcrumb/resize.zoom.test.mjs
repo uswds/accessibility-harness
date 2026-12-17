@@ -5,7 +5,6 @@ import { resizeFactors } from "#support/zoom/driver.mjs";
 import {
   expectCollapsedTrailFits,
   expectFullTrailFits,
-  wrappingTruncateCss,
 } from "#components/usa-breadcrumb/fit.mjs";
 import {
   tabThroughTrail,
@@ -69,49 +68,6 @@ describe("default variant", () => {
   test("[BC-Z02] The parent link fits and Tab reaches it at 400% zoom", async () => {
     await expectUsableAtEachZoom("default", [4]);
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: keep the whole trail on one line at 200% zoom.
-   * Expected: the check rejects the current page, which ends outside the
-   * viewport.
-   */
-  test(
-    "[BC-Z01] A trail that cannot wrap at 200% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom("default", [2], (page) =>
-          page.addStyleTag({
-            content:
-              ".usa-breadcrumb__list { white-space: nowrap !important; }",
-          }),
-        ),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
-
-  /**
-   * Positive controls repair one layout detail the way USWDS could and prove
-   * the check then accepts it.
-   * Scenario: below 480px, take the hidden crumbs out of the Tab order, then
-   * run the zoom check at 400%.
-   * Expected: the check accepts the trail, where Tab reaches only the parent
-   * link.
-   */
-  test(
-    "[BC-Z02] A collapsed trail that leaves hidden crumbs out of the Tab order passes the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expectUsableAtEachZoom("default", [4], (page) =>
-        page.addStyleTag({
-          content:
-            "@media (max-width: 29.99em) { .usa-breadcrumb__list-item:not(:nth-last-child(2)):not(:last-child) { visibility: hidden !important; } }",
-        }),
-      );
-    },
-  );
 });
 
 describe("truncate variant", () => {
@@ -134,24 +90,6 @@ describe("truncate variant", () => {
   test("[BC-Z02] The parent link fits and Tab reaches it at 400% zoom", async () => {
     await expectUsableAtEachZoom("truncate", [4]);
   });
-
-  /**
-   * Positive controls repair one layout detail the way USWDS could and prove
-   * the check then accepts it, so a failing check measures the defect.
-   * Scenario: let the truncate list wrap between crumbs, then run the zoom
-   * check at 200%.
-   * Expected: the check accepts the trail, whose whole current page name now
-   * shows.
-   */
-  test(
-    "[BC-Z01] A truncate list that wraps at 200% zoom passes the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expectUsableAtEachZoom("truncate", [2], (page) =>
-        page.addStyleTag({ content: wrappingTruncateCss }),
-      );
-    },
-  );
 });
 
 describe("metadata integration", () => {

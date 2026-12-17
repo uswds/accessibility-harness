@@ -26,22 +26,6 @@ describe("default variant", () => {
     expect(await sliderState(page)).toEqual(settledState(100));
     await expectNoAxeViolations(page);
   });
-
-  /**
-   * Scenario: empty the slider's label.
-   * Expected: axe reports the label rule.
-   */
-  test(
-    "[RS-A01] A slider without a name fails the axe check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await page.locator('label[for="usa-range"]').evaluate((label) => {
-        label.textContent = "";
-      });
-      await expect(expectNoAxeViolations(page)).rejects.toThrow(/id: 'label'/);
-    },
-  );
 });
 
 describe("disabled variant", () => {

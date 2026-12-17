@@ -92,26 +92,3 @@ describe("sortable variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the types table's announcement region loses aria-live, so
-   * USWDS no longer finds it and writes nothing.
-   * Expected: the sort announcement check rejects the empty region.
-   */
-  test(
-    "[TB-L01] A region without aria-live fails the sort announcement check",
-    { tags: ["control"] },
-    async ({ page, openTable }) => {
-      await openTable("sortable");
-      await typesTable(page).evaluate((table) =>
-        table.nextElementSibling.removeAttribute("aria-live"),
-      );
-      await expect(
-        expectSortAnnounced(page, 1, "Month", (button) => button.click()),
-      ).rejects.toThrow(
-        'The announcement must name "Sortable striped table with various content types", Month and ascending order, not ""',
-      );
-    },
-  );
-});

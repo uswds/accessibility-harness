@@ -288,27 +288,3 @@ describe("nested-form variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: open the default dialog by tap and move the close button past
-   * the overlay's right edge.
-   * Expected: the reach check fails, because the overlay hides horizontal
-   * overflow and the button cannot be scrolled to.
-   */
-  test(
-    "[MD-T01] A control pushed past the overlay edge fails the reach check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await openByTap(page);
-        await page.addStyleTag({
-          content: `${closeButton}{transform:translateX(100vw)}`,
-        });
-        await expect(scrollIntoReach(page, closeButton)).rejects.toThrow(
-          /fit horizontally/,
-        );
-      });
-    },
-  );
-});

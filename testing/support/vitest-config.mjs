@@ -40,6 +40,16 @@ export function browserConfig() {
             tags: projectTags("unit"),
           },
         },
+        {
+          test: {
+            ...shared,
+            ...browserTimeouts,
+            name: "harness/chromium",
+            include: [`${engine}/**/*.chromium.test.mjs`],
+            tags: projectTags("chromium"),
+            provide: { browserName: "chromium" },
+          },
+        },
         ...components.flatMap((component) => {
           const files = directory(component);
           return [

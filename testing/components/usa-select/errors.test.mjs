@@ -72,28 +72,4 @@ describe("consumer review example", () => {
     await openSelect("review");
     await expectReviewBeforeConfirm(page);
   });
-
-  /**
-   * Scenario: the request form also records the choice when it is submitted
-   * for review.
-   * Expected: the review check rejects the choice recorded before
-   * confirmation.
-   */
-  test(
-    "[SL-E01] A form that records the choice before review fails the review check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect("review");
-      await page
-        .locator("#request-form")
-        .evaluate((form) =>
-          form.addEventListener("submit", () =>
-            window.submissions.push(form.querySelector("select").value),
-          ),
-        );
-      await expect(expectReviewBeforeConfirm(page)).rejects.toThrow(
-        /to deeply equal \[\]/,
-      );
-    },
-  );
 });

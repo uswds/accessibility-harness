@@ -69,15 +69,6 @@ async function expectEachCheckboxOperableWhileLabelsFit(page) {
   }
 }
 
-async function expectLabelFitRejectsDescription(page, style) {
-  await page.addStyleTag({
-    content: `.usa-checkbox__label-description { ${style} }`,
-  });
-  await expect(expectCheckboxLabelsFit(page)).rejects.toThrow(
-    /Text is (hidden|clipped|transparent)/,
-  );
-}
-
 describe("default variant", () => {
   test("[CB-R01] Labels fit and checkboxes work at 320px", async ({
     page,
@@ -118,28 +109,6 @@ describe("default variant", () => {
     await firstLabel(page).click();
     expect(await firstInput(page).isChecked()).toBe(false);
   });
-
-  /**
-   * Scenario: at 320px, move every checkbox input 999em past the right edge,
-   * where a left-to-right page can scroll to it, as the right-to-left layout
-   * does with the left offset.
-   * Expected: the label fit check reports the horizontal scrolling.
-   */
-  test(
-    "[CB-R07] An input far past the right edge fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await page.setViewportSize(narrowViewport);
-      await openCheckbox("default");
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__input { left: auto !important; right: -999em !important; }",
-      });
-      await expect(expectCheckboxLabelsFit(page)).rejects.toThrow(
-        "Checkbox content must not require horizontal scrolling",
-      );
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -182,74 +151,6 @@ describe("tile variant", () => {
     await firstLabel(page).click();
     expect(await firstInput(page).isChecked()).toBe(false);
   });
-
-  /**
-   * Scenario: hide the tile descriptions with `display: none`.
-   * Expected: the label fit check reports the hidden text.
-   */
-  test(
-    "[CB-R01] A hidden tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectLabelFitRejectsDescription(page, "display: none");
-    },
-  );
-
-  /**
-   * Scenario: hold the tile descriptions to 1px tall with hidden overflow.
-   * Expected: the label fit check reports the clipped text.
-   */
-  test(
-    "[CB-R01] A clipped tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectLabelFitRejectsDescription(
-        page,
-        "height: 1px; overflow: hidden",
-      );
-    },
-  );
-
-  /**
-   * Scenario: hide the tile descriptions with `visibility: hidden`.
-   * Expected: the label fit check reports the hidden text.
-   */
-  test(
-    "[CB-R01] A visibility-hidden tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectLabelFitRejectsDescription(page, "visibility: hidden");
-    },
-  );
-
-  /**
-   * Scenario: give the tile descriptions `opacity: 0`.
-   * Expected: the label fit check reports the invisible text.
-   */
-  test(
-    "[CB-R01] An opacity-zero tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectLabelFitRejectsDescription(page, "opacity: 0");
-    },
-  );
-
-  /**
-   * Scenario: color the tile descriptions `transparent`.
-   * Expected: the label fit check reports the transparent text.
-   */
-  test(
-    "[CB-R01] A transparent tile description fails the label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("tile");
-      await expectLabelFitRejectsDescription(page, "color: transparent");
-    },
-  );
 });
 
 describe("multi-column test pattern", () => {
@@ -271,23 +172,6 @@ describe("multi-column test pattern", () => {
     expect(await gridColumns(page)).toBe(1);
     await expectGridLabelsFit(page);
   });
-
-  /**
-   * Scenario: at 1280px, make each grid label 300px wide, wider than its
-   * column.
-   * Expected: the grid label fit check reports the overlapping labels.
-   */
-  test(
-    "[CB-R04] A grid label wider than its column fails the grid label fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("multi-column");
-      await page.addStyleTag({
-        content: ".grid-row .usa-checkbox__label { width: 300px; }",
-      });
-      await expect(expectGridLabelsFit(page)).rejects.toThrow(/overlap/);
-    },
-  );
 });
 
 describe("consumer validation example", () => {
@@ -326,51 +210,6 @@ describe("consumer validation example", () => {
     await showError(page, "checkbox");
     await expectTextBlocksFit(page, validationBlocks);
   });
-
-  /**
-   * Scenario: at 320px, stop the long error message from wrapping, then
-   * submit with nothing selected.
-   * Expected: the text fit check reports horizontal scrolling or text outside
-   * or clipped by the viewport.
-   */
-  test(
-    "[CB-R05] An error message that cannot wrap fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await page.setViewportSize(narrowViewport);
-      await openCheckbox("validation");
-      await lengthenHintAndError(page, "checkbox", longText);
-      await page.addStyleTag({
-        content: "#checkbox-error { white-space: nowrap !important; }",
-      });
-      await showError(page, "checkbox");
-      await expect(expectTextBlocksFit(page, validationBlocks)).rejects.toThrow(
-        /horizontal scrolling|outside|clipped/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: with text spacing applied at 320px, hold the long hint to 1.5em
-   * tall with hidden overflow.
-   * Expected: the text fit check reports the clipped hint.
-   */
-  test(
-    "[CB-R06] A fixed-height hint fails the text fit check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await page.setViewportSize(narrowViewport);
-      await openCheckbox("validation");
-      await page.addStyleTag({
-        content: `${textSpacingCss()} #checkbox-hint { height: 1.5em !important; overflow: hidden !important; }`,
-      });
-      await lengthenHintAndError(page, "checkbox", longText);
-      await showError(page, "checkbox");
-      await expect(expectTextBlocksFit(page, validationBlocks)).rejects.toThrow(
-        /clipped/,
-      );
-    },
-  );
 });
 
 describe("consumer repeated group example", () => {
@@ -428,27 +267,6 @@ describe("right-to-left default variant", () => {
     });
     await expectIndicatorsClearOfText(page);
   });
-
-  /**
-   * Scenario: in the right-to-left group at 320px, remove the label padding
-   * that makes room for the indicator.
-   * Expected: the overlap check reports an indicator over its label text.
-   */
-  test(
-    "[CB-R07] An indicator drawn over its label text fails the overlap check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openRightToLeft(page, openCheckbox, "default", {
-        viewport: narrowViewport,
-      });
-      await page.addStyleTag({
-        content: ".usa-checkbox__label { padding-left: 0 !important; }",
-      });
-      await expect(expectIndicatorsClearOfText(page)).rejects.toThrow(
-        "indicator overlaps",
-      );
-    },
-  );
 });
 
 describe("right-to-left tile variant", () => {

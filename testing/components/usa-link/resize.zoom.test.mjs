@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-link/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -54,44 +54,5 @@ describe("consumer long-labels example", () => {
 
   test("[LK-Z02] Links fit and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom("long-labels", [4]);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep each sentence with a long link on one line at 200% zoom.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test("[LK-Z01] A sentence that cannot wrap at 200% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("long-labels", [2], (page) =>
-        page.addStyleTag({
-          content: "#link-example p { white-space: nowrap !important; }",
-        }),
-      ),
-    ).rejects.toThrow("outside the viewport");
-  });
-
-  /**
-   * Scenario: put each external icon on a line of its own at 400% zoom.
-   * Expected: the check rejects the first external link, whose icon leaves
-   * its last word.
-   */
-  test("[LK-Z02] An icon on a line of its own at 400% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("long-labels", [4], (page) =>
-        page.addStyleTag({
-          content: ".usa-link--external::after { display: block !important; }",
-        }),
-      ),
-    ).rejects.toThrow(
-      'The icon of link 2, "annual report on the accessibility of federal websites and digital services", must stay on the line of its last word',
-    );
   });
 });

@@ -69,52 +69,6 @@ describe("default variant", () => {
     await page.addStyleTag({ content: textSpacingCss() });
     await expectRangeFitsWhileChoosing(page, "2026-06-14", "2026-06-15");
   });
-
-  /**
-   * Scenario: at 320px, give both calendars a fixed 600px width, then open
-   * the end calendar with the keyboard.
-   * Expected: the view fit check rejects the date view that runs past the
-   * viewport.
-   */
-  test(
-    "[DR-R01] A calendar fixed at 600px wide fails the view fit check",
-    { tags: ["control"] },
-    async ({ page, openDateRangePicker }) => {
-      await page.setViewportSize(narrowViewport);
-      await openDateRangePicker("default");
-      await page.addStyleTag({
-        content:
-          ".usa-date-picker__calendar { width: 600px !important; max-width: none !important; }",
-      });
-      await openCalendarByKeyboard(page, end);
-      await expect(expectCalendarViewFits(page, "date")).rejects.toThrow(
-        "Calendar controls must be horizontally reachable",
-      );
-    },
-  );
-
-  /**
-   * Scenario: at 320px with text spacing applied, fix each date button at
-   * 20px tall with hidden overflow, then open the end calendar with the
-   * keyboard.
-   * Expected: the view fit check rejects the dates whose 24px lines are
-   * clipped.
-   */
-  test(
-    "[DR-R02] A date clipped to 20px under text spacing fails the view fit check",
-    { tags: ["control"] },
-    async ({ page, openDateRangePicker }) => {
-      await page.setViewportSize(narrowViewport);
-      await openDateRangePicker("default");
-      await page.addStyleTag({
-        content: `${textSpacingCss()} .usa-date-picker__calendar__date { height: 20px !important; padding: 0 !important; overflow: hidden !important; }`,
-      });
-      await openCalendarByKeyboard(page, end);
-      await expect(expectCalendarViewFits(page, "date")).rejects.toThrow(
-        "must have no clipped or hidden text",
-      );
-    },
-  );
 });
 
 describe("default-date variant", () => {

@@ -1,23 +1,11 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-banner/browser.mjs";
+import { test } from "#components/usa-banner/browser.mjs";
 import { narrowViewport } from "#support/layout.mjs";
-import { addPageStyle } from "#support/pixels.mjs";
 import {
   expectForcedColorsKeepClosedBanner,
   expectForcedColorsKeepClosedFocus,
   expectForcedColorsKeepOpenBanner,
 } from "#components/usa-banner/paint.mjs";
-
-/** The fix the close icon lacks: the forced-colors fill its chevrons have. */
-const closeIconForcedFill =
-  '@media (forced-colors: active) { .usa-banner__button[aria-expanded="true"]::after { background-color: ButtonText !important; } }';
-
-/**
- * The fill the web component's own styles take from its closed chevron: the
- * forced-colors fill the compiled banner styles give it.
- */
-const chevronForcedFill =
-  "@media (forced-colors: active) { .usa-banner__button::after { background-color: ButtonText !important; } }";
 
 /**
  * Scenario: emulate forced colors on each story, read the closed banner, Tab
@@ -250,87 +238,5 @@ describe("forced colors", { tags: ["WEBKIT-FORCED-COLORS"] }, () => {
       await openBanner("web-component");
       await expectForcedColorsKeepClosedFocus(page);
     });
-  });
-
-  describe("negative controls", () => {
-    /**
-     * Scenario: emulate forced colors and remove every outline in the
-     * default story's banner.
-     * Expected: the forced colors focus check rejects the unpainted button
-     * ring.
-     */
-    test(
-      "[BN-V08] A button without an outline fails the forced colors focus check",
-      { tags: ["control"] },
-      async ({ page, openBanner }) => {
-        await page.emulateMedia({ forcedColors: "active" });
-        await openBanner("default");
-        await page.addStyleTag({
-          content: ".usa-banner :focus { outline: none !important; }",
-        });
-        await expect(expectForcedColorsKeepClosedFocus(page)).rejects.toThrow(
-          /Outline style on button "Here’s how you know"/,
-        );
-      },
-    );
-
-    /**
-     * Scenario: emulate forced colors and make the default story's lock icon
-     * fully transparent.
-     * Expected: the forced colors check rejects the lock that is not
-     * painted.
-     */
-    test(
-      "[BN-V07] An invisible lock icon fails the forced colors check",
-      { tags: ["control"] },
-      async ({ page, openBanner }) => {
-        await page.emulateMedia({ forcedColors: "active" });
-        await openBanner("default");
-        await page.addStyleTag({
-          content: ".usa-banner__lock-image { opacity: 0 !important; }",
-        });
-        await expect(expectForcedColorsKeepOpenBanner(page)).rejects.toThrow(
-          /Lock icon must be painted/,
-        );
-      },
-    );
-  });
-
-  describe("positive controls", () => {
-    /**
-     * Scenario: emulate forced colors on a 320px wide screen and give the
-     * default story's close icon the ButtonText fill its chevrons get.
-     * Expected: the forced colors check accepts the open banner, so its
-     * failure on the shipped close icon is the missing fill.
-     */
-    test(
-      "[BN-V07-mobile] A close icon filled with ButtonText passes the forced colors check",
-      { tags: ["control"] },
-      async ({ page, openBanner }) => {
-        await page.emulateMedia({ forcedColors: "active" });
-        await page.setViewportSize(narrowViewport);
-        await openBanner("default");
-        await page.addStyleTag({ content: closeIconForcedFill });
-        await expectForcedColorsKeepOpenBanner(page);
-      },
-    );
-
-    /**
-     * Scenario: emulate forced colors on the web component at desktop width
-     * and give its closed chevron, inside the shadow root, the ButtonText
-     * fill the compiled banner styles set.
-     * Expected: the forced colors check accepts the closed banner, so its
-     * failure on the shipped chevron is the overridden fill.
-     */
-    test(
-      "[BN-V06] A web component chevron filled with ButtonText passes the forced colors check",
-      { tags: ["control"] },
-      async ({ page, openBanner }) => {
-        await page.emulateMedia({ forcedColors: "active" });
-        await openBanner("web-component");
-        await addPageStyle(page, chevronForcedFill);
-        await expectForcedColorsKeepClosedBanner(page);
-      },
-    );
   });
 });

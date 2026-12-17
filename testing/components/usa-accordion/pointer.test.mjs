@@ -74,26 +74,6 @@ describe("default variant", () => {
     await openAccordion("default");
     await expectTargetsMeetMinimum(page);
   });
-
-  /**
-   * Scenario: shrink every button's padding, font size and line height so it
-   * is under 24px tall.
-   * Expected: the target size check rejects the first button.
-   */
-  test(
-    "[AC-P02] An undersized button fails the target size check",
-    { tags: ["control"] },
-    async ({ page, openAccordion }) => {
-      await openAccordion("default");
-      await page.addStyleTag({
-        content:
-          ".usa-accordion__button { padding: 0 0 0 3.5rem !important; font-size: 10px !important; line-height: 1 !important; }",
-      });
-      await expect(expectTargetsMeetMinimum(page)).rejects.toThrow(
-        /usa-accordion__button "First .* holds no uncovered 24x24 square/,
-      );
-    },
-  );
 });
 
 describe("bordered variant", () => {

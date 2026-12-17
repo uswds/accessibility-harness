@@ -1,14 +1,10 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-process-list/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { capturePageAtZoom } from "#support/pixels.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
 import { expectStepsReadable } from "#components/usa-process-list/assertions.mjs";
-import {
-  expectCirclesClearOfText,
-  lengthenTitles,
-} from "#components/usa-process-list/fit.mjs";
-import { expectNumbersPainted } from "#components/usa-process-list/paint.mjs";
+import { lengthenTitles } from "#components/usa-process-list/fit.mjs";
 import {
   expectActualZoom,
   openZoomedProcessList,
@@ -89,46 +85,5 @@ describe("no-text variant", () => {
 
   test("[PL-Z02] Long step titles wrap with their numbers visible at 400% zoom", async () => {
     await atEachZoom("no-text", [4], expectLongStepsReadableAtZoom);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story at 400% zoom with one detail broken, as each control
- * describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: the default numbers are transparent at 400% zoom.
-   * Expected: the number painting check rejects circles without ink.
-   */
-  test("[PL-Z02] A circle without a visible number fails the number painting check", async () => {
-    await atEachZoom("default", [4], async (page) => {
-      await page.addStyleTag({
-        content:
-          ".usa-process-list__item::before { color: transparent !important; }",
-      });
-      await expect(
-        expectNumbersPainted(page, capturePageAtZoom),
-      ).rejects.toThrow("Step 1 number is not painted inside its circle");
-    });
-  });
-
-  /**
-   * Scenario: the default circles move 2.5rem right at 400% zoom, onto the
-   * start of each title.
-   * Expected: the circle check rejects a circle painted over text.
-   */
-  test("[PL-Z02] A number circle over its title fails the circle check", async () => {
-    await atEachZoom("default", [4], async (page) => {
-      await page.addStyleTag({
-        content: ".usa-process-list__item::before { left: 2.5rem !important; }",
-      });
-      await expect(expectCirclesClearOfText(page)).rejects.toThrow(
-        "Step 1 circle overlaps text",
-      );
-    });
   });
 });

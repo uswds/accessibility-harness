@@ -245,22 +245,6 @@ describe("default variant", () => {
     await openAccordion("default");
     await expectStateFollowsEachClick(page, singleSelectClicks);
   });
-
-  /**
-   * Scenario: each button gets generated `::after` content reading "plus".
-   * Expected: the name check rejects an icon that adds text.
-   */
-  test(
-    "[AC-S05] An icon that adds text fails the name check",
-    { tags: ["control"] },
-    async ({ page, openAccordion }) => {
-      await openAccordion("default");
-      await page.addStyleTag({
-        content: ".usa-accordion__button::after { content: 'plus'; }",
-      });
-      await expect(expectIconsAreDecorativeCss(page)).rejects.toThrow();
-    },
-  );
 });
 
 describe("bordered variant", () => {

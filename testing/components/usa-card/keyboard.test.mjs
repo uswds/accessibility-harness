@@ -4,7 +4,6 @@ import { recordsOf } from "#support/activation.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
 } from "#support/context.mjs";
 import {
   expectKeyLeavesToSentinel,
@@ -13,7 +12,6 @@ import {
 import {
   focusedCardIndex,
   layouts,
-  links,
   walkCards,
 } from "#components/usa-card/cards.mjs";
 
@@ -217,114 +215,5 @@ describe("test variant", () => {
     await observeWindowRequests(page);
     await openCard("test");
     await expectFocusKeepsContext(page, "test");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: take the third card's link out of the Tab order, then run the
-   * Tab order check.
-   * Expected: the check rejects the third press, which skips that card.
-   */
-  test("[CD-K01] A card link out of the Tab order fails the Tab order check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await page
-      .locator(links)
-      .nth(2)
-      .evaluate((link) => link.setAttribute("tabindex", "-1"));
-    await expect(expectTabOrder(page, "default")).rejects.toThrow(
-      'Tab 3 must reach the link in card 3, "Media with header first"',
-    );
-  });
-
-  /**
-   * Scenario: make the second card's heading focusable, a second stop in
-   * that card, then run the Tab order check.
-   * Expected: the check rejects the second press, which reaches the heading.
-   */
-  test("[CD-K01] A focusable card heading fails the Tab order check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await page
-      .locator(".usa-card__heading")
-      .nth(1)
-      .evaluate((heading) => heading.setAttribute("tabindex", "0"));
-    await expect(expectTabOrder(page, "flag")).rejects.toThrow(
-      "Tab 2 must reach a card link",
-    );
-  });
-
-  /**
-   * Scenario: make the third card's link swallow Shift+Tab, then run the
-   * reverse order check.
-   * Expected: the check rejects the press that stays on that link.
-   */
-  test("[CD-K02] A link that swallows Shift+Tab fails the reverse order check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("media");
-    await page
-      .locator(links)
-      .nth(2)
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Tab" && event.shiftKey) event.preventDefault();
-        }),
-      );
-    await expect(expectReverseTabOrder(page, "media")).rejects.toThrow(
-      'Shift+Tab 3 must reach the link in card 2, "Inset media"',
-    );
-  });
-
-  /**
-   * Scenario: make the fourth card's link cancel Enter, then run the Enter
-   * activation check.
-   * Expected: the check rejects that link, which Enter no longer activates.
-   */
-  test("[CD-K03] A link that cancels Enter fails the Enter activation check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await page
-      .locator(links)
-      .nth(3)
-      .evaluate((link) =>
-        link.addEventListener("keydown", (event) => {
-          if (event.key === "Enter") event.preventDefault();
-        }),
-      );
-    await expect(expectEnterActivates(page, "default")).rejects.toThrow(
-      "Enter must activate the link in card 4 once",
-    );
-  });
-
-  /**
-   * Scenario: a script opens and immediately closes a window when the
-   * second card's link receives focus, then run the context check.
-   * Expected: the check rejects the window request.
-   */
-  test("[CD-K04] A transient window opened on focus fails the context check", async ({
-    page,
-    openCard,
-  }) => {
-    await observeWindowRequests(page);
-    await openCard("flag");
-    await openTransientWindowOn(page.locator(links).nth(1), "focus");
-    await expect(expectFocusKeepsContext(page, "flag")).rejects.toThrow(
-      /expected 1 to be \+0/,
-    );
   });
 });

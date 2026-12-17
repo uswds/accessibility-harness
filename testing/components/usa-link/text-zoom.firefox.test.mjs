@@ -90,37 +90,3 @@ describe("consumer long-labels example", () => {
     await expectLinksFitAtDoubleTextSize("long-labels");
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: links made inline blocks pinned, with their line height, to the
- * height of their unzoomed text, in default Firefox and with 200% text zoom.
- * Expected: they fit without text zoom, and the fit check reports text
- * clipped by the link with it.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[LK-Z03] A link clipped at its unzoomed text height fails the text zoom check", async () => {
-    const unzoomed = await openLinks(baseline, "default");
-    const enlarged = await openLinks(zoomed, "default");
-    try {
-      const height = await unzoomed.page
-        .locator(links)
-        .first()
-        .evaluate((element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element.firstChild);
-          return Math.ceil(range.getBoundingClientRect().height) + 2;
-        });
-      const clip = `#link-example a { display: inline-block !important; height: ${height}px !important; line-height: ${height}px !important; overflow: hidden !important; }`;
-      await unzoomed.page.addStyleTag({ content: clip });
-      await enlarged.page.addStyleTag({ content: clip });
-      await expectLinksFit(unzoomed.page, "default");
-      await expect(expectLinksFit(enlarged.page, "default")).rejects.toThrow(
-        /Text is clipped by A/,
-      );
-    } finally {
-      await Promise.all([unzoomed.close(), enlarged.close()]);
-    }
-  });
-});

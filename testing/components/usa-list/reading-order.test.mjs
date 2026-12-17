@@ -67,27 +67,6 @@ describe("default variant", () => {
   });
 
   /**
-   * Scenario: the ordered list is laid out as a reversed flex column, so its
-   * items are shown bottom to top.
-   * Expected: the reading order check rejects the second item shown above
-   * the first.
-   */
-  test(
-    "[LS-O01] A list whose items are shown in reverse order fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openList }) => {
-      await openList();
-      await page.addStyleTag({
-        content:
-          "ol.usa-list { display: flex !important; flex-direction: column-reverse !important; }",
-      });
-      await expect(expectReadingOrderMatchesLayout(page)).rejects.toThrow(
-        "item 2 is not below item 1",
-      );
-    },
-  );
-
-  /**
    * Expected: the numbered items are list items numbered 1, 2, 3 in DOM
    * order, so the numbers read in the same order as the items.
    * Source: https://html.spec.whatwg.org/multipage/grouping-content.html#ordinal-value

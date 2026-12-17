@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-tag/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -80,30 +80,6 @@ describe("default variant", () => {
   test("[TG-Z02] A long tag wraps inside the viewport at 400% zoom", async () => {
     await atEachZoom("default", [4], expectLongTagWraps, { long: true });
   });
-
-  /**
-   * Scenario: at 400% zoom, the long tag gets `white-space: nowrap`.
-   * Expected: the reflow check rejects tag text outside the viewport.
-   */
-  test(
-    "[TG-Z02] A long tag that cannot wrap at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        atEachZoom(
-          "default",
-          [4],
-          async (page) => {
-            await page.addStyleTag({
-              content: ".usa-tag { white-space: nowrap !important; }",
-            });
-            await expectLongTagWraps(page);
-          },
-          { long: true },
-        ),
-      ).rejects.toThrow(/^400%: .* outside the viewport/s);
-    },
-  );
 });
 
 describe("big variant", () => {

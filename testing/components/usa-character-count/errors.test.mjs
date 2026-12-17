@@ -200,26 +200,4 @@ describe("consumer review example", () => {
     await openCharacterCount("review");
     await expectReviewBeforeSend(page);
   });
-
-  /**
-   * Scenario: the message form gets `novalidate`, so the browser sends an
-   * over-limit message to review.
-   * Expected: the review check rejects the form, and the review step shows the
-   * over-limit text.
-   */
-  test(
-    "[CC-E03] A form that sends over-limit text fails the review check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openCharacterCount("review");
-      await page
-        .locator("#message-form")
-        .evaluate((form) => form.setAttribute("novalidate", ""));
-      await expect(expectReviewBeforeSend(page)).rejects.toThrow(/to be/);
-      expect(await page.locator("#message-review").isVisible()).toBe(true);
-      expect(await page.locator("#message-summary").innerText()).toBe(
-        text(textarea.limit + 2),
-      );
-    },
-  );
 });

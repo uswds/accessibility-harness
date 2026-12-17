@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-side-navigation/browser.mjs";
+import { test } from "#components/usa-side-navigation/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectLinksFit,
@@ -91,51 +91,5 @@ describe("three-levels variant", () => {
   }) => {
     await openSideNavigation("three-levels");
     await expectTextSpacingKeepsLinksReadable(page, "three-levels");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the grandchild links on one line, then run the reflow
-   * check.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test("[SN-R01] A link that cannot wrap fails the reflow check", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("three-levels");
-    await page.addStyleTag({
-      content:
-        ".usa-sidenav__sublist .usa-sidenav__sublist a { white-space: nowrap !important; }",
-    });
-    await expect(expectLongLinksReflow(page, "three-levels")).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: fix the child links at their unspaced height with hidden
-   * overflow, then run the text spacing check.
-   * Expected: the check rejects text the child links clip.
-   */
-  test("[SN-R02] A link of fixed height fails the text spacing check", async ({
-    page,
-    openSideNavigation,
-  }) => {
-    await openSideNavigation("two-levels");
-    await page.addStyleTag({
-      content:
-        ".usa-sidenav__sublist a { height: 32px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsLinksReadable(page, "two-levels"),
-    ).rejects.toThrow("Text is clipped by A");
   });
 });

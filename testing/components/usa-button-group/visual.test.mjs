@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-button-group/browser.mjs";
+import { test } from "#components/usa-button-group/browser.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import {
   expectCurrentSegmentDiffersInLightness,
@@ -9,19 +9,6 @@ import {
   expectOutlineStrokeInEachState,
   expectTextContrastInEachState,
 } from "#components/usa-button-group/assertions.mjs";
-
-/**
- * Inject `css` into every page the test opens from now on, for checks that
- * compare two stories.
- */
-const styleEveryPage = (page, css) =>
-  page.addInitScript((content) => {
-    document.addEventListener("DOMContentLoaded", () => {
-      const style = document.createElement("style");
-      style.textContent = content;
-      document.head.append(style);
-    });
-  }, css);
 
 describe("default variant", () => {
   /**
@@ -317,172 +304,6 @@ describe("segmented-aria-disabled configuration", () => {
     "[BG-V06] Disabled buttons differ from enabled ones in lightness",
     { tags: ["BT-DISABLED-COLOR-ONLY"] },
     async ({ page, openButtonGroup }) => {
-      await expectDisabledButtonsDifferInLightness(page, openButtonGroup, {
-        variant: "segmented-aria-disabled",
-        enabledVariant: "segmented",
-      });
-    },
-  );
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: the default story's buttons lose their focus outline.
-   * Expected: the focus ring check rejects the first focused button.
-   */
-  test("[BG-V01] A button without a focus ring fails the focus ring check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await page.addStyleTag({
-      content: ".usa-button:focus { outline: none !important; }",
-    });
-    await expect(expectFocusRingOnEachFocusableButton(page)).rejects.toThrow(
-      /Back in group 1 focus ring (width|style)/,
-    );
-  });
-
-  /**
-   * Scenario: a focused segment loses the z-index that lifts it above its
-   * neighbors.
-   * Expected: the complete ring check rejects Map in the first group of
-   * filled segments, whose right ring edge Hybrid, painted after it, covers.
-   */
-  test("[BG-V01] A focused segment drawn under its neighbor fails the complete ring check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented");
-    await page.addStyleTag({
-      content:
-        ".usa-button-group--segmented .usa-button:focus { z-index: auto !important; }",
-    });
-    await expect(
-      expectFocusRingOnEachFocusableButton(page, { complete: true }),
-    ).rejects.toThrow(
-      /Map in group 2 right edge of the focus ring must be painted/,
-    );
-  });
-
-  /**
-   * Scenario: the default story's labels are painted dark blue on the blue
-   * fill.
-   * Expected: the text contrast check rejects the idle Continue label.
-   */
-  test("[BG-V02] A dark label on the blue fill fails the text contrast check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await page.addStyleTag({
-      content: ".usa-button { color: rgb(26, 68, 128) !important; }",
-    });
-    await expect(expectTextContrastInEachState(page)).rejects.toThrow(
-      /"Continue" \(idle in group 1\) must contrast/,
-    );
-  });
-
-  /**
-   * Scenario: the default story's outline stroke is painted pale gray.
-   * Expected: the stroke contrast check rejects the idle Back stroke.
-   */
-  test("[BG-V03] A pale outline stroke fails the stroke contrast check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("default");
-    await page.addStyleTag({
-      content:
-        ".usa-button--outline { box-shadow: inset 0 0 0 2px rgb(220, 224, 228) !important; }",
-    });
-    await expect(expectOutlineStrokeInEachState(page)).rejects.toThrow(
-      /Back in group 1 idle \w+ boundary/,
-    );
-  });
-
-  /**
-   * Scenario: the segmented story's focus ring is painted near white.
-   * Expected: the ring contrast check rejects the Map focus ring.
-   */
-  test("[BG-V04] A near-white focus ring fails the ring contrast check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented");
-    await page.addStyleTag({
-      content:
-        ".usa-button:focus { outline-color: rgb(250, 250, 250) !important; }",
-    });
-    await expect(expectFocusRingContrastOnEachButton(page)).rejects.toThrow(
-      /Map in group 1 \w+ focus ring/,
-    );
-  });
-
-  /**
-   * Scenario: the first segmented group's Map button is painted like the
-   * outline buttons beside it, with no fill and a blue label.
-   * Expected: the current segment check rejects Map against Hybrid.
-   */
-  test("[BG-V05] A current segment painted like the others fails the current segment check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await openButtonGroup("segmented");
-    await page.addStyleTag({
-      content:
-        ".usa-button-group--segmented .usa-button:not(.usa-button--outline) { background-color: transparent !important; color: rgb(0, 94, 162) !important; }",
-    });
-    await expect(expectCurrentSegmentDiffersInLightness(page)).rejects.toThrow(
-      /Map in group 1 and Hybrid must differ in lightness/,
-    );
-  });
-
-  /**
-   * Scenario: the disabled Continue button gets a red fill and white label,
-   * a change of hue with little change in lightness.
-   * Expected: the lightness check rejects the disabled Continue button.
-   */
-  test("[BG-V06] A disabled button that changes only hue fails the lightness check", async ({
-    page,
-    openButtonGroup,
-  }) => {
-    await styleEveryPage(
-      page,
-      ".usa-button:disabled { background-color: rgb(190, 0, 0) !important; color: white !important; }",
-    );
-    await expect(
-      expectDisabledButtonsDifferInLightness(page, openButtonGroup, {
-        variant: "disabled",
-        enabledVariant: "default",
-      }),
-    ).rejects.toThrow(
-      /Continue in group 1, unavailable and enabled, must differ in lightness/,
-    );
-  });
-});
-
-describe("positive controls", () => {
-  /**
-   * Scenario: disabled and aria-disabled segments get a black body, with no
-   * stroke, and a white label.
-   * Expected: the lightness check accepts them against every enabled style,
-   * so its rejection of the shipped colors is not a measuring fault.
-   */
-  test(
-    "[BG-V06] A disabled segment with a black body and white label passes the lightness check",
-    { tags: ["control"] },
-    async ({ page, openButtonGroup }) => {
-      await styleEveryPage(
-        page,
-        '.usa-button:disabled, .usa-button[aria-disabled="true"] { background-color: rgb(0, 0, 0) !important; box-shadow: none !important; color: rgb(255, 255, 255) !important; }',
-      );
       await expectDisabledButtonsDifferInLightness(page, openButtonGroup, {
         variant: "segmented-aria-disabled",
         enabledVariant: "segmented",

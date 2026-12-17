@@ -66,29 +66,3 @@ describe("test variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the alert's link also records an
-   * activation when a touch starts on it.
-   * Expected: the tap check rejects the second activation from one tap.
-   */
-  test(
-    "[AL-T01] A link that also activates on touch start fails the tap check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("error", async (page) => {
-        await page
-          .locator(alertLinks)
-          .evaluate((link) =>
-            link.addEventListener("touchstart", () =>
-              window.alertClicks.push(link.textContent.trim()),
-            ),
-          );
-        await expect(expectTapActivatesOnce(page, "error")).rejects.toThrow(
-          /Links activated by the tap/,
-        );
-      });
-    },
-  );
-});

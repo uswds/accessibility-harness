@@ -12,8 +12,9 @@ import { useFixtureServer } from "#support/fixture-server.mjs";
  * checks. no-missing-references also catches an aria-controls value that names
  * no element.
  */
-const { expectRuleViolation, expectValidMarkup, expectValidResponse } =
-  createMarkupChecks({ "no-missing-references": "error" });
+const { expectValidMarkup, expectValidResponse } = createMarkupChecks({
+  "no-missing-references": "error",
+});
 
 const server = useFixtureServer(startFixtureServer);
 
@@ -173,110 +174,4 @@ describe("in-header variant", () => {
       "Language tag problems",
     ).toEqual([]);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: a button with two aria-controls attributes, validated as raw
-   * text and then parsed by JSDOM.
-   * Expected: validation rejects the duplicate attribute, which JSDOM would
-   * silently drop.
-   */
-  test(
-    "[LN-M01-template] A duplicate attribute that parsing would drop fails validation",
-    { tags: ["control"] },
-    async () => {
-      const raw =
-        '<button type="button" aria-controls="language-options" aria-controls="other">Languages</button><ul id="language-options"></ul><ul id="other"></ul>';
-      await expectRuleViolation(raw, "no-dup-attr");
-      const dom = new JSDOM(raw);
-      expect(
-        dom.window.document.querySelector("button").getAttributeNames(),
-        "Parsed button attributes",
-      ).toEqual(["type", "aria-controls"]);
-      dom.window.close();
-    },
-  );
-
-  /**
-   * Scenario: the three-or-more story rendered twice on one page.
-   * Expected: validation rejects the repeated list ID.
-   */
-  test(
-    "[LN-M01] A selector rendered twice fails validation",
-    { tags: ["control"] },
-    async () => {
-      const markup = await rawMarkupFor("three-or-more");
-      await expectRuleViolation(`${markup}${markup}`, "no-dup-id");
-    },
-  );
-
-  /**
-   * Scenario: a div directly inside the language list.
-   * Expected: validation rejects the list's content.
-   */
-  test(
-    "[LN-M01] A div inside the language list fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<ul class="usa-language__submenu"><div>Español</div></ul>',
-        "element-permitted-content",
-      );
-    },
-  );
-
-  /**
-   * Scenario: a button whose aria-controls names no element.
-   * Expected: validation rejects the missing reference.
-   */
-  test(
-    "[LN-M01] An aria-controls value that names nothing fails validation",
-    { tags: ["control"] },
-    async () => {
-      await expectRuleViolation(
-        '<button type="button" aria-controls="language-options">Languages</button>',
-        "no-missing-references",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the three-or-more story with its list moved before its button.
-   * Expected: the reference check rejects the list that no longer follows
-   * the button.
-   */
-  test(
-    "[LN-M02] A list that does not follow its button fails the reference check",
-    { tags: ["control"] },
-    async () => {
-      const dom = new JSDOM(await rawMarkupFor("three-or-more"));
-      const list = dom.window.document.querySelector("#language-options");
-      list.parentElement.prepend(list);
-      const html = dom.serialize();
-      dom.window.close();
-      expect(listReferenceProblems(html)).toEqual([
-        "List language-options does not directly follow its button",
-      ]);
-    },
-  );
-
-  /**
-   * Scenario: the three-or-more story with its Spanish link's lang changed to
-   * the unassigned subtag "qqq" and its French link's to "fr_FR".
-   * Expected: the language tag check rejects both values.
-   */
-  test(
-    "[LN-M03] An unknown or malformed lang value fails the language tag check",
-    { tags: ["control"] },
-    async () => {
-      const html = (await rawMarkupFor("three-or-more"))
-        .replace('lang="es"', 'lang="qqq"')
-        .replace('lang="fr"', 'lang="fr_FR"');
-      expect(languageTagProblems(html)).toEqual([
-        '"qqq" names no known language',
-        '"fr_FR" is not a well-formed language tag',
-      ]);
-    },
-  );
 });

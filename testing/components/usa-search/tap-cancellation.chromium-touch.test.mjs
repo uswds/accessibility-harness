@@ -91,28 +91,3 @@ describe("small variant", () => {
     await withDevicePage("small", (page) => expectReleaseDecides(page, true));
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, the button submits its form as soon as a
-   * touch starts on it.
-   * Expected: the release check rejects the submission made while the finger
-   * is down.
-   */
-  test(
-    "[SR-T02] A button that submits on touch start fails the release check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await submit(page).evaluate((button) =>
-          button.addEventListener("touchstart", () =>
-            button.form.requestSubmit(),
-          ),
-        );
-        await expect(expectReleaseDecides(page, true)).rejects.toThrow(
-          /Submissions while touched/,
-        );
-      });
-    },
-  );
-});

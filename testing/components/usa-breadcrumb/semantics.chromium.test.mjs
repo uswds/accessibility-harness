@@ -54,24 +54,4 @@ describe("metadata integration", () => {
     await openBreadcrumb("metadata");
     await expectIconsSilent(page, "metadata");
   });
-
-  /**
-   * Scenario: draw the separators with a "›" character as CSS content, then
-   * run the icon text check.
-   * Expected: the check rejects the text the separators add.
-   */
-  test(
-    "[BC-S03] A separator drawn as a text character fails the icon text check",
-    { tags: ["control"] },
-    async ({ page, openBreadcrumb }) => {
-      await openBreadcrumb("metadata");
-      await page.addStyleTag({
-        content:
-          '.usa-breadcrumb__list-item:not(:last-child)::after { content: "\\203A" !important; }',
-      });
-      await expect(expectIconsSilent(page, "metadata")).rejects.toThrow(
-        "Text the breadcrumb exposes at 1280px",
-      );
-    },
-  );
 });

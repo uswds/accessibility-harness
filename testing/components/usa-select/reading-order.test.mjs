@@ -60,27 +60,3 @@ describe("consumer review example", () => {
     await expectReadingOrderMatchesLayout(page, "combobox", [reviewButton]);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the form becomes a column laid out bottom to top, so the label
-   * paints below the select it precedes in the DOM.
-   * Expected: the reading order check rejects the select painted above its
-   * label.
-   */
-  test(
-    "[SL-O01] A label painted below its select fails the reading order check",
-    { tags: ["control"] },
-    async ({ page, openSelect }) => {
-      await openSelect();
-      await page.addStyleTag({
-        content: ".usa-form { display: flex; flex-direction: column-reverse; }",
-      });
-      await expect(
-        expectReadingOrderMatchesLayout(page, "combobox"),
-      ).rejects.toThrow(
-        "Select parts: item 2 is neither right of nor below item 1",
-      );
-    },
-  );
-});

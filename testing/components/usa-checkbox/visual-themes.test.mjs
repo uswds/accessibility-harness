@@ -8,15 +8,12 @@ import {
   rgb,
   solidColors,
 } from "#support/color.mjs";
-import { expectFocus } from "#support/focus.mjs";
 import { expectForcedColorsApplied } from "#support/forced-colors.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import { capture, expectPaintedFocus, focusCrop } from "#support/pixels.mjs";
 import {
-  boundaryCrop,
   expectDistinctCheckboxShapes,
-  expectPaintedBoundary,
   expectPaintedSymbol,
   indicatorCrop,
   expectShadowBoundaryContrast,
@@ -242,83 +239,6 @@ describe("compiled default theme, default variant", () => {
     await openCheckbox("indeterminate", { theme: "default" });
     await expectFocusRingContrastAt(page, 2);
   });
-
-  /**
-   * Scenario: take the checked option's symbol shape and use it for both the
-   * checked and mixed states.
-   * Expected: the color-independent shape check rejects the identical checked
-   * and mixed shapes.
-   */
-  test(
-    "[CB-V12] A checkmark in place of the mixed bar fails the color-independent shape check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("indeterminate");
-      const shape = await symbolShapeAt(page, 0);
-      expect(() =>
-        expectDistinctCheckboxShapes({
-          unchecked: { pixels: 0 },
-          checked: shape,
-          mixed: shape,
-        }),
-      ).toThrow(/expected \d+ to be less than or equal to 4/);
-    },
-  );
-
-  /**
-   * Scenario: make the example container clip its overflow with no padding, then
-   * Tab to the first option.
-   * Expected: the focus paint check reports the missing left edge.
-   */
-  test(
-    "[CB-V14] A container that clips the left focus edge fails the focus paint check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox();
-      await page.addStyleTag({
-        content: "#checkbox-example { overflow: hidden; padding: 0; }",
-      });
-      await page.locator("#before-checkbox").focus();
-      await page.keyboard.press("Tab");
-      const input = page.getByRole("checkbox").first();
-      await expectFocus(page, await input.getAttribute("id"));
-      const label = labelAt(page, 0);
-      const clip = await focusCrop(label);
-      const color = await label.evaluate(
-        (element) => getComputedStyle(element, "::before").outlineColor,
-      );
-      const focused = await capture(page, clip);
-      await input.evaluate((element) => element.blur());
-      const blurred = await capture(page, clip);
-      expect(() => expectPaintedFocus(blurred, focused, rgb(color))).toThrow(
-        /left edge/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: repaint the focus ring light gray in the compiled default theme,
-   * then Tab to the third option.
-   * Expected: the ring contrast check reports contrast below 3:1 against the
-   * white page.
-   */
-  test(
-    "[CB-V17] A pale focus ring fails the ring contrast check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("indeterminate", { theme: "default" });
-      await page.addStyleTag({
-        content: `
-          .usa-checkbox__input:focus + .usa-checkbox__label::before {
-            outline-color: rgb(200, 200, 200) !important;
-          }
-        `,
-      });
-      await expect(expectFocusRingContrastAt(page, 2)).rejects.toThrow(
-        /must contrast at least 3:1 with adjacent rgb\(255, 255, 255\)/,
-      );
-    },
-  );
 });
 
 describe("compiled default theme, tile variant", () => {
@@ -497,30 +417,6 @@ describe("inverse theme, default variant", () => {
     await openCheckbox("indeterminate", { theme: "inverse" });
     await expectFocusRingContrastAt(page, 2);
   });
-
-  /**
-   * Scenario: in the inverse theme, hide the third option's indicator.
-   * Expected: the boundary pixel check reports an unpainted edge.
-   */
-  test(
-    "[CB-V15] An unpainted themed boundary fails the boundary pixel check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await openCheckbox("indeterminate", { theme: "inverse" });
-      const label = labelAt(page, 2);
-      const shadow = await label.evaluate(
-        (element) => getComputedStyle(element, "::before").boxShadow,
-      );
-      const boundary = rgb(shadow.match(/^rgb\([^)]+\)/)[0]);
-      await page.addStyleTag({
-        content: ".usa-checkbox__label::before { opacity: 0 !important; }",
-      });
-      const screenshot = await capture(page, await boundaryCrop(label));
-      expect(() => expectPaintedBoundary(screenshot, boundary)).toThrow(
-        /edge of the checkbox boundary must be painted/,
-      );
-    },
-  );
 });
 
 describe("inverse theme, tile variant", () => {

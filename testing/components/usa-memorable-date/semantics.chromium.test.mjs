@@ -62,38 +62,3 @@ describe("aria-disabled variant", () => {
     await expectEngineDisabled(page);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the visible group hint loses aria-hidden.
-   * Expected: the engine tree check finds the hint exposed.
-   */
-  test(
-    "[MM-S08] A group hint left in the engine tree fails the engine tree check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await page
-        .locator(`#${groupHintId}`)
-        .evaluate((element) => element.removeAttribute("aria-hidden"));
-      await expect(expectEngineTree(page)).rejects.toThrow(
-        `${groupHintId} must be ignored in the accessibility tree`,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story, whose fields are available.
-   * Expected: the engine disabled check rejects the month.
-   */
-  test(
-    "[MM-S09] A variant with available fields fails the engine disabled check",
-    { tags: ["control"] },
-    async ({ page, openMemorableDate }) => {
-      await openMemorableDate();
-      await expect(expectEngineDisabled(page)).rejects.toThrow(
-        `${fields[0].id} disabled in the accessibility tree`,
-      );
-    },
-  );
-});

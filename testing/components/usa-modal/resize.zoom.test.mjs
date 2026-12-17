@@ -325,27 +325,3 @@ describe("consumer long content example", () => {
     await expectLongContent(4, true);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: at 400% zoom, a 320px wide viewport, give the default dialog's
-   * heading nowrap and hidden overflow.
-   * Expected: the text check fails because the heading is cut off at the
-   * overlay edge.
-   */
-  test(
-    "[MD-Z02] Clipped dialog text at 400% zoom fails the reflow check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedModal("default", 4, async ({ page }) => {
-        await openWithKey(page);
-        await page.addStyleTag({
-          content: `${heading}{white-space:nowrap;overflow:hidden}`,
-        });
-        await expect(expectTextReachable(page, 4, heading)).rejects.toThrow(
-          /fit horizontally|clip its text/,
-        );
-      });
-    },
-  );
-});

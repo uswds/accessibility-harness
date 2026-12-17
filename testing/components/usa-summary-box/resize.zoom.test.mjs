@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-summary-box/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -56,64 +56,4 @@ describe("default variant", () => {
   test("[SB-Z02] Long content wraps with bullets beside the items and keyboard use works at 400% zoom", async () => {
     await expectUsableAtEachZoom([4], lengthenSummaryBox);
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: hold the summary box to a fixed height with visible overflow
-   * at 200% zoom.
-   * Expected: the check rejects the text that runs past the box's border.
-   */
-  test(
-    "[SB-Z01] A summary box of fixed height at 200% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom([2], (page) =>
-          page.addStyleTag({
-            content: ".usa-summary-box { height: 6rem !important; }",
-          }),
-        ),
-      ).rejects.toThrow("Text extends outside label 1");
-    },
-  );
-
-  /**
-   * Scenario: keep the long third item on one line at 400% zoom.
-   * Expected: the check rejects item text outside the viewport.
-   */
-  test(
-    "[SB-Z02] An item that cannot wrap at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom([4], async (page) => {
-          await lengthenSummaryBox(page);
-          await page.addStyleTag({
-            content:
-              ".usa-summary-box li:nth-child(3) { white-space: nowrap !important; }",
-          });
-        }),
-      ).rejects.toThrow("outside the viewport");
-    },
-  );
-
-  /**
-   * Scenario: remove the list's bullets at 400% zoom.
-   * Expected: the check rejects items with no ink beside them.
-   */
-  test(
-    "[SB-Z02] A list without bullets at 400% zoom fails the zoom check",
-    { tags: ["control"] },
-    async () => {
-      await expect(
-        expectUsableAtEachZoom([4], (page) =>
-          page.addStyleTag({
-            content:
-              ".usa-summary-box .usa-list { list-style-type: none !important; }",
-          }),
-        ),
-      ).rejects.toThrow("marker is not painted beside the item");
-    },
-  );
 });

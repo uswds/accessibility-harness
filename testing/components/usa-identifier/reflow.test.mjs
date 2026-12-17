@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-identifier/browser.mjs";
+import { test } from "#components/usa-identifier/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   tabletViewport,
@@ -165,52 +165,5 @@ describe("taxpayer-disclaimer-spanish variant", () => {
       page,
       "taxpayer-disclaimer-spanish",
     );
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: keep the required links on one line, then run the reflow
-   * check.
-   * Expected: the check rejects link text outside the viewport.
-   */
-  test("[ID-R01] A required link that cannot wrap fails the reflow check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await page.addStyleTag({
-      content:
-        ".usa-identifier__required-link { white-space: nowrap !important; }",
-    });
-    await expect(expectLongLinksReflow(page, "default")).rejects.toThrow(
-      "outside the viewport",
-    );
-  });
-
-  /**
-   * Scenario: fix the required links at one line's height with hidden
-   * overflow, then run the text spacing check.
-   * Expected: the check rejects the link text that the spaced lines push
-   * past the fixed height at 1280px.
-   */
-  test("[ID-R02] A required link of fixed height fails the text spacing check", async ({
-    page,
-    openIdentifier,
-  }) => {
-    await openIdentifier("default");
-    await page.addStyleTag({
-      content:
-        ".usa-identifier__required-link { height: 22px !important; overflow: hidden !important; }",
-    });
-    await expect(
-      expectTextSpacingKeepsTextReadable(page, "default"),
-    ).rejects.toThrow(/^1280px: .*Text is clipped by A/s);
   });
 });

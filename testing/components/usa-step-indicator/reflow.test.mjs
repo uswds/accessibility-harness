@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-step-indicator/browser.mjs";
+import { test } from "#components/usa-step-indicator/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   expectIndicatorFits,
@@ -201,93 +201,5 @@ describe("short variant", () => {
   }) => {
     await openStepIndicator("short");
     await expectTextSpacingFits(page, "short");
-  });
-});
-
-/**
- * Negative controls break one layout detail and prove the named check
- * rejects it.
- * Scenario: a step indicator example with one layout detail broken, as each
- * control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: at 320px each segment keeps a 100px minimum width, so the five
-   * segments need 500px and the last ones run past the right edge.
-   * Expected: the fit check reports the segments outside the viewport.
-   */
-  test("[SI-R01] A segment list too wide for the 320px viewport fails the fit check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await page.addStyleTag({
-      content: ".usa-step-indicator__segment { min-width: 100px; }",
-    });
-    await expect(expectFitsAtNarrowWidth(page, "default")).rejects.toThrow(
-      /Segment 4 spans/,
-    );
-  });
-
-  /**
-   * Scenario: at 320px the long heading label may not wrap, so it runs past
-   * the right edge, where the body's overflow-x: hidden cuts it off.
-   * Expected: the fit check reports the label ending outside the viewport.
-   */
-  test("[SI-R01] A heading label that does not wrap at 320px fails the fit check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await lengthenHeading(page);
-    await page.addStyleTag({
-      content: ".usa-step-indicator__heading-text { white-space: nowrap; }",
-    });
-    await expect(expectFitsAtNarrowWidth(page, "default")).rejects.toThrow(
-      /ends outside the viewport/,
-    );
-  });
-
-  /**
-   * Scenario: with text spacing applied at 1280px, each step label is held
-   * to one line's height with hidden overflow, so the wrapped labels lose
-   * their second line.
-   * Expected: the text spacing check reports the clipped label text.
-   */
-  test("[SI-R02] A step label held to one line fails the text spacing check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await page.addStyleTag({
-      content:
-        "main .usa-step-indicator__segment-label { height: 1em !important; overflow: hidden !important; }",
-    });
-    await expect(expectTextSpacingFits(page, "default")).rejects.toThrow(
-      /Text is clipped by SPAN/,
-    );
-  });
-
-  /**
-   * Scenario: with text spacing applied at 1280px, the last segment may
-   * shrink below its content and its label may not wrap, so "Review and
-   * submit" runs past the right edge of its segment, where no other label
-   * overlaps it.
-   * Expected: the text spacing check reports the label text extending past
-   * its segment.
-   */
-  test("[SI-R02] A step label wider than its segment fails the text spacing check", async ({
-    page,
-    openStepIndicator,
-  }) => {
-    await openStepIndicator("default");
-    await page.addStyleTag({
-      content:
-        "main .usa-step-indicator__segment:last-child { min-width: 0 !important; } main .usa-step-indicator__segment:last-child .usa-step-indicator__segment-label { white-space: nowrap !important; }",
-    });
-    await expect(expectTextSpacingFits(page, "default")).rejects.toThrow(
-      /Label 5 text extends past its segment/,
-    );
   });
 });

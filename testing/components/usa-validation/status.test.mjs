@@ -4,7 +4,6 @@ import { expectFocus, isFocused } from "#support/focus.mjs";
 import {
   code,
   comment,
-  fieldLocator,
   itemsFor,
   openPaused,
   recordStatusWrites,
@@ -112,45 +111,6 @@ async function expectStatusOnceAfterLeaving(page, field) {
   expect(writes.length, "Status writes after Tab").toBeLessThanOrEqual(1);
 }
 
-/**
- * Installs a capture listener that stops the USWDS handler for the code field
- * and runs the same checks with one shared debounce, writing the summary
- * `copies` times once typing pauses.
- */
-async function installSharedDebounce(page, copies) {
-  await page.addInitScript((times) => {
-    let timer;
-    window.addEventListener(
-      "input",
-      (event) => {
-        const field = event.target;
-        if (field.id !== "code") return;
-        event.stopImmediatePropagation();
-        const summary = [...document.querySelectorAll("#validate-code li")]
-          .map((item) => {
-            const met = new RegExp(
-              field.dataset[
-                `validate${item.dataset.validator[0].toUpperCase()}${item.dataset.validator.slice(1)}`
-              ],
-            ).test(field.value);
-            item.classList.toggle("usa-checklist__item--checked", met);
-            const label = `${item.textContent} status ${met ? "complete" : "incomplete"}`;
-            item.setAttribute("aria-label", label);
-            return `${label}. `;
-          })
-          .join("");
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const status = document.getElementById("code-sr-summary");
-          for (let write = 0; write < times; write += 1)
-            status.textContent = summary;
-        }, 1000);
-      },
-      true,
-    );
-  }, copies);
-}
-
 describe("default variant", () => {
   test("[VL-L01] One key updates the requirement list at once and the status 1000 ms later, keeping focus", async ({
     page,
@@ -222,85 +182,4 @@ describe("textarea variant", () => {
     await openPaused(page, openValidation, comment);
     await expectStatusOnceAfterLeaving(page, comment);
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: an input listener on the code field writes the summary at once,
-   * without waiting for a pause.
-   * Expected: the timing check rejects the status written before 1000 ms.
-   */
-  test(
-    "[VL-L01] A status written at once fails the timing check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openPaused(page, openValidation, code);
-      await fieldLocator(page, code).evaluate((field) =>
-        field.addEventListener("input", () => {
-          document.getElementById("code-sr-summary").textContent = field.value;
-        }),
-      );
-      await expect(expectListThenStatus(page, code)).rejects.toThrow(
-        /State after one key/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the code field's checks run with one shared debounce that
-   * writes the final summary twice once typing pauses.
-   * Expected: the repeat check rejects the second write of the same text.
-   */
-  test(
-    "[VL-L02] A status written twice after typing pauses fails the repeat check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await installSharedDebounce(page, 2);
-      await openPaused(page, openValidation, code);
-      await expect(expectOneSummaryAfterTyping(page, code)).rejects.toThrow(
-        /Status writes once typing has paused for 1000 ms/,
-      );
-    },
-  );
-
-  /**
-   * Scenario: a change listener on the comment field writes the summary again
-   * at once, so leaving the field writes it twice.
-   * Expected: the rewrite check rejects the second write after Tab.
-   */
-  test(
-    "[VL-L03] A comment status written twice after Tab fails the rewrite check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await openPaused(page, openValidation, comment);
-      await fieldLocator(page, comment).evaluate((field) =>
-        field.addEventListener("change", () => {
-          const status = document.getElementById("comment-sr-summary");
-          const current = status.textContent;
-          status.textContent = current;
-        }),
-      );
-      await expect(expectStatusOnceAfterLeaving(page, comment)).rejects.toThrow(
-        /Status writes after Tab/,
-      );
-    },
-  );
-});
-
-describe("positive controls", () => {
-  /**
-   * Scenario: the code field's checks run with one shared debounce that
-   * writes the final summary once typing pauses.
-   * Expected: the repeat check accepts the single write, so its failure on
-   * the shipped script comes from the repeated writes.
-   */
-  test(
-    "[VL-L02] A status written once after typing pauses passes the repeat check",
-    { tags: ["control"] },
-    async ({ page, openValidation }) => {
-      await installSharedDebounce(page, 1);
-      await openPaused(page, openValidation, code);
-      await expectOneSummaryAfterTyping(page, code);
-    },
-  );
 });

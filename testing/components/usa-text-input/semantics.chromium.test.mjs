@@ -63,38 +63,3 @@ describe("aria-disabled variant", () => {
     await expectEngineDisabled(page);
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: the textarea gets aria-multiline="false".
-   * Expected: the engine line check finds a single-line textarea.
-   */
-  test(
-    "[TI-S06] A textarea marked single-line fails the engine line check",
-    { tags: ["control"] },
-    async ({ page, openTextInput }) => {
-      await openTextInput("default");
-      await page
-        .locator(`#${textarea.id}`)
-        .evaluate((field) => field.setAttribute("aria-multiline", "false"));
-      await expect(expectEngineLines(page)).rejects.toThrow(
-        `${textarea.id} multi-line in the accessibility tree`,
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default story, whose fields are available.
-   * Expected: the engine disabled check rejects the input.
-   */
-  test(
-    "[TI-S07] A variant with available fields fails the engine disabled check",
-    { tags: ["control"] },
-    async ({ page, openTextInput }) => {
-      await openTextInput("default");
-      await expect(expectEngineDisabled(page)).rejects.toThrow(
-        `${input.id} disabled in the accessibility tree`,
-      );
-    },
-  );
-});

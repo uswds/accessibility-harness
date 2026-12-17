@@ -1,6 +1,7 @@
 name: Checks
-# Lint, formatting and the harness's own unit and traceability checks. Needs
-# no browsers, readers or secrets, so it runs on every pull request.
+# Lint, formatting, the harness's own unit and traceability checks, and the
+# controls that prove the shared assertion helpers in Chromium. Needs no
+# readers or secrets, so it runs on every pull request.
 on:
   pull_request:
   push:
@@ -25,3 +26,5 @@ jobs:
       - run: npm run lint
       - run: npm run prettier:check
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:controls

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-character-count/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { expectTextAndFieldsFit } from "#components/usa-character-count/fit.mjs";
@@ -8,7 +8,6 @@ import {
   openZoomedCharacterCount,
 } from "#components/usa-character-count/zoom.mjs";
 import {
-  textarea,
   typeOverLimit,
   typeUnderLimit,
 } from "#components/usa-character-count/count.mjs";
@@ -59,50 +58,4 @@ describe("default variant", () => {
       expectZoomedCountsFit(zoomed, 4),
     );
   });
-});
-
-describe("negative controls", () => {
-  /**
-   * Negative controls break one fixture detail at browser zoom and prove the
-   * fit check rejects it.
-   * Scenario: at 200% zoom the viewport is 640px wide, and the textarea is
-   * fixed at 700px, which forces horizontal scrolling.
-   * Expected: the fit check rejects the textarea that ends outside the
-   * viewport.
-   */
-  test(
-    "[CC-Z01] A field wider than the zoomed viewport fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedCharacterCount(2, async (zoomed) => {
-        await zoomed.page.addStyleTag({
-          content: `#${textarea.id} { max-width: none !important; width: 700px !important; }`,
-        });
-        await expect(expectTextAndFieldsFit(zoomed.page)).rejects.toThrow(
-          /with-hint-textarea ends outside the viewport/,
-        );
-      });
-    },
-  );
-
-  /**
-   * Scenario: at 400% zoom the painted counts are held to 6px tall with hidden
-   * overflow, so each clips its own text.
-   * Expected: the fit check rejects the clipped count.
-   */
-  test(
-    "[CC-Z02] A clipped count at 400% zoom fails the fit check",
-    { tags: ["control"] },
-    async () => {
-      await withZoomedCharacterCount(4, async (zoomed) => {
-        await zoomed.page.addStyleTag({
-          content:
-            ".usa-character-count__status { height: 6px; overflow: hidden; }",
-        });
-        await expect(expectTextAndFieldsFit(zoomed.page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });

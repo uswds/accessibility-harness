@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-footer/browser.mjs";
+import { test } from "#components/usa-footer/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport } from "#support/layout.mjs";
 import { expectValidMarkup } from "#support/markup.mjs";
@@ -47,39 +47,5 @@ describe("consumer sign-up example", () => {
     await expectValidMarkup(await page.content(), "Page with the error");
     await showSignupStatus(page);
     await expectValidMarkup(await page.content(), "Page with the status");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the big story with one detail broken, as each control describes.
- * Expected: validation reports the html-validate rule for that break.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: at 320px, give the second section's list the first one's ID,
-   * as a script would if it reused one generated ID, then validate.
-   * Expected: the validator reports no-dup-id on the serialized page.
-   */
-  test("[FT-M01-script] A repeated list ID fails validation", async ({
-    page,
-    openFooter,
-  }) => {
-    await openFooter("big");
-    await resizeFooter(page, narrowViewport);
-    const firstId = await sectionButtons(page)
-      .first()
-      .getAttribute("aria-controls");
-    await page
-      .locator(
-        `#${await sectionButtons(page).nth(1).getAttribute("aria-controls")}`,
-      )
-      .evaluate((list, id) => {
-        list.id = id;
-      }, firstId);
-    await expect(
-      expectValidMarkup(await page.content(), "Scripted page at 320px"),
-    ).rejects.toThrow(/no-dup-id/);
   });
 });

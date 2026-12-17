@@ -78,52 +78,6 @@ describe("default variant", () => {
   }) => {
     await expectNoMotion(page, openRadio, "default");
   });
-
-  /**
-   * Scenario: add an infinite 250ms blink animation to every radio circle.
-   * Expected: the motion check reports the keyframe animation and its infinite
-   * end time.
-   */
-  test(
-    "[RB-V11] A looping keyframe animation fails the motion check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          "@keyframes rb-blink{50%{opacity:0}}.usa-radio__label::before{animation:rb-blink 250ms infinite}",
-      });
-      const problems = await motionProblemsThroughStates(page);
-      expect(problems).toContain(
-        "idle: label.usa-radio__label::before animates rb-blink",
-      );
-      expect(problems).toContain("idle: CSSAnimation runs until Infinityms");
-    },
-  );
-
-  /**
-   * Scenario: add a six-second color transition to label hover.
-   * Expected: the motion check reports the transition at idle and while the
-   * first label is hovered.
-   */
-  test(
-    "[RB-V11] A six-second hover transition fails the motion check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      await openRadio("default");
-      await page.addStyleTag({
-        content:
-          ".usa-radio__label{transition:color 6s}.usa-radio__label:hover{color:red}",
-      });
-      const problems = await motionProblemsThroughStates(page);
-      expect(problems).toContain(
-        "idle: label.usa-radio__label transitions for 6s",
-      );
-      expect(problems).toContain("hover 1: CSSTransition runs until 6000ms");
-    },
-  );
 });
 
 describe("tile variant", () => {

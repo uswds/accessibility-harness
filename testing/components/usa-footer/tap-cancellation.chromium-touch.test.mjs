@@ -291,36 +291,3 @@ describe("consumer sign-up example", () => {
     );
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the sign-up example with one detail broken, as the control
- * describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: on an emulated phone, the Sign up button submits its form as
-   * soon as a touch starts on it, then run the release check.
-   * Expected: the check rejects the submission made while the finger is
-   * down.
-   */
-  test("[FT-T01] A Sign up button that submits on touch start fails the release check", async () => {
-    await withTouchPage(
-      "signup",
-      signupButtonOf,
-      async (context) => {
-        await context.element.evaluate((button) =>
-          button.addEventListener("touchstart", () =>
-            button.form.requestSubmit(),
-          ),
-        );
-        await expect(expectSignupSubmitsOnRelease(context)).rejects.toThrow(
-          "Touch down must not submit the sign-up form",
-        );
-      },
-      signupTouch,
-    );
-  });
-});

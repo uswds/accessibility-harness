@@ -131,39 +131,6 @@ async function expectMoveOutsideCancels({
   ).toEqual([]);
 }
 
-/**
- * A consumer script that activates the title link a touch starts on: on the
- * touch itself with `on: "touchstart"`, or on release wherever the finger is
- * with `on: "touchend"`.
- */
-async function activateTitleOnTouch(page, on) {
-  await page.evaluate((type) => {
-    const all = () => [
-      ...document.querySelectorAll(".usa-collection__heading a"),
-    ];
-    let started = -1;
-    document.addEventListener(
-      "touchstart",
-      (event) => {
-        started = all().indexOf(
-          event.target.closest(".usa-collection__heading a"),
-        );
-        if (type === "touchstart" && started >= 0)
-          window.collectionClicks.push(started);
-      },
-      { capture: true, passive: true },
-    );
-    document.addEventListener(
-      "touchend",
-      () => {
-        if (type === "touchend" && started >= 0)
-          window.collectionClicks.push(started);
-      },
-      { capture: true, passive: true },
-    );
-  }, on);
-}
-
 describe("default variant", () => {
   test("[CL-T02] Touch down does nothing and release inside activates a wrapped title link once", async () => {
     await withTouchPage(wrappedTitle, expectReleaseInsideActivates);
@@ -181,41 +148,5 @@ describe("only-headers variant", () => {
 
   test("[CL-T02] Moving outside before release cancels a one-line title link", async () => {
     await withTouchPage(oneLineTitle, expectMoveOutsideCancels);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: a consumer script activates a title link as soon as a finger
-   * touches it, then the release check runs.
-   * Expected: the check rejects the activation on touch down.
-   */
-  test("[CL-T02] A title link that activates on touch down fails the release check", async () => {
-    await withTouchPage(wrappedTitle, async (context) => {
-      await activateTitleOnTouch(context.page, "touchstart");
-      await expect(expectReleaseInsideActivates(context)).rejects.toThrow(
-        'Touching "September 2020 updates show progress on cross-agency and agency priority goals" must not activate it',
-      );
-    });
-  });
-
-  /**
-   * Scenario: a consumer script activates the title link a touch started on
-   * when the finger lifts, wherever it is, then the cancellation check runs.
-   * Expected: the check rejects the activation after the finger moved off.
-   */
-  test("[CL-T02] A title link that activates on release anywhere fails the cancellation check", async () => {
-    await withTouchPage(oneLineTitle, async (context) => {
-      await activateTitleOnTouch(context.page, "touchend");
-      await expect(expectMoveOutsideCancels(context)).rejects.toThrow(
-        'Releasing off "The USWDS maturity model" must not activate it',
-      );
-    });
   });
 });

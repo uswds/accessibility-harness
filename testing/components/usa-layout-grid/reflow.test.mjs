@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-layout-grid/browser.mjs";
+import { test } from "#components/usa-layout-grid/browser.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
@@ -24,47 +24,6 @@ describe("consumer grid example", () => {
     await openLayoutGrid("grid");
     await expectGridTextFits(page, { selector: cellText, count: 18 });
   });
-
-  /**
-   * Negative controls break one fixture detail and prove the named check
-   * rejects it.
-   * Scenario: the paragraphs in `grid-col-8` columns get `white-space: nowrap`
-   * at 320px.
-   * Expected: the reflow check rejects text that extends outside its block.
-   */
-  test(
-    "[LG-R01] A fixed column whose text cannot wrap fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLayoutGrid("grid");
-      await page.addStyleTag({
-        content: ".grid-col-8 > p { white-space: nowrap !important; }",
-      });
-      await expect(
-        expectGridTextFits(page, { selector: cellText, count: 18 }),
-      ).rejects.toThrow("Text extends outside block");
-    },
-  );
-
-  /**
-   * Scenario: the large-gap row gets a -3rem left margin at 320px.
-   * Expected: the reflow check rejects text outside the viewport.
-   */
-  test(
-    "[LG-R01] A row pulled past the left edge fails the reflow check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLayoutGrid("grid");
-      await page.addStyleTag({
-        content: ".grid-row.grid-gap-lg { margin-left: -3rem !important; }",
-      });
-      await expect(
-        expectGridTextFits(page, { selector: cellText, count: 18 }),
-      ).rejects.toThrow("Text must stay inside the viewport");
-    },
-  );
 
   /**
    * Scenario: increased line, paragraph, letter and word spacing on
@@ -92,27 +51,6 @@ describe("consumer grid example", () => {
     await page.addStyleTag({ content: textSpacingCss("*") });
     await expectGridTextFits(page, { selector: cellText, count: 18 });
   });
-
-  /**
-   * Scenario: with text spacing applied at 320px, the paragraphs in
-   * `grid-col-4` columns are held to one line with a 1.5em maximum height and
-   * hidden overflow.
-   * Expected: the text spacing check rejects text clipped by its paragraph.
-   */
-  test(
-    "[LG-R03] A column held to one line of text fails the text spacing check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLayoutGrid("grid");
-      await page.addStyleTag({
-        content: `${textSpacingCss("*")} .grid-col-4 > p { max-height: 1.5em !important; overflow: hidden !important; }`,
-      });
-      await expect(
-        expectGridTextFits(page, { selector: cellText, count: 18 }),
-      ).rejects.toThrow("Text is clipped by P");
-    },
-  );
 });
 
 describe("default variant", () => {
@@ -184,48 +122,4 @@ describe("consumer gaps example", () => {
     await openLayoutGrid("gaps");
     await expectGridTextFits(page, { selector: cellText, count: 26 });
   });
-
-  /**
-   * Scenario: the large-gap row is shifted 10rem right at 320px.
-   * Expected: the gap check rejects text outside the viewport.
-   */
-  test(
-    "[LG-R02] A row shifted past the right edge fails the gap check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLayoutGrid("gaps");
-      await page.addStyleTag({
-        content:
-          ".grid-row.grid-gap-lg { position: relative !important; left: 10rem !important; }",
-      });
-      await expect(
-        expectGridTextFits(page, { selector: cellText, count: 26 }),
-      ).rejects.toThrow("Text must stay inside the viewport");
-    },
-  );
-
-  /**
-   * USWDS hides horizontal overflow on body, so the no-scroll check can only
-   * fail on a page that removes that rule.
-   * Scenario: body overflow is visible and a 400px block widens the grid
-   * container at 320px.
-   * Expected: the no-scroll check rejects a page the user can scroll
-   * horizontally.
-   */
-  test(
-    "[LG-R02] A too-wide page without the body overflow rule fails the no-scroll check",
-    { tags: ["control"] },
-    async ({ page, openLayoutGrid }) => {
-      await page.setViewportSize(narrowViewport);
-      await openLayoutGrid("gaps");
-      await page.addStyleTag({
-        content:
-          'body { overflow-x: visible !important; } .grid-container::after { content: ""; display: block; width: 400px; height: 1px; }',
-      });
-      await expect(
-        expectGridTextFits(page, { selector: cellText, count: 26 }),
-      ).rejects.toThrow("Layout grid page must not scroll horizontally");
-    },
-  );
 });

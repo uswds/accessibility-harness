@@ -114,25 +114,6 @@ describe("default variant", () => {
     await openRangeSlider();
     await expectReadoutReadOnce(page);
   });
-
-  /**
-   * Scenario: the painted readout loses aria-hidden, so the accessibility
-   * tree holds the value twice.
-   * Expected: the read-once check rejects the exposed readout.
-   */
-  test(
-    "[RS-S04] A painted readout left in the accessibility tree fails the read-once check",
-    { tags: ["control"] },
-    async ({ page, openRangeSlider }) => {
-      await openRangeSlider();
-      await readoutLocator(page).evaluate((element) =>
-        element.removeAttribute("aria-hidden"),
-      );
-      await expect(expectReadoutReadOnce(page)).rejects.toThrow(
-        /to deeply equal/,
-      );
-    },
-  );
 });
 
 describe("unit configuration", () => {

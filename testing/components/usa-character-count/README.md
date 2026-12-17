@@ -25,23 +25,22 @@ Results go to `ACCESSIBILITY_RESULTS_DIR` (default `test-results/all`). Run `npm
 | File | Environment | Checks |
 | --- | --- | --- |
 | `axe.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-A01` axe reports no violations under and over the limit, in the disabled and `aria-disabled` stories, in the sticky header and card examples and during review. |
-| `errors.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-E01` passing the limit marks the field invalid, adds the error styles and says how many characters to remove. `CC-E02` deleting the extra characters clears them. `CC-E03` the consumer review form blocks an over-limit message and sends only after review, with a control for a form that skips validation. |
+| `errors.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-E01` passing the limit marks the field invalid, adds the error styles and says how many characters to remove. `CC-E02` deleting the extra characters clears them. `CC-E03` the consumer review form blocks an over-limit message and sends only after review. |
 | `keyboard.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-K01` and `CC-K02` Tab and Shift+Tab order with no trap over the limit. `CC-K03` typing and Backspace. `CC-K04` and `CC-K05` disabled fields are skipped and `aria-disabled` fields stay reachable. `CC-K06` and `CC-K07` no context change on focus or when passing the limit. |
 | `status.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-L01` to `CC-L07` the visible count and the screen reader status after typing, pasting, deleting and clearing, on a paused clock: the 1200 ms pause, its restart, the assertive exceeded message, the 100 ms recovery and characters typed past `maxlength`. |
-| `markup.unit.test.mjs` | `unit` | `CC-M01` the Twig markup, each rendered response and the composed consumer page have valid nesting, closing tags and unique attributes and IDs, with a control per validator rule. |
-| `markup.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-M01` the page stays valid after USWDS adds the count status and during review, with a duplicated status ID control. |
+| `markup.unit.test.mjs` | `unit` | `CC-M01` the Twig markup, each rendered response and the composed consumer page have valid nesting, closing tags and unique attributes and IDs. |
+| `markup.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-M01` the page stays valid after USWDS adds the count status and during review. |
 | `screen-reader.native.test.mjs` | `macos-voiceover`, `windows-nvda` | `CC-N01` Tab into each field announces its label, an edit role and the limit. `CC-N02` and `CC-N03` the characters-left and limit-exceeded counts are spoken while focus stays in the field. |
-| `speech.unit.test.mjs` | `unit` | `CC-N01` to `CC-N03` controls for the spoken-text parsers the native test uses. |
-| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-O01` label, hint, field and count are read in the order they are painted, with a control for a hint painted below its field. |
+| `reading-order.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-O01` label, hint, field and count are read in the order they are painted. |
 | `pointer.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-P01` both fields hold an uncovered 24 by 24 square. `CC-P02` a mouse press that moves off a field only moves focus. |
-| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-R01` text and fields fit at 320px under and over the limit, with controls for a clipped count and a hint past the right edge. `CC-R02` text spacing keeps text and fields fully visible, with a clipping control. |
+| `reflow.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-R01` text and fields fit at 320px under and over the limit. `CC-R02` text spacing keeps text and fields fully visible. |
 | `semantics.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-S01` label and description associations. `CC-S02` the painted count is hidden and a polite status reads it once. `CC-S03` textbox role and value. `CC-S04` and `CC-S05` disabled state, and `aria-disabled` fields reject typing. |
 | `semantics.chromium.test.mjs` | `chromium` | `CC-S06` the invalid state and `CC-S07` the live region politeness Chromium exposes to screen readers under, over and back under the limit. |
 | `tap.touch.test.mjs` | `chromium-touch`, `webkit-touch` | `CC-T02` a tap focuses the textarea and its over-limit count fits a phone in portrait and landscape. |
 | `tap-cancellation.chromium-touch.test.mjs` | `chromium-touch` | `CC-T01` a touch press that slides off a field changes nothing. |
 | `visual.test.mjs` | `chromium`, `firefox`, `webkit` | `CC-V01` to `CC-V03` painted focus rings, including over the limit and on `aria-disabled` fields. `CC-V04` and `CC-V05` text contrast. `CC-V06` border and ring contrast. `CC-V07` over-limit cues beyond color. `CC-V08` disabled lightness. `CC-V09` and `CC-V10` the same under emulated forced colors. `CC-V11` focused fields stay below the sticky header. |
 | `high-contrast.windows.test.mjs` | `windows-contrast` | `CC-W01` installed light and dark palettes keep field borders, focus rings and the over-limit cues visible. |
-| `resize.zoom.test.mjs` | `chromium-zoom` | `CC-Z01` and `CC-Z02` text and fields fit under and over the limit at 200% and 400% browser zoom, with fit controls. |
+| `resize.zoom.test.mjs` | `chromium-zoom` | `CC-Z01` and `CC-Z02` text and fields fit under and over the limit at 200% and 400% browser zoom. |
 
 ## Modules
 

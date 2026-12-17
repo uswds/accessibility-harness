@@ -100,30 +100,6 @@ async function expectFocusRingInViewOnEachEnabledCheckbox(page) {
   }
 }
 
-describe("default variant", () => {
-  /**
-   * Scenario: at 320px, move every checkbox input 999em past the right edge,
-   * where a left-to-right page can scroll to it, then Tab through the group.
-   * Expected: the in-view check reports that focus scrolled the page
-   * horizontally.
-   */
-  test(
-    "[CB-V18] Focus that scrolls the page horizontally fails the in-view check",
-    { tags: ["control"] },
-    async ({ page, openCheckbox }) => {
-      await page.setViewportSize(narrowViewport);
-      await openCheckbox("default");
-      await page.addStyleTag({
-        content:
-          ".usa-checkbox__input { left: auto !important; right: -999em !important; }",
-      });
-      await expect(
-        expectFocusRingInViewOnEachEnabledCheckbox(page),
-      ).rejects.toThrow("must not scroll the page horizontally");
-    },
-  );
-});
-
 describe("consumer sticky header example", () => {
   test("[CB-V10] Focused controls stay visible below the sticky header", async ({
     page,

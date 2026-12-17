@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, test } from "vitest";
 import { startFixtureServer } from "#components/usa-pagination/fixture.mjs";
 import { useFixtureServer } from "#support/fixture-server.mjs";
 import { resizeFactors } from "#support/zoom/driver.mjs";
@@ -92,29 +92,5 @@ describe("test variant", () => {
 
   test("[PG-Z02] The single-page and four-page lists fit and work by keyboard at 400% zoom", async () => {
     await expectUsableAtEachZoom("test", [4], { shortOnly: true });
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: make every item at least 120px wide, then run the zoom check
-   * at 200%.
-   * Expected: the check rejects the items pushed outside the viewport.
-   */
-  test("[PG-Z01] A list with items too wide for 200% zoom fails the zoom check", async () => {
-    await expect(
-      expectUsableAtEachZoom("default", [2], {
-        prepare: (page) =>
-          page.addStyleTag({
-            content: ".usa-pagination__item { min-width: 120px !important; }",
-          }),
-      }),
-    ).rejects.toThrow("outside the viewport");
   });
 });

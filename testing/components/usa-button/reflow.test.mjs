@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-button/browser.mjs";
+import { test } from "#components/usa-button/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   allButtons,
@@ -218,66 +218,5 @@ describe("consumer links outline-inverse example", () => {
   }) => {
     await openButton("links-outline-inverse");
     await expectTextSpacingFits(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: at 320px, the default story's long labels get
-   * `white-space: nowrap`.
-   * Expected: the reflow check rejects labels that overflow their buttons.
-   */
-  test("[BT-R01] A label that cannot wrap fails the reflow check", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("default");
-    await page.addStyleTag({
-      content: ".usa-button { white-space: nowrap !important; }",
-    });
-    await expect(expectLongLabelsFit(page)).rejects.toThrow();
-  });
-
-  /**
-   * Scenario: at 320px, the default story's buttons are shifted 20rem right.
-   * Expected: the viewport check rejects a button that ends outside the
-   * viewport.
-   */
-  test("[BT-R01] A button clipped past the right edge fails the viewport check", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(narrowViewport);
-    await openButton("default");
-    await page.addStyleTag({
-      content: ".usa-button { transform: translateX(20rem); }",
-    });
-    await expect(expectLongLabelsFit(page)).rejects.toThrow(
-      /ends outside the viewport: it spans \d+ to \d+px of 320px/,
-    );
-  });
-
-  /**
-   * Scenario: the default story's buttons get a fixed 5rem width that clips
-   * their labels, then the text spacing overrides.
-   * Expected: the text spacing check rejects the clipped text.
-   */
-  test("[BT-R02] A fixed button width that clips its label fails the text spacing check", async ({
-    page,
-    openButton,
-  }) => {
-    await openButton("default");
-    await page.addStyleTag({
-      content:
-        ".usa-button { width: 5rem !important; white-space: nowrap !important; overflow: hidden !important; }",
-    });
-    await expect(expectTextSpacingFits(page)).rejects.toThrow(/Text/);
   });
 });

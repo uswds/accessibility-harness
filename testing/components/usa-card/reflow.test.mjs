@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-card/browser.mjs";
+import { test } from "#components/usa-card/browser.mjs";
 import { narrowViewport, textSpacingCss } from "#support/layout.mjs";
 import {
   cards,
@@ -126,87 +126,5 @@ describe("test variant", () => {
   }) => {
     await openCard("test");
     await expectTextSpacingFits(page, "test");
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: at 320px, the long card titles get `white-space: nowrap`.
-   * Expected: the reflow check rejects a title that runs past the viewport.
-   */
-  test("[CD-R01] A card title that cannot wrap fails the reflow check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await page.addStyleTag({
-      content: ".usa-card__heading { white-space: nowrap !important; }",
-    });
-    await expect(expectLongCardsFit(page, "default")).rejects.toThrow(
-      /ends outside the viewport: it spans \d+ to \d+px of 320px/,
-    );
-  });
-
-  /**
-   * Scenario: at 320px, the card images lose their clipping and move up by
-   * 60% of their height.
-   * Expected: the image check rejects the image in the second card, the
-   * first card with one, which now starts above its card.
-   */
-  test("[CD-R01] An image shifted out of its card fails the image check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await page.addStyleTag({
-      content:
-        ".usa-card__img { overflow: visible !important; } .usa-card__img img { transform: translateY(-60%); }",
-    });
-    await expect(expectLongCardsFit(page, "default")).rejects.toThrow(
-      "Card 2 image extends outside its card",
-    );
-  });
-
-  /**
-   * Scenario: at 1280px with the text spacing overrides, the flag images are
-   * widened to the whole card.
-   * Expected: the image check rejects the heading the image now covers.
-   */
-  test("[CD-R02] A flag image that covers its card text fails the image check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("flag");
-    await page.addStyleTag({
-      content: ".usa-card--flag .usa-card__media { width: 100% !important; }",
-    });
-    await expect(expectTextSpacingFits(page, "flag")).rejects.toThrow(
-      "Card 1 header overlaps its image",
-    );
-  });
-
-  /**
-   * Scenario: the card bodies get a fixed 2rem height that hides overflow,
-   * then the text spacing overrides.
-   * Expected: the text spacing check rejects the clipped body text.
-   */
-  test("[CD-R02] A fixed body height that clips card text fails the text spacing check", async ({
-    page,
-    openCard,
-  }) => {
-    await openCard("default");
-    await page.addStyleTag({
-      content:
-        ".usa-card__body { flex: none !important; height: 2rem !important; overflow: hidden !important; }",
-    });
-    await expect(expectTextSpacingFits(page, "default")).rejects.toThrow(
-      "Text is clipped by DIV",
-    );
   });
 });

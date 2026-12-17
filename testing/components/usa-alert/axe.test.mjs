@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-alert/browser.mjs";
+import { test } from "#components/usa-alert/browser.mjs";
 import { expectNoAxeViolations } from "#support/axe.mjs";
 import { desktopContext } from "#support/isolation.mjs";
 import { narrowViewport } from "#support/layout.mjs";
@@ -134,31 +134,5 @@ describe("consumer form example", () => {
     await page.setViewportSize(desktopContext.viewport);
     await submitForm(page, "Ada Lovelace");
     await expectNoAxeViolationsInBothLayouts(page);
-  });
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: a story with one detail broken, as each control describes.
- * Expected: the named check rejects the broken detail.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  /**
-   * Scenario: empty the text of the error alert's link, then run the axe
-   * check.
-   * Expected: axe reports the link without a name.
-   */
-  test("[AL-A01] A link without text fails the axe check", async ({
-    page,
-    openAlert,
-  }) => {
-    await openAlert("error");
-    await page
-      .locator(".usa-alert a")
-      .evaluate((link) => link.replaceChildren());
-    await expect(expectNoAxeViolationsInBothLayouts(page)).rejects.toThrow(
-      /link-name/,
-    );
   });
 });

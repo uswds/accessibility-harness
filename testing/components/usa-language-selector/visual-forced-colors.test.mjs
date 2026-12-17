@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-language-selector/browser.mjs";
+import { test } from "#components/usa-language-selector/browser.mjs";
 import { mobileViewport } from "#components/usa-language-selector/assertions.mjs";
 import { expectForcedColorsKeepSelector } from "#components/usa-language-selector/paint.mjs";
 
@@ -87,28 +87,5 @@ describe("forced colors", { tags: ["WEBKIT-FORCED-COLORS"] }, () => {
     await page.setViewportSize(mobileViewport);
     await openLanguageSelector("in-header");
     await expectForcedColorsKeepSelector(page, { boxed: false });
-  });
-
-  describe("negative controls", () => {
-    /**
-     * Scenario: emulate forced colors and remove every outline in the
-     * three-or-more example.
-     * Expected: the forced colors check rejects the unpainted button ring.
-     */
-    test(
-      "[LN-V06] A control without an outline fails the forced colors check",
-      { tags: ["control"] },
-      async ({ page, openLanguageSelector }) => {
-        await page.emulateMedia({ forcedColors: "active" });
-        await openLanguageSelector("three-or-more");
-        await page.addStyleTag({
-          content:
-            ".usa-language-container :focus { outline: none !important; }",
-        });
-        await expect(
-          expectForcedColorsKeepSelector(page, { boxed: true }),
-        ).rejects.toThrow(/Outline style on button "Languages"/);
-      },
-    );
   });
 });

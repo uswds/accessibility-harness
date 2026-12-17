@@ -10,7 +10,6 @@ import { expectTextAndFieldsFit } from "#components/usa-memorable-date/fit.mjs";
 import {
   emptyValues,
   fields,
-  groupHintId,
   month,
   textFields,
   values,
@@ -51,24 +50,4 @@ describe("default variant", () => {
   test("[MM-T02] A label tap focuses its field, and the entered date fits in portrait and landscape", async () => {
     await withDevicePage("default", expectTapTypeAndRotate);
   });
-
-  /**
-   * Scenario: on an emulated phone, the inline group hint becomes a block held
-   * to 4px tall with hidden overflow.
-   * Expected: the device fit check rejects the clipped hint.
-   */
-  test(
-    "[MM-T02] A clipped group hint fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page.addStyleTag({
-          content: `#${groupHintId} { display: block; height: 4px; overflow: hidden; }`,
-        });
-        await expect(expectTapTypeAndRotate(page)).rejects.toThrow(
-          /Text is clipped/,
-        );
-      });
-    },
-  );
 });

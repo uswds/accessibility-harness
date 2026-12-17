@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-date-range-picker/browser.mjs";
+import { test } from "#components/usa-date-range-picker/browser.mjs";
 import {
   expectChoiceOutlined,
   expectCssIconPainted,
@@ -148,33 +148,6 @@ describe("default-date variant", () => {
         page,
         page.locator(dateButton(end, "1995-03-10")),
       );
-    },
-  );
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: emulate forced colors, strip the border, outline and shadow
-   * from dates inside the range, open the end calendar of the March 6 to 15,
-   * 1995 range and screenshot March 10.
-   * Expected: the date outline check rejects the date, since nothing but its
-   * fill marks it.
-   */
-  test(
-    "[DR-V06] A date inside the range without its border fails the date outline check",
-    { tags: ["control", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openDateRangePicker }) => {
-      await forceColors(page);
-      await openDateRangePicker("default-date");
-      await page.addStyleTag({
-        content:
-          ".usa-date-picker__calendar__date--within-range { border: none !important; outline: none !important; box-shadow: none !important; }",
-      });
-      await openCalendarByKeyboard(page, end);
-      await page.keyboard.press("ArrowRight");
-      await expect(
-        expectChoiceOutlined(page, page.locator(dateButton(end, "1995-03-10"))),
-      ).rejects.toThrow(/edge of the boundary must contrast/);
     },
   );
 });

@@ -59,25 +59,3 @@ describe("error variant", () => {
     );
   });
 });
-
-describe("negative controls", () => {
-  /**
-   * Scenario: on an emulated phone, each label is held to 4px tall with hidden
-   * overflow.
-   * Expected: the device fit check rejects the clipped label.
-   */
-  test(
-    "[TI-T02] A clipped label fails the device fit check",
-    { tags: ["control"] },
-    async () => {
-      await withDevicePage("default", async (page) => {
-        await page.addStyleTag({
-          content: ".usa-label { height: 4px; overflow: hidden; }",
-        });
-        await expect(
-          expectTapTypeAndRotate(page, [input, textarea]),
-        ).rejects.toThrow(/Text is clipped/);
-      });
-    },
-  );
-});

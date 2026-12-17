@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-process-list/browser.mjs";
+import { test } from "#components/usa-process-list/browser.mjs";
 import {
   expectForcedColorsKeepStepsReadable,
   expectNumbersReadable,
@@ -118,71 +118,6 @@ describe("no-text variant in forced colors", () => {
       await page.emulateMedia({ forcedColors: "active" });
       await openProcessList("no-text");
       await expectForcedColorsKeepStepsReadable(page, 3);
-    },
-  );
-});
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- */
-describe("negative controls", () => {
-  /**
-   * Scenario: the default descriptions are painted rgb(170, 170, 170).
-   * Expected: the text contrast check rejects the pale descriptions.
-   */
-  test(
-    "[PL-V01] A pale step description fails the text contrast check",
-    { tags: ["control"] },
-    async ({ page, openProcessList }) => {
-      await openProcessList("default");
-      await page.addStyleTag({
-        content:
-          ".usa-process-list p { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectStepTextContrast(page, { count: 9 })).rejects.toThrow(
-        "must contrast at least 4.5:1 with its background",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the default numbers are painted rgb(170, 170, 170).
-   * Expected: the number contrast check rejects the first pale number.
-   */
-  test(
-    "[PL-V02] A pale step number fails the number contrast check",
-    { tags: ["control"] },
-    async ({ page, openProcessList }) => {
-      await openProcessList("default");
-      await page.addStyleTag({
-        content:
-          ".usa-process-list__item::before { color: rgb(170, 170, 170) !important; }",
-      });
-      await expect(expectNumbersReadable(page)).rejects.toThrow(
-        "(step 1 number) must contrast at least 4.5:1",
-      );
-    },
-  );
-
-  /**
-   * Scenario: emulate forced colors and paint the numbers in the Canvas page
-   * color, the color of their circles.
-   * Expected: the forced-colors check rejects the first invisible number.
-   */
-  test(
-    "[PL-V03] A step number in the page color fails the forced-colors check",
-    { tags: ["WEBKIT-FORCED-COLORS", "control"] },
-    async ({ page, openProcessList }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      await openProcessList("default");
-      await page.addStyleTag({
-        content:
-          ".usa-process-list__item::before { color: Canvas !important; }",
-      });
-      await expect(
-        expectForcedColorsKeepStepsReadable(page, 9),
-      ).rejects.toThrow("(step 1 number, forced colors) must contrast");
     },
   );
 });

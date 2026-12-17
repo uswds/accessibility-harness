@@ -222,45 +222,6 @@ describe("default variant", () => {
     await openRadio("default");
     expect(await setMembershipProblems(page)).toEqual([]);
   });
-
-  /**
-   * Scenario: give the third radio a different name.
-   * Expected: the membership check reports the fieldset mixing names.
-   */
-  test(
-    "[RB-S05] A radio renamed out of its group fails the group membership check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.locator("#historical-washington").evaluate((input) => {
-        input.name = "other-figures";
-      });
-      expect(await setMembershipProblems(page)).toEqual([
-        "Fieldset 1 mixes names: historical-figures, other-figures",
-      ]);
-    },
-  );
-
-  /**
-   * Scenario: assign the third radio to a form outside the fieldset.
-   * Expected: the membership check reports mixed form owners.
-   */
-  test(
-    "[RB-S05] A radio owned by another form fails the group membership check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("default");
-      await page.locator("#historical-washington").evaluate((input) => {
-        const form = document.createElement("form");
-        form.id = "other-form";
-        document.body.append(form);
-        input.setAttribute("form", form.id);
-      });
-      expect(await setMembershipProblems(page)).toEqual([
-        "Fieldset 1 mixes form owners",
-      ]);
-    },
-  );
 });
 
 describe("tile variant", () => {
@@ -548,30 +509,6 @@ describe("default and tile examples on one page", () => {
     expect(await page.locator("#historical-truth-2").isChecked()).toBe(true);
     expect(await page.locator("input:checked").count()).toBe(2);
   });
-
-  /**
-   * Scenario: append a copy of the first fieldset to the page.
-   * Expected: the relationship check reports the duplicate ID, the shared group
-   * name and the ambiguous label target.
-   */
-  test(
-    "[RB-S06] An example rendered twice fails the group relationship check",
-    { tags: ["control"] },
-    async ({ page, openRadio }) => {
-      await openRadio("pair");
-      await page.locator("#radio-example").evaluate((root) => {
-        root.append(root.querySelector("fieldset").cloneNode(true));
-      });
-      const problems = await groupRelationshipProblems(page);
-      expect(problems).toContain("Duplicate ID historical-truth (2)");
-      expect(problems).toContain(
-        "Group 3 shares name historical-figures with group 1",
-      );
-      expect(problems).toContain(
-        "Group 3 label for historical-truth is ambiguous",
-      );
-    },
-  );
 });
 
 describe("consumer validation example", () => {

@@ -54,25 +54,3 @@ describe("links variant", () => {
     await expectEachFocusedButtonBelowStickyHeader(page);
   });
 });
-
-/**
- * Negative controls break one fixture detail and prove the named check
- * rejects it.
- * Scenario: the sticky header grows to the full viewport height.
- * Expected: the sticky header check rejects the first focused button.
- */
-describe("negative controls", { tags: ["control"] }, () => {
-  test("[BT-V07] A header that fills the viewport fails the sticky header check", async ({
-    page,
-    openButton,
-  }) => {
-    await page.setViewportSize(stickyViewport);
-    await openButton("default", { layout: "sticky" });
-    await page.addStyleTag({
-      content: "#sticky-heading { min-height: 100vh !important; }",
-    });
-    await expect(
-      expectEachFocusedButtonBelowStickyHeader(page),
-    ).rejects.toThrow(/not covered by the sticky header/);
-  });
-});

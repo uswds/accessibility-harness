@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { test, expect } from "#components/usa-icon-list/browser.mjs";
+import { test } from "#components/usa-icon-list/browser.mjs";
 import { expectDarkCanvas } from "#support/forced-colors.mjs";
 import { expectForcedColorsKeepIcons } from "#components/usa-icon-list/paint.mjs";
 
@@ -94,32 +94,6 @@ describe("simple variant", () => {
       await openIconList("simple");
       await expectDarkCanvas(page);
       await expectForcedColorsKeepIcons(page, 4);
-    },
-  );
-});
-
-describe("negative controls", () => {
-  /**
-   * Scenario: emulate forced colors with a dark palette on the default story
-   * with its icons opted out of forced colors and painted black, which the
-   * light palette would pass.
-   * Expected: the icon paint check rejects the first icon with no ink on the
-   * black Canvas.
-   */
-  test(
-    "[IL-V04-dark] An icon painted black in a dark palette fails the icon paint check",
-    { tags: ["control", "WEBKIT-FORCED-COLORS"] },
-    async ({ page, openIconList }) => {
-      await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
-      await openIconList("default");
-      await expectDarkCanvas(page);
-      await page.addStyleTag({
-        content:
-          ".usa-icon-list__icon .usa-icon { forced-color-adjust: none !important; color: rgb(0, 0, 0) !important; }",
-      });
-      await expect(expectForcedColorsKeepIcons(page, 3)).rejects.toThrow(
-        /Icon 1 \(Wash your hands.*\) in forced colors must paint visible pixels/,
-      );
     },
   );
 });

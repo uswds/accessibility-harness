@@ -3,8 +3,6 @@ import { test, expect } from "#components/usa-select/browser.mjs";
 import {
   expectNoContextChange,
   observeWindowRequests,
-  openTransientWindowOn,
-  windowRequests,
 } from "#support/context.mjs";
 import { expectFocus, expectFocusSequence } from "#support/focus.mjs";
 import {
@@ -108,42 +106,6 @@ describe("default variant", () => {
       await expectNoContextChange(page, () => tabToSelect(page));
       expect(await selectState(page)).toEqual(await chosen(page, 0));
     });
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the
-     * select receives focus; Tab to it.
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[SL-K06] A transient window opened on focus fails the context check",
-      { tags: ["control"] },
-      async ({ page, openSelect }) => {
-        await observeWindowRequests(page);
-        await openSelect();
-        expect(await windowRequests(page)).toBe(0);
-        await openTransientWindowOn(selectLocator(page), "focus");
-        await tabToSelect(page);
-        expect(await windowRequests(page)).toBe(1);
-      },
-    );
-
-    /**
-     * Scenario: a script opens and immediately closes a window when the
-     * choice changes; Tab to the select and type "o".
-     * Expected: the window observer counts one request.
-     */
-    test(
-      "[SL-K02] A transient window opened on change fails the context check",
-      { tags: ["control"] },
-      async ({ page, openSelect }) => {
-        await observeWindowRequests(page);
-        await openSelect();
-        await openTransientWindowOn(selectLocator(page), "change");
-        await tabToSelect(page);
-        await page.keyboard.press("o");
-        expect(await windowRequests(page)).toBe(1);
-      },
-    );
   });
 });
 

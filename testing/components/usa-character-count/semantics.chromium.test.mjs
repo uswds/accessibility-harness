@@ -89,42 +89,6 @@ describe("text input", () => {
     await openSettled(page, openCharacterCount);
     await expectLiveRegionPoliteness(page, input);
   });
-
-  /**
-   * Scenario: the over-limit input gets its custom validity cleared, so the
-   * accessibility tree reports it valid.
-   * Expected: the invalid-state check rejects the field.
-   */
-  test(
-    "[CC-S06] An over-limit field with its validity cleared fails the invalid-state check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openSettled(page, openCharacterCount);
-      await typeCount(page, input, input.limit + 1);
-      await page
-        .locator(`#${input.id}`)
-        .evaluate((element) => element.setCustomValidity(""));
-      await expect(expectInvalidExposed(page, input, true)).rejects.toThrow(
-        "with-hint-input invalid state in the accessibility tree",
-      );
-    },
-  );
-
-  /**
-   * Scenario: the input's screen-reader status loses aria-live.
-   * Expected: the politeness check rejects the status region.
-   */
-  test(
-    "[CC-S07] A status region without aria-live fails the politeness check",
-    { tags: ["control"] },
-    async ({ page, openCharacterCount }) => {
-      await openSettled(page, openCharacterCount);
-      await page
-        .locator(srStatus(input))
-        .evaluate((element) => element.removeAttribute("aria-live"));
-      await expect(expectLive(page, input, "polite")).rejects.toThrow(/live/);
-    },
-  );
 });
 
 describe("textarea", () => {
