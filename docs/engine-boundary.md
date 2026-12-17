@@ -119,7 +119,19 @@ These turn `testing/support/` into a package that USWDS, or any design system, i
 1. **Find the project from inside the package.** Done. `harness-config.mjs` and `windows-contrast.ps1` walk up from their own directory to the first `package.json` with an `accessibilityHarness` field that is not inside `node_modules`, so an installed engine passes its own package's `package.json`, which carries the USWDS configuration, and reaches the project's.
 2. **Make the engine's own imports relative.** Done. Node resolves a `#` import against the `package.json` nearest the importing file, which inside a package is the package's, so engine modules import one another by relative path and `engine-boundary.unit.test.mjs` rejects any `#` import in the engine. Suites keep importing `#support/*`.
 3. **Declare the engine's dependencies.** Done. `axe-core`, `html-validate`, `sass-embedded`, `pngjs`, `espree` and `@uswds/aloud` are the package's dependencies, and `vitest` and `playwright` its peer dependencies, so the project and the engine share one runner and one browser build. `linux-browsers.sh` takes its Playwright image from the project's lockfile, so the container runs the version the project installs. `native/tools/` keeps its own `package.json` and lockfile for the pinned reader setup utility, and the package ships them as they are.
-4. **Point the project's files at the package.** The three `vitest.accessibility*.config.mjs` files import their configurations from the package instead of `testing/support/vitest-config.mjs`. The npm scripts and the workflows call `linux-browsers.sh`, `requirements-report.mjs`, `acr-findings.mjs`, `scaffold-component.mjs`, `ci-plan.mjs`, `setup-unavailable-rerun.mjs`, `native/setup.mjs`, `native/tools/` and `windows-contrast.ps1` by path; they call the package's copies instead.
+4. **Point the project's files at the package.** The lanes are done: `.github/workflows/test.yml` is a reusable workflow that a project calls on its own runners with the same release it pins in `package.json`:
+
+   ```yaml
+   jobs:
+     accessibility:
+       uses: uswds/accessibility-harness/.github/workflows/test.yml@<release>
+       with:
+         setup: node scripts/prepare.mjs # Prepares the system under test on each machine
+         build: npm run build # Run once; its assets_artifact is unpacked everywhere
+         assets_artifact: dist
+   ```
+
+   It runs the engine's scripts from `engine` (the installed package by default) and the project's three `vitest.accessibility*.config.mjs` files, which import their configurations from the package instead of `testing/support/vitest-config.mjs`. The project lists itself in `trustedRepositories`, since in a called workflow the repository the reader and Windows lanes check is the caller. This repository calls the same workflow with `engine: .`. Still to do: `linux-browsers.sh`, `scaffold-component.mjs` and the re-run of refused readers are called by path from this repository only.
 5. **Sort the engine's tests by what they check.**
    - `traceability.unit.test.mjs` checks the project's suites and catalog, so the project keeps running it from the package. Vitest skips `node_modules` by default, so `harness/unit` needs an `exclude` that lets it in.
    - `workflow.unit.test.mjs` checks this repository's workflow against the driver, the adapter and the configuration, so it moves to the project.

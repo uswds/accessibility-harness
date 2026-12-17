@@ -133,6 +133,19 @@ describe("rerun decision", () => {
     ]);
   });
 
+  // From real runs: the prerequisite of summary-box and of link failed when
+  // the machine stalled during Aloud's search for the VoiceOver process.
+  test("reruns a reader job whose machine stalled while looking for VoiceOver", () => {
+    const stalled =
+      " ×  [LK-N00] A plain link announces its name and link role\n   → Command failed: /bin/ps -axo pid=,lstart=,comm=\nSerialized Error: { code: null, killed: true, signal: 'SIGTERM' }\n";
+    const decision = rerunDecision({
+      attempt: 1,
+      attempts: 3,
+      jobs: [failed("screen-reader (link, macos-voiceover)", stalled)],
+    });
+    expect(decision.rerun).toBe(true);
+  });
+
   test("leaves a reader job alone when an assertion failed beside the machine failure", () => {
     const mixed =
       " ×  [CX-N03] ArrowDown announces the option\n   → AssertionError: After ArrowDown, expected Apple to be spoken\n ×  [CX-N04] Enter announces the value\n   → VoiceOver cannot be started\n";
@@ -165,6 +178,23 @@ describe("rerun decision", () => {
       rerun: false,
       reason: "no job failed",
       refused: [],
+      other: [],
+    });
+  });
+
+  test("reads the job names of lanes a workflow calls", () => {
+    const decision = rerunDecision({
+      attempt: 1,
+      attempts: 3,
+      jobs: [
+        refused("test / screen-reader (modal, macos-voiceover)"),
+        { ...gate("failure"), name: "test / accessibility-gate" },
+        gate("failure"),
+      ],
+    });
+    expect(decision).toMatchObject({
+      rerun: true,
+      refused: ["test / screen-reader (modal, macos-voiceover)"],
       other: [],
     });
   });

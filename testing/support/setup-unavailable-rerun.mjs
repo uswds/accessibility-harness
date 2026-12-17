@@ -22,24 +22,29 @@ import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { SETUP_UNAVAILABLE } from "./native/setup-attempts.mjs";
 
-// The job that fails whenever another job failed; it says nothing about why.
-const aggregateJobs = ["accessibility-gate"];
+// A job of the lanes, which a calling workflow names "<its job> / <job>".
+const laneJob = (name) => new RegExp(`^(?:[^/]+ / )?${name}`);
+// The gates, which fail whenever another job failed; they say nothing about
+// why.
+const gateJob = laneJob("accessibility-gate$");
 const failedConclusions = ["failure", "cancelled", "timed_out"];
 // Only a reader job's setup prints the marker; it counts nowhere else.
-export const readerJob = /^screen-reader \(/;
+export const readerJob = laneJob("screen-reader \\(");
 
 // The workflow whose runs may be rerun, and the events that may start them.
 export const watchedWorkflow = ".github/workflows/accessibility.yml";
 export const trustedEvents = ["push", "workflow_dispatch"];
 
 // What a reader job prints when the machine, not the page, failed it:
-// Guidepup could not start VoiceOver, or a reader command or its cleanup hung
+// Guidepup could not start VoiceOver, a reader command or its cleanup hung
 // (Aloud stops the desktop then, and every later test in the job refuses to
-// start a reader).
+// start a reader), or the machine stalled so long that Aloud's 2 second
+// process listing, which finds VoiceOver, was killed.
 export const machineFailures = [
   "VoiceOver cannot be started",
   "disposable desktop needs recovery",
   "refusing to start another reader in this process",
+  "Command failed: /bin/ps -axo pid=,lstart=,comm=",
 ];
 
 // Whether a failed reader job's log shows only a machine failure: it printed
@@ -65,8 +70,7 @@ export function rerunDecision({
 }) {
   const failed = jobs.filter(
     (job) =>
-      failedConclusions.includes(job.conclusion) &&
-      !aggregateJobs.includes(job.name),
+      failedConclusions.includes(job.conclusion) && !gateJob.test(job.name),
   );
   const refused = failed
     .filter(

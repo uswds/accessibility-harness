@@ -1,7 +1,8 @@
-// The hosted workflow, .github/workflows/accessibility.yml, repeats a few
-// settings the engine and the harness configuration hold, because a workflow
-// cannot import them. These tests keep each copy in step, and the re-run
-// workflow in step with the run it watches.
+// The lanes every project calls, .github/workflows/test.yml, and this
+// repository's call of them, accessibility.yml, repeat a few settings the
+// engine and the harness configuration hold, because a workflow cannot
+// import them. These tests keep each copy in step, and the re-run workflow in
+// step with the run it watches.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
@@ -19,20 +20,25 @@ const workflow = await readFile(
   path.join(workflows, "accessibility.yml"),
   "utf8",
 );
+const lanes = await readFile(path.join(workflows, "test.yml"), "utf8");
 const rerunWorkflow = await readFile(
   path.join(workflows, "rerun-unavailable-readers.yml"),
   "utf8",
 );
-// The harness's own workflows, which may start hosted readers.
+// This repository's own workflows, which may start hosted readers; test.yml
+// runs only when one of them, or another project's workflow, calls it.
 const harnessWorkflows = {
   "accessibility.yml": workflow,
   "rerun-unavailable-readers.yml": rerunWorkflow,
 };
-// A workflow-level setting, from the top-level env block.
+// A setting of the lanes, from their top-level env block.
 const setting = (name) =>
-  workflow.match(new RegExp(`^  ${name}: (.+)$`, "m"))?.[1];
+  lanes.match(new RegExp(`^  ${name}: (.+)$`, "m"))?.[1];
+// What accessibility.yml passes the lanes.
+const called = (name) =>
+  workflow.match(new RegExp(`^      ${name}: (.+)$`, "m"))?.[1];
 // Each step's text, from its `name:` when it has one.
-const steps = workflow.split(/^\s+- /m);
+const steps = lanes.split(/^\s+- /m);
 const stepName = (step) => step.match(/^name: (.+)\n/)?.[1];
 // A step's `with:` inputs, among its other one-line settings.
 const inputs = (step) =>
@@ -74,12 +80,13 @@ describe("hosted workflow", () => {
       });
     // Aloud's VoiceOver driver has a guard of its own, which the screen
     // reader job opts into beside the harness's.
-    expect(workflow).toContain('ALOUD_ALLOW_NATIVE_DESKTOP: "1"');
-    expect(workflow).toContain(`node ${ALOUD_DIRECTORY}/bin/aloud.mjs acr `);
+    expect(lanes).toContain('ALOUD_ALLOW_NATIVE_DESKTOP: "1"');
+    expect(lanes).toContain(`node ${ALOUD_DIRECTORY}/bin/aloud.mjs acr `);
   });
 
   test("unpacks the build where the design-system adapter serves it from", () => {
-    const unpacked = path.resolve(root, setting("ASSETS_DIRECTORY"));
+    expect(setting("ASSETS_DIRECTORY")).toBe("${{ inputs.assets_directory }}");
+    const unpacked = path.resolve(root, called("assets_directory"));
     for (const directory of Object.values(adapter.assets))
       expect(path.resolve(root, directory)).toBe(unpacked);
   });
@@ -89,7 +96,7 @@ describe("hosted workflow", () => {
       path.join("runner", "accessibility-checkbox-contrast-state.json"),
     );
     const restored = path.basename(contrastStateFile("$($env:COMPONENT)"));
-    expect(workflow).toContain(`-StateFile "$env:RUNNER_TEMP\\${restored}"`);
+    expect(lanes).toContain(`-StateFile "$env:RUNNER_TEMP\\${restored}"`);
   });
 
   test("runs the browser jobs in the image of the locked Playwright version", async () => {
@@ -97,15 +104,25 @@ describe("hosted workflow", () => {
       await readFile(path.join(root, "package-lock.json"), "utf8"),
     );
     const images = [
-      ...workflow.matchAll(
-        /^\s+image: mcr\.microsoft\.com\/playwright:(.+)$/gm,
-      ),
+      ...lanes.matchAll(/^\s+image: mcr\.microsoft\.com\/playwright:(.+)$/gm),
     ].map(([, tag]) => tag);
     // The tag names the locked version, and a digest pins the exact image.
     expect(
       images.map((image) => image.replace(/@sha256:[0-9a-f]{64}$/, "")),
     ).toEqual([`v${lock.packages["node_modules/playwright"].version}-noble`]);
     expect(images[0]).toMatch(/@sha256:[0-9a-f]{64}$/);
+  });
+});
+
+describe("called lanes", () => {
+  test("start only when a workflow calls them", () => {
+    const on = lanes.match(/^on:\n((?: {2}.*\n)+)/m)?.[1] ?? "";
+    expect(on.match(/^ {2}(\w+):/gm)).toEqual(["  workflow_call:"]);
+  });
+
+  test("are called by this repository with its own engine", () => {
+    expect(workflow).toContain("uses: ./.github/workflows/test.yml\n");
+    expect(called("engine")).toBe(".");
   });
 });
 
