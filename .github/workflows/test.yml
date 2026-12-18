@@ -89,8 +89,9 @@ env:
   TEST_NAME_PATTERN: ${{ inputs.test_pattern }}
   ENGINE: ${{ inputs.engine }}
   # The project's directory: in the caller's checkout, or in the suites
-  # checkout at .accessibility-suites/.
-  PROJECT: ${{ inputs.suites_repository != '' && format('.accessibility-suites/{0}', inputs.working_directory) || inputs.working_directory }}
+  # checkout at .accessibility-suites/, without a "." segment, which
+  # setup-node's cache path refuses.
+  PROJECT: ${{ inputs.suites_repository == '' && inputs.working_directory || (inputs.working_directory == '.' && '.accessibility-suites' || format('.accessibility-suites/{0}', inputs.working_directory)) }}
   # The guards trust this repository only while it is the one running.
   ACCESSIBILITY_TRUSTED_REPOSITORY: ${{ inputs.trusted_repository }}
   # Engine: the reviewed Aloud driver the screen reader jobs check out, which
