@@ -52,7 +52,11 @@ export function requireDisposableWindows(
   if (
     platform !== "win32" ||
     env.GITHUB_ACTIONS !== "true" ||
-    !isTrustedRepository(env.GITHUB_REPOSITORY) ||
+    !isTrustedRepository(
+      env.GITHUB_REPOSITORY,
+      undefined,
+      env.ACCESSIBILITY_TRUSTED_REPOSITORY,
+    ) ||
     env.RUNNER_ENVIRONMENT !== "github-hosted" ||
     env.RUNNER_OS !== "Windows" ||
     env.ACCESSIBILITY_WINDOWS_CONTRAST !== "1" ||

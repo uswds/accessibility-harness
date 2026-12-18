@@ -46,7 +46,11 @@ export function assertHostedReader(
     env.GITHUB_ACTIONS !== "true" ||
     env.RUNNER_ENVIRONMENT !== "github-hosted" ||
     env.NATIVE_DESKTOP_ALLOWED !== "1" ||
-    !isTrustedRepository(env.GITHUB_REPOSITORY)
+    !isTrustedRepository(
+      env.GITHUB_REPOSITORY,
+      undefined,
+      env.ACCESSIBILITY_TRUSTED_REPOSITORY,
+    )
   ) {
     throw new Error(
       "Native accessibility tests require an explicitly enabled, disposable GitHub runner in a trusted repository",

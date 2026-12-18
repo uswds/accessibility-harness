@@ -4,10 +4,15 @@
 // commit in testing/uswds/source.json out into .uswds/ and links `packages`
 // and `dist` to it. With --build it also installs USWDS's dependencies and
 // builds `dist/`. CI builds once and unpacks the build into `dist/` on every
-// test machine; see .github/workflows/accessibility.yml.
+// test machine; see .github/workflows/accessibility.yml. A repository that
+// runs these suites against a USWDS of its own, through
+// .github/workflows/test.yml, names that USWDS instead: its source with
+// `packages/` and its build, which are linked as they are.
 //
 //   node testing/uswds/setup.mjs          check out and link
 //   node testing/uswds/setup.mjs --build  check out, link and build
+//   node testing/uswds/setup.mjs --packages <dir> --dist <dir>
+//                                         link another USWDS
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -19,6 +24,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { root } from "#support/harness-config.mjs";
 
 export const source = JSON.parse(
@@ -65,15 +71,21 @@ export function checkOut() {
     );
 }
 
-export function link() {
+// Links `packages` and `dist` under the project root to `targets`, by default
+// the pinned checkout's.
+export function link(
+  targets = Object.fromEntries(
+    linkedDirectories.map((name) => [name, path.join(sourceDirectory, name)]),
+  ),
+) {
   for (const name of linkedDirectories) {
-    const target = path.join(sourceDirectory, name);
+    const target = path.resolve(targets[name]);
     const linkPath = path.join(root, name);
     mkdirSync(target, { recursive: true });
     if (existsSync(linkPath) || isLink(linkPath)) {
       if (!isLink(linkPath))
         throw new Error(
-          `${name}/ is a directory, not a link to ${SOURCE_DIRECTORY}/${name}; move it away first`,
+          `${name}/ is a directory, not a link to ${target}; move it away first`,
         );
       rmSync(linkPath);
     }
@@ -106,10 +118,30 @@ if (
   process.argv[1] &&
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
 ) {
-  checkOut();
-  link();
-  if (process.argv.includes("--build")) build();
-  console.log(
-    `USWDS ${source.commit} from ${source.repository} is in ${path.relative(root, sourceDirectory)}/`,
-  );
+  const { values } = parseArgs({
+    options: {
+      build: { type: "boolean", default: false },
+      packages: { type: "string" },
+      dist: { type: "string" },
+    },
+  });
+  if (values.packages || values.dist) {
+    if (!values.packages || !values.dist || values.build)
+      throw new Error(
+        "--packages and --dist name another USWDS together, without --build",
+      );
+    if (!existsSync(path.join(values.packages, "uswds-core")))
+      throw new Error(`${values.packages} must hold USWDS's packages`);
+    link({ packages: values.packages, dist: values.dist });
+    console.log(
+      `USWDS from ${path.resolve(values.packages)} and its build in ${path.resolve(values.dist)} are linked`,
+    );
+  } else {
+    checkOut();
+    link();
+    if (values.build) build();
+    console.log(
+      `USWDS ${source.commit} from ${source.repository} is in ${path.relative(root, sourceDirectory)}/`,
+    );
+  }
 }

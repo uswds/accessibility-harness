@@ -88,6 +88,8 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       engine: .
+      screen_readers: true
+      windows_contrast: true
       # The suites render the pinned USWDS templates from packages/, and the
       # build unpacks into dist/; both link into the checkout.
       setup: node testing/uswds/setup.mjs

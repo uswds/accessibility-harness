@@ -61,10 +61,14 @@ async function script(variables) {
   }
 }
 
-const answers = () =>
+const answers = (named) =>
   Promise.all(
     repositories.map((GITHUB_REPOSITORY) =>
-      script({ ...hostedRunner, GITHUB_REPOSITORY }),
+      script({
+        ...hostedRunner,
+        GITHUB_REPOSITORY,
+        ACCESSIBILITY_TRUSTED_REPOSITORY: named,
+      }),
     ),
   );
 
@@ -72,6 +76,15 @@ describe("trusted repositories in windows-contrast.ps1", () => {
   test("admit only the repositories the configuration lists", async () => {
     await project.configure(["example/harness"]);
     expect(await answers()).toEqual(["blocked", "allowed", "blocked"]);
+  }, 60000);
+
+  test("admit a repository a calling workflow names only while it is the one running", async () => {
+    await project.configure([]);
+    expect(await answers("example/harness")).toEqual([
+      "blocked",
+      "allowed",
+      "blocked",
+    ]);
   }, 60000);
 
   test("block every repository without a usable list", async () => {

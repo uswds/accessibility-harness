@@ -65,9 +65,22 @@ describe("hosted workflow", () => {
   test("checks out the Aloud source the native driver loads", () => {
     expect(setting("ALOUD_REPOSITORY")).toBe(ALOUD_REPOSITORY);
     expect(setting("ALOUD_COMMIT")).toBe(ALOUD_COMMIT);
-    // Every checkout of another repository is Aloud: the screen reader jobs'
-    // driver, and the report job's, which drafts the OpenACRs.
-    const checkouts = steps.filter((step) => /^\s+repository: /m.test(step));
+    // Every checkout of another repository is Aloud, the screen reader jobs'
+    // driver and the report job's, which drafts the OpenACRs, or the suites a
+    // caller names, which every job that runs them checks out at its pin.
+    const others = steps.filter((step) => /^\s+repository: /m.test(step));
+    const suites = others.filter(
+      (step) => stepName(step) === "Check out the suites",
+    );
+    expect(suites).not.toEqual([]);
+    for (const step of suites)
+      expect(inputs(step)).toMatchObject({
+        if: "inputs.suites_repository != ''",
+        repository: "${{ inputs.suites_repository }}",
+        ref: "${{ inputs.suites_ref }}",
+        path: ".accessibility-suites",
+      });
+    const checkouts = others.filter((step) => !suites.includes(step));
     expect(checkouts.map(stepName)).toEqual([
       "Check out pinned Aloud driver",
       "Check out pinned Aloud",
@@ -77,7 +90,7 @@ describe("hosted workflow", () => {
         repository: "${{ env.ALOUD_REPOSITORY }}",
         ref: "${{ env.ALOUD_COMMIT }}",
         // Under the project's directory, where the driver loads it from.
-        path: `\${{ inputs.working_directory }}/${ALOUD_DIRECTORY}`,
+        path: `\${{ env.PROJECT }}/${ALOUD_DIRECTORY}`,
       });
     // Aloud's VoiceOver driver has a guard of its own, which the screen
     // reader job opts into beside the harness's.

@@ -22,8 +22,28 @@ name: Accessibility harness
 on:
   workflow_call:
     inputs:
+      suites_repository:
+        description: A repository whose suites to run instead of the caller's, such as uswds/accessibility-harness for USWDS's (blank for the caller's own)
+        type: string
+        default: ""
+      suites_ref:
+        description: The release or commit of suites_repository to run; name a tag or commit, so the suites do not change under a run
+        type: string
+        default: ""
+      trusted_repository:
+        description: The calling repository's own name, which lets the screen reader and Windows high contrast lanes run there; they still run only on disposable GitHub-hosted runners
+        type: string
+        default: ""
+      screen_readers:
+        description: Run the VoiceOver and NVDA lanes
+        type: boolean
+        default: false
+      windows_contrast:
+        description: Run the Windows high contrast lanes
+        type: boolean
+        default: false
       working_directory:
-        description: The project's directory in the checkout, where its package.json, .nvmrc and Vitest configurations are
+        description: The project's directory in the checkout, or in the suites_repository checkout, where its package.json, .nvmrc and Vitest configurations are
         type: string
         default: .
       engine:
@@ -68,7 +88,11 @@ env:
   RUN_KNOWN_BUGS: ${{ inputs.run_known_bugs && '1' || '0' }}
   TEST_NAME_PATTERN: ${{ inputs.test_pattern }}
   ENGINE: ${{ inputs.engine }}
-  PROJECT: ${{ inputs.working_directory }}
+  # The project's directory: in the caller's checkout, or in the suites
+  # checkout at .accessibility-suites/.
+  PROJECT: ${{ inputs.suites_repository != '' && format('.accessibility-suites/{0}', inputs.working_directory) || inputs.working_directory }}
+  # The guards trust this repository only while it is the one running.
+  ACCESSIBILITY_TRUSTED_REPOSITORY: ${{ inputs.trusted_repository }}
   # Engine: the reviewed Aloud driver the screen reader jobs check out, which
   # testing/support/native/driver.mjs loads only at this commit. The report
   # job checks out the same commit to draft the OpenACRs.
@@ -86,25 +110,42 @@ jobs:
   plan:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       browser: ${{ steps.plan.outputs.browser }}
-      screen_reader_macos: ${{ steps.plan.outputs.screen_reader_macos }}
-      screen_reader_windows: ${{ steps.plan.outputs.screen_reader_windows }}
-      windows_contrast: ${{ steps.plan.outputs.windows_contrast }}
+      # The screen reader and Windows high contrast lanes run only when the
+      # caller asks for them.
+      screen_reader_macos: ${{ inputs.screen_readers && steps.plan.outputs.screen_reader_macos || '[]' }}
+      screen_reader_windows: ${{ inputs.screen_readers && steps.plan.outputs.screen_reader_windows || '[]' }}
+      windows_contrast: ${{ inputs.windows_contrast && steps.plan.outputs.windows_contrast || '[]' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
       # The plan reads only Node builtins, so only an engine installed as a
       # dependency needs an install.
       - if: inputs.engine != '.'
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Require a pinned release of other suites
+        if: inputs.suites_repository != '' && inputs.suites_ref == ''
+        env:
+          SUITES: ${{ inputs.suites_repository }}
+        run: |
+          echo "suites_ref must name the release or commit of $SUITES to run" >&2
+          exit 1
       - name: Choose the components each lane tests
         id: plan
         shell: bash
@@ -116,7 +157,7 @@ jobs:
   conventions:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -125,11 +166,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
           cache: npm
-          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Prepare the system under test
         if: inputs.setup != ''
@@ -144,18 +193,26 @@ jobs:
   build:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
           cache: npm
-          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build the system under test
         if: inputs.build != ''
@@ -175,7 +232,7 @@ jobs:
   browser:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     needs: [plan, build]
     if: needs.plan.outputs.browser != '[]'
     strategy:
@@ -197,11 +254,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
           cache: npm
-          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # The project's own preparation of the system under test, such as
       # checking out a pinned design system the build artifact unpacks into.
@@ -231,7 +296,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: evidence-${{ matrix.component }}-browser
-          path: ${{ inputs.working_directory }}/test-results/
+          path: ${{ env.PROJECT }}/test-results/
           if-no-files-found: error
           overwrite: true
           retention-days: 90
@@ -259,15 +324,23 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     # The macOS and Windows reader jobs share these steps.
     steps: &reader-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # The project's own preparation of the system under test, such as
       # checking out a pinned design system the build artifact unpacks into.
@@ -295,7 +368,7 @@ jobs:
         with:
           repository: ${{ env.ALOUD_REPOSITORY }}
           ref: ${{ env.ALOUD_COMMIT }}
-          path: ${{ inputs.working_directory }}/.native-tools/aloud
+          path: ${{ env.PROJECT }}/.native-tools/aloud
           persist-credentials: false
       - name: Install reader tooling
         run: |
@@ -304,7 +377,7 @@ jobs:
       # setup.mjs allows two Guidepup setup attempts of up to 5 minutes each,
       # then install and cleanup.
       - name: Set up the disposable desktop
-        working-directory: ${{ inputs.working_directory }}/.native-tools/aloud
+        working-directory: ${{ env.PROJECT }}/.native-tools/aloud
         timeout-minutes: 15
         run: |
           node "$GITHUB_WORKSPACE/$PROJECT/$ENGINE/testing/support/native/setup.mjs"
@@ -334,7 +407,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: evidence-${{ matrix.component }}-${{ matrix.reader }}
-          path: ${{ inputs.working_directory }}/test-results/
+          path: ${{ env.PROJECT }}/test-results/
           if-no-files-found: warn
           overwrite: true
           retention-days: 90
@@ -357,12 +430,12 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     steps: *reader-steps
   windows-contrast:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     needs: [plan, build]
     if: needs.plan.outputs.windows_contrast != '[]'
     strategy:
@@ -380,9 +453,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Playwright browsers
         shell: bash
@@ -425,7 +506,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: evidence-${{ matrix.component }}-windows-contrast
-          path: ${{ inputs.working_directory }}/test-results/
+          path: ${{ env.PROJECT }}/test-results/
           if-no-files-found: error
           overwrite: true
           retention-days: 90
@@ -434,7 +515,7 @@ jobs:
   report:
     defaults:
       run:
-        working-directory: ${{ inputs.working_directory }}
+        working-directory: ${{ env.PROJECT }}
     needs:
       [
         plan,
@@ -451,11 +532,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the suites
+        if: inputs.suites_repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ inputs.suites_repository }}
+          ref: ${{ inputs.suites_ref }}
+          path: .accessibility-suites
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: ${{ inputs.working_directory }}/.nvmrc
+          node-version-file: ${{ env.PROJECT }}/.nvmrc
           cache: npm
-          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # A second attempt covers a dropped connection during the download.
       - id: evidence
@@ -463,19 +552,19 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: evidence-*
-          path: ${{ inputs.working_directory }}/evidence/
+          path: ${{ env.PROJECT }}/evidence/
       - if: steps.evidence.outcome == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: evidence-*
-          path: ${{ inputs.working_directory }}/evidence/
+          path: ${{ env.PROJECT }}/evidence/
       - name: Write the requirements report
         run: node "$ENGINE/testing/support/requirements-report.mjs" evidence/*/*/evidence.json --out requirements-report > "$RUNNER_TEMP/summary.md"
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: requirements-report
-          path: ${{ inputs.working_directory }}/requirements-report/
+          path: ${{ env.PROJECT }}/requirements-report/
           if-no-files-found: error
           overwrite: true
           retention-days: 90
@@ -502,7 +591,7 @@ jobs:
         with:
           repository: ${{ env.ALOUD_REPOSITORY }}
           ref: ${{ env.ALOUD_COMMIT }}
-          path: ${{ inputs.working_directory }}/.native-tools/aloud
+          path: ${{ env.PROJECT }}/.native-tools/aloud
           persist-credentials: false
       - name: Draft an OpenACR for each component
         if: env.RUN_KNOWN_BUGS != '1'
@@ -522,7 +611,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: openacr-drafts
-          path: ${{ inputs.working_directory }}/openacr/
+          path: ${{ env.PROJECT }}/openacr/
           if-no-files-found: error
           overwrite: true
           retention-days: 90

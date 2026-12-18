@@ -49,7 +49,7 @@ for (const repository of JSON.parse(process.env.REPOSITORIES)) {
 console.log(JSON.stringify(answers));
 `;
 
-async function guards() {
+async function guards(named) {
   const { stdout } = await run(
     process.execPath,
     ["--input-type=module", "-e", ask],
@@ -58,6 +58,7 @@ async function guards() {
       env: childEnvironment({
         ...hostedRunner,
         REPOSITORIES: JSON.stringify(repositories),
+        ACCESSIBILITY_TRUSTED_REPOSITORY: named,
       }),
     },
   );
@@ -75,6 +76,18 @@ describe("trusted repositories in a project's configuration", () => {
       "example/harness": allowed,
       "": blocked,
     });
+  }, 30000);
+
+  test("admit a repository a calling workflow names only while it is the one running", async () => {
+    await project.configure([]);
+    expect(await guards("uswds/uswds")).toEqual({
+      "uswds/uswds": allowed,
+      "example/harness": blocked,
+      "": blocked,
+    });
+    expect(await guards("")).toEqual(
+      Object.fromEntries(repositories.map((name) => [name, blocked])),
+    );
   }, 30000);
 
   test("block every repository without a usable list", async () => {
