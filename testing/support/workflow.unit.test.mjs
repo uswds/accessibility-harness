@@ -21,6 +21,7 @@ const workflow = await readFile(
   "utf8",
 );
 const lanes = await readFile(path.join(workflows, "test.yml"), "utf8");
+const calledRerun = await readFile(path.join(workflows, "rerun.yml"), "utf8");
 const rerunWorkflow = await readFile(
   path.join(workflows, "rerun-unavailable-readers.yml"),
   "utf8",
@@ -137,6 +138,22 @@ describe("called lanes", () => {
   test("are called by this repository with its own engine", () => {
     expect(workflow).toContain("uses: ./.github/workflows/test.yml\n");
     expect(called("engine")).toBe(".");
+  });
+});
+
+describe("called re-run", () => {
+  test("starts only when a workflow calls it", () => {
+    const on = calledRerun.match(/^on:\n((?: {2}.*\n)+)/m)?.[1] ?? "";
+    expect(on.match(/^ {2}(\w+):/gm)).toEqual(["  workflow_call:"]);
+  });
+
+  test("runs the decision script of the harness release the caller names", () => {
+    expect(calledRerun).toContain("repository: uswds/accessibility-harness\n");
+    expect(calledRerun).toContain("ref: ${{ inputs.harness_ref }}\n");
+    expect(calledRerun).toContain(
+      'node .accessibility-harness/testing/support/setup-unavailable-rerun.mjs "$RUN_ID" ',
+    );
+    expect(calledRerun).toContain('--workflow "$WORKFLOW"');
   });
 });
 

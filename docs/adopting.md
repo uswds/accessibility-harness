@@ -25,10 +25,10 @@ jobs:
     # Never for a pull request from a fork: the screen reader and Windows
     # lanes change desktop settings on the hosted runners.
     if: github.repository == 'example-org/example-site' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.1.0
+    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.2.0
     with:
       suites_repository: uswds/accessibility-harness
-      suites_ref: v0.1.0
+      suites_ref: v0.2.0
       engine: .
       # Your USWDS source and the build to test, linked where the suites
       # read them.
@@ -47,6 +47,36 @@ jobs:
 - **Trust:** `trusted_repository` names the calling repository. The screen reader and Windows high contrast lanes run only where it is the repository running, and only on disposable GitHub-hosted runners, so a fork or a copy of the workflow cannot start them.
 - **Lanes:** the browser, touch and zoom lanes always run. `screen_readers` and `windows_contrast` add VoiceOver, NVDA and Windows high contrast; see [Cost](#cost).
 - **Known issues:** the release's known issues, which record defects in stock USWDS, stay switched off. A check that fails on your build alone points at your version or theme.
+
+## Re-running refused screen readers
+
+Some hosted Macs refuse VoiceOver setup or stall before a test reaches a verdict, and only a fresh machine helps. A second small workflow re-runs such jobs, through the harness's [`rerun.yml`](../.github/workflows/rerun.yml), up to five attempts in all. It leaves any other failure for a person.
+
+```yaml
+name: Rerun refused screen readers
+on:
+  workflow_run:
+    workflows: [Accessibility]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure'
+    permissions:
+      actions: write
+      contents: read
+    uses: uswds/accessibility-harness/.github/workflows/rerun.yml@v0.2.0
+    with:
+      run_id: ${{ github.event.workflow_run.id }}
+      attempt: ${{ github.event.workflow_run.run_attempt }}
+      workflow: .github/workflows/accessibility.yml
+      harness_ref: v0.2.0
+```
+
+- **Names:** `workflows:` names the accessibility workflow by its `name:`, and `workflow` gives its path.
+- **What it re-runs:** it re-runs a run only of that workflow, in this repository, started by a push, by hand or by a pull request from one of its branches. A fork's pull request is never re-run.
+- **Default branch only:** GitHub starts `workflow_run` workflows only from the default branch, so the re-run works once this file is on it.
 
 ## What a project adds
 
@@ -77,7 +107,7 @@ jobs:
     "trustedRepositories": ["example-org/example-project"]
   },
   "devDependencies": {
-    "@uswds/accessibility-harness": "github:uswds/accessibility-harness#v0.1.0",
+    "@uswds/accessibility-harness": "github:uswds/accessibility-harness#v0.2.0",
     "playwright": "1.63.0",
     "vitest": "5.0.5"
   }
@@ -114,7 +144,7 @@ permissions:
 jobs:
   accessibility:
     if: github.repository == 'example-org/example-project'
-    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.1.0
+    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.2.0
     with:
       build: npm run build
       assets_artifact: dist

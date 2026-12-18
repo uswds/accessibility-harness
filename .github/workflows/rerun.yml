@@ -1,0 +1,88 @@
+name: Rerun refused screen reader setups
+# The re-run of refused screen reader setups, for any repository that calls
+# test.yml. Some hosted Macs refuse VoiceOver setup or stall, so a VoiceOver
+# job fails before any test reaches a verdict; only a fresh machine helps.
+# When every failed job of a run is such a reader job, this re-runs the
+# run's failed jobs, up to `attempts` attempts in all; any other failure is
+# left for a person. testing/support/setup-unavailable-rerun.mjs decides.
+#
+# A repository calls it from a workflow that its accessibility workflow's
+# completion starts, with the same harness release as its call of test.yml:
+#
+#   on:
+#     workflow_run:
+#       workflows: [Accessibility tests]
+#       types: [completed]
+#   jobs:
+#     rerun:
+#       if: github.event.workflow_run.conclusion == 'failure'
+#       permissions:
+#         actions: write
+#         contents: read
+#       uses: uswds/accessibility-harness/.github/workflows/rerun.yml@<release>
+#       with:
+#         run_id: ${{ github.event.workflow_run.id }}
+#         attempt: ${{ github.event.workflow_run.run_attempt }}
+#         workflow: .github/workflows/accessibility.yml
+#         harness_ref: <release>
+on:
+  workflow_call:
+    inputs:
+      run_id:
+        description: The accessibility run to look at
+        type: string
+        required: true
+      attempt:
+        description: Its attempt to look at (blank for the latest)
+        type: string
+        default: ""
+      workflow:
+        description: The path of the accessibility workflow whose runs may be re-run
+        type: string
+        default: .github/workflows/accessibility.yml
+      harness_ref:
+        description: The harness release whose decision script to run; the same release the accessibility workflow calls
+        type: string
+        required: true
+      attempts:
+        description: Attempts in all, the first run included, that refused setups may use
+        type: string
+        default: "5"
+      rerun:
+        description: Re-run the failed jobs when the decision allows it
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      ATTEMPT: ${{ inputs.attempt }}
+      WORKFLOW: ${{ inputs.workflow }}
+      RERUN_ATTEMPTS: ${{ inputs.attempts }}
+      RERUN: ${{ inputs.rerun }}
+    steps:
+      - name: Check out the harness's decision script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: uswds/accessibility-harness
+          ref: ${{ inputs.harness_ref }}
+          path: .accessibility-harness
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .accessibility-harness/.nvmrc
+      # Needs only Node and gh, so no npm install.
+      - name: Decide from the failed jobs' logs
+        run: |
+          flags=(--attempts "$RERUN_ATTEMPTS" --workflow "$WORKFLOW")
+          [[ -n "$ATTEMPT" ]] && flags+=(--attempt "$ATTEMPT")
+          [[ "$RERUN" == "true" ]] && flags+=(--rerun)
+          node .accessibility-harness/testing/support/setup-unavailable-rerun.mjs "$RUN_ID" "${flags[@]}"

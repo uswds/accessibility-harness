@@ -486,13 +486,15 @@ describe("untrusted runs", () => {
       attempts: 5,
     });
 
-  test("refuses a run from a fork, another workflow or a pull request", async () => {
+  test("refuses a run from a fork, another workflow or another event", async () => {
     const reason =
-      "run 7 is not .github/workflows/accessibility.yml from example/project on push or workflow_dispatch";
+      "run 7 is not .github/workflows/accessibility.yml from example/project on push or workflow_dispatch or pull_request";
     for (const details of [
       { head_repository: { full_name: "fork/project" } },
+      { event: "pull_request", head_repository: { full_name: "fork/project" } },
       { path: ".github/workflows/copy.yml" },
-      { event: "pull_request" },
+      { event: "pull_request_target" },
+      { event: "schedule" },
     ])
       expect(await decideFor(details)).toMatchObject({
         rerun: false,
@@ -504,5 +506,35 @@ describe("untrusted runs", () => {
     await expect(decideFor({ event: "push" })).rejects.toThrow(
       "unexpected request",
     );
+  });
+
+  test("accepts a pull request run from a branch of the repository", async () => {
+    await expect(decideFor({ event: "pull_request" })).rejects.toThrow(
+      "unexpected request",
+    );
+  });
+
+  test("watches the workflow a calling repository names", async () => {
+    const named = (details) =>
+      decide({
+        gh: async (args) => {
+          if (args[1].endsWith("/actions/runs/7"))
+            return JSON.stringify({
+              run_attempt: 1,
+              ...trustedRun,
+              ...details,
+            });
+          throw new Error(`unexpected request ${args[1]}`);
+        },
+        repository: "example/project",
+        run: "7",
+        attempt: 0,
+        attempts: 5,
+        workflow: ".github/workflows/a11y.yml",
+      });
+    await expect(named({ path: ".github/workflows/a11y.yml" })).rejects.toThrow(
+      "unexpected request",
+    );
+    expect(await named({})).toMatchObject({ rerun: false });
   });
 });
