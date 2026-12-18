@@ -8,7 +8,8 @@
 // time, leaves the run alone for a person to read.
 //
 //   node testing/support/setup-unavailable-rerun.mjs <run-id> [--attempt n]
-//     [--attempts 5] [--rerun]
+//     [--attempts 5] [--workflow .github/workflows/accessibility.yml]
+//     [--rerun]
 //
 // Reads the run's jobs and the failed reader jobs' logs through the gh CLI,
 // with GH_TOKEN and GITHUB_REPOSITORY from the workflow, prints the decision
@@ -33,7 +34,10 @@ export const readerJob = laneJob("screen-reader \\(");
 
 // The workflow whose runs may be rerun, and the events that may start them.
 export const watchedWorkflow = ".github/workflows/accessibility.yml";
-export const trustedEvents = ["push", "workflow_dispatch"];
+// A pull request counts only from a branch of the repository itself: a
+// fork's pull request runs with the fork as its head repository, which the
+// decision refuses.
+export const trustedEvents = ["push", "workflow_dispatch", "pull_request"];
 
 // What a reader job prints when the machine, not the page, failed it:
 // Guidepup could not start VoiceOver, a reader command or its cleanup hung
@@ -145,18 +149,27 @@ export function retrying(
 
 // The decision for `run` in `repository`, read through `gh`: `gh(args)`
 // resolves to the stdout of `gh <args>`. `attempt` defaults to the run's
-// latest; an earlier attempt is only inspected, never rerun.
-export async function decide({ gh, repository, run, attempt, attempts }) {
+// latest; an earlier attempt is only inspected, never rerun. `workflow` is
+// the path of the accessibility workflow whose runs may be rerun.
+export async function decide({
+  gh,
+  repository,
+  run,
+  attempt,
+  attempts,
+  workflow = watchedWorkflow,
+}) {
   const api = (route, ...flags) =>
     gh(["api", `repos/${repository}/${route}`, ...flags]);
   const details = JSON.parse(await api(`actions/runs/${run}`));
   const latest = Number(details.run_attempt);
   const inspected = attempt || latest;
   // Only a run of this repository's own accessibility workflow, started by a
-  // push or by hand, can be rerun. A fork can add a workflow with the same
-  // name; its runs have another path, head repository or event.
+  // push, by hand or by a pull request from one of its branches, can be
+  // rerun. A fork can add a workflow with the same name; its runs have
+  // another path, head repository or event.
   if (
-    details.path !== watchedWorkflow ||
+    details.path !== workflow ||
     details.head_repository?.full_name !== repository ||
     !trustedEvents.includes(details.event)
   )
@@ -165,7 +178,7 @@ export async function decide({ gh, repository, run, attempt, attempts }) {
       attempt: inspected,
       latest,
       rerun: false,
-      reason: `run ${run} is not ${watchedWorkflow} from ${repository} on ${trustedEvents.join(" or ")}`,
+      reason: `run ${run} is not ${workflow} from ${repository} on ${trustedEvents.join(" or ")}`,
     };
   // Each job's id, name and conclusion, a page of `perPage` jobs at a time.
   const listJobs = (perPage) =>
@@ -221,6 +234,7 @@ async function main(argv) {
     options: {
       attempt: { type: "string", default: "" },
       attempts: { type: "string", default: "5" },
+      workflow: { type: "string", default: watchedWorkflow },
       rerun: { type: "boolean", default: false },
     },
   });
@@ -248,6 +262,7 @@ async function main(argv) {
   const decision = await decide({
     gh,
     repository,
+    workflow: values.workflow,
     run,
     attempt: values.attempt === "" ? undefined : Number(values.attempt),
     attempts,
