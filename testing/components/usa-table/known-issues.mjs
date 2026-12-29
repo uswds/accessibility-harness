@@ -31,7 +31,7 @@ export const knownIssues = [
   {
     name: "TB-STICKY-HEADER-FOCUS-OBSCURED",
     kind: "core-bug",
-    environments: "all",
+    environments: ["firefox", "webkit"],
     summary:
       "Moving backward with the keyboard in a sticky header table can hide the focused link completely behind the header row.",
     description:

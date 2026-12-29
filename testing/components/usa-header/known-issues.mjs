@@ -49,7 +49,7 @@ export const knownIssues = [
   {
     name: "HD-LAST-NAV-FOCUS-OBSCURED",
     kind: "core-bug",
-    environments: "all",
+    environments: ["firefox", "webkit"],
     summary:
       "In the default header, the search form covers the right side of the keyboard focus outline on the last navigation link.",
     description:
@@ -80,6 +80,6 @@ export const knownIssues = [
     summary:
       "In Safari with VoiceOver, opening the mobile menu with Space moves focus to its Close button without announcing it.",
     description:
-      "toggleNav focuses the Close button as it shows the panel, and VoiceOver neither speaks it nor moves its cursor there, even six seconds later. Removing the slide-in animation, overflow: hidden or the aria-hidden sweep does not help, a plain-HTML panel that hides its opener and focuses a button is also silent, and NVDA announces it.",
+      "toggleNav focuses the Close button as it shows the panel, and VoiceOver neither speaks it nor moves its cursor there, even six seconds later. Removing the slide-in animation, overflow: hidden or the aria-hidden sweep does not help, a plain-HTML panel that hides its opener and focuses a button is also silent, and NVDA announces it. VoiceOver did announce it in one hosted run (51148138469).",
   },
 ];

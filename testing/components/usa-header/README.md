@@ -88,7 +88,7 @@ A test tagged with a known issue checks only the elements its defect affects. An
 | `HD-CURRENT-FOCUS-OBSCURED` | USWDS defect | every environment | `HD-V01`, `HD-V06` |
 | `HD-CURRENT-STATE-MISSING` | USWDS defect | every environment | `HD-S03` |
 | `HD-MENU-STATE-MISSING` | USWDS defect | every environment | `HD-N03`, `HD-S09` |
-| `HD-LAST-NAV-FOCUS-OBSCURED` | USWDS defect | every environment | `HD-V01`, `HD-V06` |
+| `HD-LAST-NAV-FOCUS-OBSCURED` | USWDS defect | `firefox`, `webkit` | `HD-V01`, `HD-V06` |
 | `HD-SECONDARY-FOCUS-OBSCURED-FORCED-COLORS` | USWDS defect | `chromium`, `firefox`, `windows-contrast` | `HD-V06`, `HD-W02` |
 | `HD-SUBMENU-FOCUS-OBSCURED` | USWDS defect | every environment | `HD-V01` |
 | `HD-VOICEOVER-MENU-SILENT` | Platform limitation | `macos-voiceover` | `HD-N02` |
