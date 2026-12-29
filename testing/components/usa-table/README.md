@@ -102,7 +102,7 @@ Observed in `packages/usa-table/src` and the styles it uses:
 | `TB-SCROLL-CONTAINER-NAME-MISSING` | USWDS defect | every environment | `TB-S06` |
 | `TB-SORT-BUTTON-FOCUS-CONTRAST` | USWDS defect | every environment | `TB-V04` |
 | `TB-SORT-ICON-CONTRAST-FORCED-COLORS` | USWDS defect | every environment | `TB-V06-dark`, `TB-W01` |
-| `TB-STICKY-HEADER-FOCUS-OBSCURED` | USWDS defect | every environment | `TB-V07` |
+| `TB-STICKY-HEADER-FOCUS-OBSCURED` | USWDS defect | `firefox`, `webkit` | `TB-V07` |
 | `WEBKIT-FORCED-COLORS` | Absent feature | `webkit` | `TB-V06` |
 
 ## Screen readers
